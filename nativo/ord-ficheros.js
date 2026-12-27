@@ -187,11 +187,20 @@ function hijosDe(u, r, ordenados = true) {
 }
 const vacio = (u, r) => { const pre = r === '/' ? '/' : r + '/'; for (const k of u.fs.keys()) if (k !== r && k.startsWith(pre)) return false; return true; };
 
+// ¿Es del sistema? La sesión no es root: en estas carpetas no crea ni quita nada, ni escribe en lo que ya hay.
+// quitar: quitar o cambiar de nombre lo que hay en r (manda su carpeta)
+const DE_ROOT = /^\/(?:home|(?:etc|proc|dev|usr|bin)(?:\/.*)?)?$/;
+export function prohibido(fs, r, quitar = false) {
+  const nd = quitar ? null : fs.get(r);
+  if (nd) return nd.t !== 'c' && (nd.sis === true || nd.uid === 0);
+  return DE_ROOT.test(r.slice(0, r.lastIndexOf('/')) || '/');
+}
+
 // Los nodos del sistema (la raíz, /home, /tmp, /dev y sus dispositivos) son de root; /tmp, 1777
 function sistema(u) {
   const fs = u.fs;
   if (fs.get('/')?.uid !== undefined) return;   // ya está
-  for (const r of ['/', '/home', '/tmp', '/dev', '/etc', '/proc']) { const nd = fs.get(r); if (nd && nd.uid === undefined) { nd.uid = 0; nd.gid = 0; if (r === '/tmp') nd.modo = 0o1777; } }
+  for (const r of ['/', '/home', '/tmp', '/dev', '/etc', '/proc', '/bin', '/usr', '/usr/bin']) { const nd = fs.get(r); if (nd && nd.uid === undefined) { nd.uid = 0; nd.gid = 0; if (r === '/tmp') nd.modo = 0o1777; } }
   for (const k of Object.keys(RDEV)) { const nd = fs.get('/dev/' + k); if (nd?.t === 'c' && nd.uid === undefined) { nd.uid = 0; nd.gid = 0; } }
 }
 // test -r, -w, -x, -L, -p, -u, -O… de la shell (bash.js) con los modos y los dueños de aquí
@@ -1067,6 +1076,7 @@ FICHEROS.mkdir = function* (u, args) {
   if (modo !== null) { m = nuevoModo(modo, 0o777, true, UMASK); if (m === null) falla(`invalid mode ${q(modo)}`); }
   let st = 0;
   const crear = (r, nombre, conModo) => {
+    if (prohibido(u.fs, r)) { u.err(`mkdir: cannot create directory ${q(nombre)}: Permission denied\n`); st = 1; return false; }
     const nd = { t: 'd', mtime: Date.now() };
     if (conModo !== null) ponerModo(nd, conModo);
     u.fs.set(r, nd);
@@ -1088,8 +1098,9 @@ FICHEROS.mkdir = function* (u, args) {
         if (partes[i] === '.' || partes[i] === '..') continue;
         const rp = rutaS(u, pref), np = u.fs.get(rp);
         if (np) { if (np.t !== 'd') { mal = `cannot create directory ${q(d)}: Not a directory`; break; } continue; }
-        crear(rp, pref, null);
+        if (crear(rp, pref, null) === false) { mal = ''; break; }
       }
+      if (mal === '') continue;
       if (mal) { u.err(`mkdir: ${mal}\n`); st = 1; continue; }
     }
     const pd = u.fs.get(padre(rl));
@@ -1113,6 +1124,7 @@ FICHEROS.rmdir = function* (u, args) {
     if (!nd) mal = 'No such file or directory';
     else if (nd.t !== 'd') mal = 'Not a directory';
     else if (r === '/') mal = 'Device or resource busy';
+    else if (prohibido(u.fs, r, true)) mal = 'Permission denied';
     else if (!vacio(u, r)) { if (ign) return 0; mal = 'Directory not empty'; }
     if (mal) { u.err(`rmdir: failed to remove ${deP ? 'directory ' : ''}${q(nombre)}: ${mal}\n`); return -1; }
     u.fs.delete(r);
@@ -1169,10 +1181,11 @@ FICHEROS.touch = function* (u, args) {
       if (!crear) continue;
       const pd = u.fs.get(padre(r));
       if (h || !pd || pd.t !== 'd') { u.err(`touch: ${h ? 'setting times of' : 'cannot touch'} ${q(f)}: ${pd && pd.t !== 'd' ? 'Not a directory' : 'No such file or directory'}\n`); st = 1; continue; }
+      if (prohibido(u.fs, r)) { u.err(`touch: cannot touch ${q(f)}: Permission denied\n`); st = 1; continue; }
       nd = { t: 'f', d: 0, mtime: Date.now() };
       u.fs.set(r, nd);
       ahoraDir(u, padre(r));
-    }
+    } else if (prohibido(u.fs, r)) { u.err(`touch: cannot touch ${q(f)}: Permission denied\n`); st = 1; continue; }
     if (m) nd.mtime = tm;
     if (a) nd.atime = ta;
     nd.ctime = Date.now();
@@ -1237,6 +1250,7 @@ FICHEROS.rm = function* (u, args) {
       u.err(`rm: cannot remove ${q(p)}: ${nd?.t === 'd' && !r ? 'Is a directory' : 'Not a directory'}\n`); st = 1; continue;
     }
     if (!nd) { if (!f) { u.err(`rm: cannot remove ${q(p)}: No such file or directory\n`); st = 1; } continue; }
+    if (rr !== '/' && rr !== HOME && (nd.t !== 'd' || r) && prohibido(u.fs, rr, true)) { u.err(`rm: cannot remove ${q(p)}: Permission denied\n`); st = 1; continue; }
     if (nd.t === 'd' && u.fs.get(rr)?.t === 'd') {
       if (rr === '/' && raiz && r) { u.err("rm: it is dangerous to operate recursively on '/'\nrm: use --no-preserve-root to override this failsafe\n"); st = 1; continue; }
       if (rr === HOME || rr === '/') { u.err(`rm: refusing to remove ${q(p)}\n`); st = 1; continue; }
@@ -1374,6 +1388,7 @@ FICHEROS.cp = function* (u, args) {
       if (!dNd) {
         const pd = u.fs.get(padre(dR));
         if (!pd || pd.t !== 'd') return mal(`cannot create directory ${q(dNom)}: No such file or directory`);
+        if (prohibido(u.fs, dR)) return mal(`cannot create directory ${q(dNom)}: Permission denied`);
         const nd = { t: 'd', mtime: ahora };
         ponerModo(nd, c.pres.has('mode') ? modoDe(sNd) : modoDe(sNd) & ~UMASK);
         u.fs.set(dR, nd);
@@ -1386,6 +1401,7 @@ FICHEROS.cp = function* (u, args) {
       return ok;
     }
     let viejo = null, copia = null;
+    if (dNd?.t !== 'd' && (dNd || u.fs.has(padre(dR))) && prohibido(u.fs, dR)) return mal(`cannot create regular file ${q(dNom)}: Permission denied`);
     if (dNd) {
       if (c.clobber === 'no' && dNd.t !== 'd') { if (c.update === 'none-fail') return mal(`not replacing ${q(dNom)}`); return true; }
       const conCopia = c.backup && c.backup !== 'none' && c.backup !== 'off';
@@ -1516,6 +1532,7 @@ FICHEROS.mv = function* (u, args) {
     if (dR.startsWith(sR + '/')) { mal(`cannot move ${q(src)} to a subdirectory of itself, ${q(dst)}`); continue; }
     const pd = u.fs.get(padre(dR));
     if (!pd || pd.t !== 'd') { mal(`cannot move ${q(src)} to ${q(dst)}: ${pd ? 'Not a directory' : 'No such file or directory'}`); continue; }
+    if (prohibido(u.fs, sR, true) || prohibido(u.fs, dR, true)) { mal(`cannot move ${q(src)} to ${q(dst)}: Permission denied`); continue; }
     const dNd = nodoL(u.fs, dR);
     let copia = null;
     if (dNd || u.fs.has(dR)) {
@@ -1604,6 +1621,7 @@ FICHEROS.ln = function* (u, args) {
       tR = canon(u.fs, tR);
     }
     const ex = u.fs.get(lR);
+    if ((!ex || force || backup) && u.fs.has(padre(lR)) && prohibido(u.fs, lR, true)) { mal(`failed to create ${sym ? 'symbolic' : 'hard'} link ${q(dst)}: Permission denied`); continue; }
     let copia = null;
     if (ex) {
       const exN = nodoL(u.fs, lR);
@@ -1650,6 +1668,7 @@ FICHEROS.link = function* (u, args) {
   else if (tn.t === 'd') mal = 'Operation not permitted';
   else if (u.fs.has(lR)) mal = 'File exists';
   else if (!pd || pd.t !== 'd') mal = pd ? 'Not a directory' : 'No such file or directory';
+  else if (prohibido(u.fs, lR)) mal = 'Permission denied';
   if (mal) falla(`cannot create link ${q(b)} to ${q(a)}: ${mal}`);
   u.fs.set(lR, { t: 'h', a: canon(u.fs, tR) });
   marcarEnlaces(u);
@@ -1664,6 +1683,7 @@ FICHEROS.unlink = function* (u, args) {
   const r = rutaL(u, op[0]), nd = nodoL(u.fs, r);
   if (!nd) falla(`cannot unlink ${q(op[0])}: No such file or directory`);
   if (nd.t === 'd' && u.fs.get(r).t === 'd') falla(`cannot unlink ${q(op[0])}: Is a directory`);
+  if (prohibido(u.fs, r, true)) falla(`cannot unlink ${q(op[0])}: Permission denied`);
   ahoraDir(u, padre(r));
   yield* quitarRutas(u, [r]);
   return u.st(0);
@@ -2490,6 +2510,7 @@ FICHEROS.mkfifo = function* (u, args) {
     let mal = null;
     if (u.fs.has(r)) mal = 'File exists';
     else if (!pd || pd.t !== 'd') mal = pd ? 'Not a directory' : 'No such file or directory';
+    else if (prohibido(u.fs, r)) mal = 'Permission denied';
     if (mal) { u.err(`mkfifo: cannot create fifo ${q(f)}: ${mal}\n`); st = 1; continue; }
     const nd = { t: 'p', d: 0, mtime: Date.now() };
     ponerModo(nd, m);
@@ -2635,6 +2656,7 @@ FICHEROS.truncate = function* (u, args) {
       if (!pd || pd.t !== 'd') { u.err(`truncate: cannot open ${q(f)} for writing: ${pd ? 'Not a directory' : 'No such file or directory'}\n`); st = 1; continue; }
     } else if (nd.t === 'd') { u.err(`truncate: cannot open ${q(f)} for writing: Is a directory\n`); st = 1; continue; }
     else if (nd.t !== 'f') continue;
+    if (prohibido(u.fs, r)) { u.err(`truncate: cannot open ${q(f)} for writing: Permission denied\n`); st = 1; continue; }
     const actual = nd ? u.tam(nd) : 0;
     const b0 = base0 ?? actual;
     let nuevo;
@@ -2682,6 +2704,7 @@ FICHEROS.shred = function* (u, args) {
     const r = rutaS(u, f), nd = u.fs.get(r);
     if (!nd) { u.err(`shred: ${f}: failed to open for writing: No such file or directory\n`); st = 1; continue; }
     if (nd.t === 'd') { u.err(`shred: ${f}: failed to open for writing: Is a directory\n`); st = 1; continue; }
+    if (prohibido(u.fs, rutaS(u, f))) { u.err(`shred: ${f}: failed to open for writing: Permission denied\n`); st = 1; continue; }
     if (nd.t !== 'f') continue;
     const actual = u.tam(nd);
     let largo = tam ?? (exacto || !actual ? actual : Math.ceil(actual / BLK) * BLK);
@@ -2795,6 +2818,7 @@ FICHEROS.dd = function* (u, args) {
     if (!nd && conv.has('nocreat')) falla(`failed to open ${q(k.of)}: No such file or directory`);
     if (nd?.t === 'd') falla(`failed to open ${q(k.of)}: Is a directory`);
     if (!nd) { const pd = u.fs.get(padre(r)); if (!pd || pd.t !== 'd') falla(`failed to open ${q(k.of)}: No such file or directory`); }
+    if (prohibido(u.fs, r)) falla(`failed to open ${q(k.of)}: Permission denied`);
     if (nd?.t !== 'c') {
       const viejo = nd?.t === 'f' && u.tam(nd) ? yield* contenido(u, r, nd) : new Uint8Array(0);
       const pos = oflag.has('append') ? viejo.length : oflag.has('seek_bytes') ? seek : seek * obs;
@@ -2893,6 +2917,8 @@ FICHEROS.chmod = function* (u, args) {
       st = 1; continue;
     }
     if (R && raiz && r === '/') { u.err("chmod: it is dangerous to operate recursively on '/'\nchmod: use --no-preserve-root to override this failsafe\n"); st = 1; continue; }
+    sistema(u);
+    if (uidDe(nd) !== UID) { if (!callar) u.err(`chmod: changing permissions of ${q(f)}: Operation not permitted\n`); st = 1; continue; }
     aplicar(f, nd);
     if (R && nd.t === 'd') recorrer(f, r);
   }

@@ -800,6 +800,74 @@ SISTEMA.who = function* (u, args) {
   u.st(0);
 };
 
+// w: la cabecera de uptime y la única sesión de este equipo
+SISTEMA.w = function* (u, args) {
+  const { o, op } = getopt(u, args, { h: true, s: true, f: true, i: true, o: true, u: true, p: true, help: true, V: true },
+    { 'no-header': 'h', short: 's', from: 'f', 'ip-addr': 'i', 'old-style': 'o', 'no-current': 'u', pids: 'p', help: 'help', version: 'V' });
+  if (o.help) { u.out('Usage: w [OPTION]... [USER]\n'); return u.st(0); }
+  if (o.V) { u.out('w from procps-ng 4.0.8\n'); return u.st(0); }
+  const P = u.proc, zona = zonaDe(P.entorno().find(([k]) => k === 'TZ')?.[1]), t0 = Math.floor(P.arranque() / 1000);
+  if (!o.h) { yield* SISTEMA.uptime(u, []); u.out(o.s ? 'USER     TTY      FROM              IDLE  WHAT\n' : 'USER     TTY      FROM             LOGIN@   IDLE   JCPU   PCPU  WHAT\n'); }
+  if (!op.length || op[0] === 'user') u.out(`${'user'.padEnd(8)} pts/0    -                ${o.s ? '' : formatoFecha('%H:%M', t0, 0, zona.en(t0)) + '    '}0.00s  ${o.s ? '' : '0.00s  0.00s  '}w\n`);
+  u.st(0);
+};
+
+// cal: el calendario, como el de util-linux (el juliano hasta el 2 de septiembre de 1752, y el día 14 detrás)
+const MESES_CAL = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const centro = (t, n) => { const a = Math.ceil((n - t.length) / 2); return ' '.repeat(Math.max(0, a)) + t + ' '.repeat(Math.max(0, n - a - t.length)); };
+function mesCal(y, m, lunes, hoy, conAno) {
+  const jul = y < 1752 || (y === 1752 && m < 9), bis = y <= 1752 ? y % 4 === 0 : (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;
+  const n = m === 2 ? (bis ? 29 : 28) : [4, 6, 9, 11].includes(m) ? 30 : 31;
+  // el día de la semana del 1 (0: domingo), por el número de día juliano; septiembre de 1752 empezó en martes
+  const a = Math.floor((14 - m) / 12), yy = y + 4800 - a, mm = m + 12 * a - 3;
+  const j = 1 + Math.floor((153 * mm + 2) / 5) + 365 * yy + Math.floor(yy / 4) + (jul || (y === 1752 && m === 9) ? -32083 : -Math.floor(yy / 100) + Math.floor(yy / 400) - 32045);
+  let k = ((j + 1) % 7 - (lunes ? 1 : 0) + 7) % 7;
+  const ls = [centro(MESES_CAL[m - 1] + (conAno ? ` ${y}` : ''), 20), lunes ? 'Mo Tu We Th Fr Sa Su' : 'Su Mo Tu We Th Fr Sa'];
+  let l = '   '.repeat(k);
+  for (let d = 1; d <= n; d++) {
+    if (y === 1752 && m === 9 && d === 3) d = 14;
+    const t = String(d).padStart(2);
+    l += (hoy && hoy[0] === y && hoy[1] === m && hoy[2] === d ? `\x1b[7m${t}\x1b[0m` : t) + (k === 6 ? '' : ' ');
+    if (++k === 7) { ls.push(l); l = ''; k = 0; }
+  }
+  if (l) ls.push(l + '   '.repeat(7 - k).slice(1));
+  while (ls.length < 8) ls.push(' '.repeat(20));
+  return ls;
+}
+SISTEMA.cal = function* (u, args) {
+  const { o, op } = getopt(u, args, { 1: true, 3: true, n: 'valor', s: true, m: true, y: true, Y: true, h: true, V: true },
+    { one: '1', three: '3', months: 'n', sunday: 's', monday: 'm', year: 'y', twelve: 'Y', help: 'h', version: 'V' });
+  if (o.h) { u.out('Usage: cal [OPTION]... [[[DAY] MONTH] YEAR]\n'); return u.st(0); }
+  if (o.V) { u.out('cal from util-linux 2.41\n'); return u.st(0); }
+  if (op.length > 3) falla('bad usage');
+  const P = u.proc, s = Math.floor(P.reloj() / 1000), zona = zonaDe(P.entorno().find(([k]) => k === 'TZ')?.[1]);
+  let hoy = formatoFecha('%Y %m %d', s, 0, zona.en(s)).split(' ').map(Number), [y, m] = hoy, entero = !!o.y;
+  const num = (t, que, a, b) => { if (!/^\d+$/.test(t) || +t < a || +t > b) falla(que); return +t; };
+  const mes = (t) => { const i = t.length > 2 ? MESES_CAL.findIndex((x) => x.toLowerCase().startsWith(t.toLowerCase())) : -1; return i >= 0 ? i + 1 : null; };
+  if (op.length === 1) { const x = mes(op[0]); if (x) m = x; else { y = num(op[0], `illegal year value: use 1-9999`, 1, 9999); entero = true; } }
+  if (op.length > 1) {
+    y = num(op[op.length - 1], 'illegal year value: use 1-9999', 1, 9999);
+    const t = op[op.length - 2]; m = mes(t) ?? num(t, 'illegal month value: use 1-12', 1, 12);
+    if (op.length === 3) hoy = [y, m, num(op[0], 'illegal day value: use 1-31', 1, 31)];
+  }
+  if (!u.tty) hoy = null;
+  const lunes = !!o.m && !o.s;
+  let n = o.n !== undefined ? num(o.n, `invalid month argument: '${o.n}'`, 1, 1200) : o[3] ? 3 : o.Y ? 12 : 1, k0 = y * 12 + m - 1;
+  if (entero) { n = 12; k0 = y * 12; } else if (o[3] && o.n === undefined) k0--;
+  const sep = entero ? 3 : 2;
+  let t = entero ? centro(String(y), 66).trimEnd() + '\n\n' : '';
+  for (let i = 0; i < n; i += 3) {
+    const fila = [];
+    for (let k = k0 + i; k < k0 + Math.min(n, i + 3); k++) if (k >= 12) fila.push(mesCal(Math.floor(k / 12), k % 12 + 1, lunes, hoy, !entero));
+    if (!fila.length) continue;
+    let ls = fila[0].map((_, r) => fila.map((c) => c[r]).join(' '.repeat(sep)).trimEnd());
+    while (n <= 3 && !ls[ls.length - 1]) ls.pop();
+    t += ls.join('\n') + '\n';
+  }
+  u.out(t);
+  u.st(0);
+};
+
 // ---------------------------------------------------------------- procesos
 // Los procesos de la sesión, para ps, pgrep y pkill: init, la shell, sus trabajos vivos y la orden misma
 function procesos(P, propio) {

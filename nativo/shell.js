@@ -6,14 +6,14 @@
 import { PantallaGPU } from './pantalla.js';
 import { Motor, RECETAS, EN_TUBO, JS, J_ST } from './motor.js';
 import { ErrorOrden, falla, nativoNo, enc, dec, textoPalabras, USOS, aBytes, aTexto, byteCar, normal, fechaLocal } from './comun.js';
-import { ayuda, paginaMan, pista } from './manual.js';
+import { ayuda, ayudaDe, paginaMan, pista } from './manual.js';
 import { compilarRE } from './er.js';
 import { ordenSed } from './sed.js';
 import { ordenAwk } from './awk.js';
-import { Shell, analizarScript, correr, correrTrozo, Incompleto, printfShell, directa, directaVale, directaAntes, ponerAnfitrion, Corte, turno, INTERNAS } from './bash.js';
+import { Shell, analizarScript, correr, correrTrozo, Incompleto, printfShell, directa, directaVale, directaAntes, ponerAnfitrion, Corte, turno, INTERNAS, PROGRAMAS_SHELL } from './bash.js';
 import { ceder } from './esperar.js';
 import { UTILES, SOLO_ANFITRION, sinSeguir, colorGrep } from './utiles.js';
-import { resolverRuta, quitarNodos, moverNodos, columnasLs, pintorLs } from './ord-ficheros.js';
+import { resolverRuta, quitarNodos, moverNodos, prohibido, columnasLs, pintorLs } from './ord-ficheros.js';
 import { ficherosSistema } from './ord-sistema.js';
 
 const HOME = '/home/user';
@@ -952,6 +952,8 @@ const ORDENES = {
       if (!nd) { ctx.err(`ls: cannot access '${p}': No such file or directory\n`); status = 2; continue; }
       if (nd.t === 'd' && !o.d) dirs.push([p, r]); else ficheros.push({ n: p, nd });
     }
+    ficheros.sort((a, b) => (a.n < b.n ? -1 : a.n > b.n ? 1 : 0));   // también lo que se nombra
+    dirs.sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
     if (ficheros.length) out += lsTexto(ctx, ficheros, o.l);
     for (const [p, r] of dirs) {
       let hijos = s.hijos(r).filter((x) => o.a || o.A || x.n[0] !== '.');
@@ -985,6 +987,9 @@ const ORDENES = {
       const r = s.rutaL(p);   // un enlace (aunque esté roto) ya existe
       if (s.fs.has(r)) { if (!o.p || s.fs.get(s.ruta(p))?.t !== 'd') { ctx.err(`mkdir: cannot create directory '${p}': File exists\n`); status = 1; } continue; }
       const partes = r.split('/').filter(Boolean);
+      let falta = null;   // lo primero que habría que crear
+      for (let k = 1; k <= partes.length && !falta; k++) { const q = '/' + partes.slice(0, k).join('/'), nd = s.fs.get(q); if (!nd) falta = q; else if (nd.t !== 'd') break; }
+      if (falta && (o.p || falta === r) && prohibido(s.fs, falta)) { ctx.err(`mkdir: cannot create directory '${falta === r ? p : falta}': Permission denied\n`); status = 1; continue; }
       let ok = true, noDir = 0;
       for (let k = 1; k < partes.length; k++) {
         const q = '/' + partes.slice(0, k).join('/');
@@ -1012,6 +1017,7 @@ const ORDENES = {
       const r = s.rutaL(p), nd = s.fs.get(r);
       if (!nd) { ctx.err(`rmdir: failed to remove '${p}': No such file or directory\n`); status = 1; }
       else if (nd.t !== 'd') { ctx.err(`rmdir: failed to remove '${p}': Not a directory\n`); status = 1; }
+      else if (prohibido(s.fs, r, true)) { ctx.err(`rmdir: failed to remove '${p}': Permission denied\n`); status = 1; }
       else if (s.hijos(r).length) { ctx.err(`rmdir: failed to remove '${p}': Directory not empty\n`); status = 1; }
       else s.fs.delete(r);
     }
@@ -1035,6 +1041,7 @@ const ORDENES = {
       if (nd.t === 'd' && !(o.r || o.R)) { ctx.err(`rm: cannot remove '${p}': Is a directory\n`); status = 1; continue; }
       if (/(^|\/)\.\.?\/*$/.test(p)) { ctx.err(`rm: refusing to remove '.' or '..' directory: skipping '${p}'\n`); status = 1; continue; }
       if (r === '/' || r === HOME) { ctx.err(`rm: refusing to remove '${p}'\n`); status = 1; continue; }
+      if (prohibido(s.fs, r, true)) { ctx.err(`rm: cannot remove '${p}': Permission denied\n`); status = 1; continue; }
       quitarNodos(s.fs, [r], (d) => ctx.viejo(d), s.enlaces);   // un fichero con otros nombres (ln) sigue en ellos
     }
     return { host: '', status };
@@ -1047,8 +1054,10 @@ const ORDENES = {
     let status = 0;
     for (const p of op) {
       const r = s.ruta(p), nd = s.fs.get(r);
+      if (nd && prohibido(s.fs, r)) { ctx.err(`touch: cannot touch '${p}': Permission denied\n`); status = 1; continue; }
       if (nd) { nd.mtime = Date.now(); if (nd.atime !== undefined) nd.atime = nd.ctime = nd.mtime; continue; }
       if (s.fs.get(s.padre(r))?.t !== 'd') { ctx.err(`touch: cannot touch '${p}': No such file or directory\n`); status = 1; continue; }
+      if (prohibido(s.fs, r)) { ctx.err(`touch: cannot touch '${p}': Permission denied\n`); status = 1; continue; }
       s.fs.set(r, { t: 'f', d: 0, mtime: Date.now() });
     }
     return { host: '', status };
@@ -1072,6 +1081,7 @@ const ORDENES = {
       if (a === r || (viejo && (viejo.t === 'h' ? viejo.a : a) === (nd.t === 'h' ? nd.a : r))) { ctx.err(`mv: '${p}' and '${enDest}' are the same file\n`); status = 1; continue; }
       if (a.startsWith(r + '/')) { ctx.err(`mv: cannot move '${p}' to a subdirectory of itself, '${enDest}'\n`); status = 1; continue; }
       if (s.fs.get(s.padre(a))?.t !== 'd') { ctx.err(`mv: cannot move '${p}' to '${enDest}': No such file or directory\n`); status = 1; continue; }
+      if (prohibido(s.fs, r, true) || prohibido(s.fs, a, true)) { ctx.err(`mv: cannot move '${p}' to '${enDest}': Permission denied\n`); status = 1; continue; }
       if (viejo?.t === 'd' && nd.t !== 'd') { ctx.err(`mv: cannot overwrite directory '${enDest}' with non-directory\n`); status = 1; continue; }
       if (viejo && viejo.t !== 'd' && nd.t === 'd') { ctx.err(`mv: cannot overwrite non-directory '${enDest}' with directory '${p}'\n`); status = 1; continue; }
       if (viejo?.t === 'd' && s.hijos(a).length) { ctx.err(`mv: cannot move '${p}' to '${enDest}': Directory not empty\n`); status = 1; continue; }
@@ -1096,6 +1106,7 @@ const ORDENES = {
       const a = ndd?.t === 'd' ? (rd === '/' ? '' : rd) + '/' + r.slice(r.lastIndexOf('/') + 1) : rd;
       if (a === r) { ctx.err(`cp: '${p}' and '${dest}' are the same file\n`); status = 1; continue; }
       if (s.fs.get(s.padre(a))?.t !== 'd') { ctx.err(`cp: cannot create regular file '${dest}': No such file or directory\n`); status = 1; continue; }
+      if (prohibido(s.fs, a)) { ctx.err(`cp: cannot create regular file '${ndd?.t === 'd' ? dest.replace(/\/*$/, '/') + a.slice(a.lastIndexOf('/') + 1) : dest}': Permission denied\n`); status = 1; continue; }
       const d = nd.t === 'f' ? nd.d : 0;
       const nuevo = ctx.fichero(a);
       trabajos.push({ args: [1, d], ins: [d], out: nuevo });
@@ -1286,6 +1297,13 @@ const ES_DIR = { _: (n, f) => `${n}: ${f}: Is a directory\n`, head: errLeer, tai
 const ERR_NAT = (t, st) => t?.errs?.[st];
 // Lo que se hace con los errores que da un trabajo de la GPU (t.ea): nada especial, tirarlos o sacarlos con la salida
 const EA_NULA = 1, EA_SALIDA = 2;
+// el código de una orden de en medio de una tubería: lo que ya sabía el anfitrión, o el de su trabajo
+function codigoDe({ u, h, sf }, stDe) {
+  let st = h;
+  if (u && !st) { const U = Array.isArray(u) ? u : [u]; st = statusNat(U, stDe) ?? Math.min(...U.map(stDe)); }
+  if (st && sf) st = sf;
+  return st >= 253 ? 1 : ERR_AWK[st] ? 2 : st;
+}
 function statusNat(ts, stDe) {
   if (!ts.some((t) => t?.errs)) return null;
   let r = 0;
@@ -1326,7 +1344,7 @@ class Sesion {
     this.pendiente = '';         // una línea sin acabar (if sin fi, comillas…): sigue en la siguiente
     this.enlaces = false;        // hay enlaces (ln, ord-ficheros.js): ruta los sigue
     const D = () => ({ t: 'd', mtime: Date.now() });
-    this.fs = new FS([['/', D()], ['/home', D()], [HOME, D()], ['/tmp', D()], ['/dev', D()], ['/etc', D()], ['/proc', D()],
+    this.fs = new FS([['/', D()], ['/home', D()], [HOME, D()], ['/tmp', D()], ['/dev', D()], ['/etc', D()], ['/proc', D()], ['/bin', D()], ['/usr', D()], ['/usr/bin', D()],
       ['/dev/null', { t: 'c', dev: 'null' }], ['/dev/zero', { t: 'c', dev: 'zero' }], ['/dev/urandom', { t: 'c', dev: 'urandom' }]]);
   }
   prompt() {
@@ -1441,7 +1459,7 @@ class Sesion {
     }
     const p = r.value;
     if (p.ceder) { this.cede = true; return null; }   // un bucle largo: que la página respire, y sigue
-    return { cmds: p.cmds, capturar: !!p.capturar, entrada: p.entrada ?? null, reanudar: true, recogerErr: !!p.recogerErr, errNulo: !!p.errNulo };
+    return { cmds: p.cmds, capturar: !!p.capturar, entrada: p.entrada ?? null, reanudar: true, recogerErr: !!p.recogerErr, errNulo: !!p.errNulo, estados: p.estados };
   }
   ruta(p) {
     if (this.enlaces) return resolverRuta(this.fs, this.cwd, p, true);   // siguiendo los enlaces (ln)
@@ -1777,7 +1795,7 @@ export class Nativo {
     if (N.P) for (const s of N.sesiones) { s.pg = N.P; s.cols = N.P.cols; s.filas = N.P.vis; }
     N.estados = new Uint32Array(n); N.verEstados = 0;   // cómo le fue a cada sesión en su última línea (EST), para el muro
     const externas = new Set([...Object.keys(ORDENES), ...Object.keys(UTILES)]);
-    for (const s of N.sesiones) { s.m = m; s.sh.externas = externas; }
+    for (const s of N.sesiones) { s.m = m; s.nat = N; s.sh.externas = externas; }
     N.cola = Promise.resolve();
     N.ultima = null;
     N.vista = VISTA;
@@ -1847,7 +1865,12 @@ export class Nativo {
   // /etc/os-release, /proc/cpuinfo…: la primera vez que una línea nombra esas carpetas o la raíz (ficherosSistema,
   // ord-sistema.js). No se guardan (sis, guardar.js). Si no caben, no están
   ponerSistema(linea, sesiones) {
-    if (typeof linea !== 'string' || !/\b(etc|proc)\b|\s\/(\s|$)/.test(linea)) return;
+    if (typeof linea !== 'string') return;
+    linea = linea.replace(/#![^\n]*/g, '');   // el #!/bin/bash de un guion no cuenta
+    const raiz = /\s\/(\s|$)/.test(linea);
+    // los programas de /bin y /usr/bin: si se nombran o se recorre todo desde la raíz
+    if (/\/bin\b|\busr\b/.test(linea) || (raiz && /\b(find|du)\b|\bls\s+-\w*R|\bgrep\s+-\w*r/i.test(linea))) this.ponerProgramas(sesiones);
+    if (!raiz && !/\b(etc|proc)\b/.test(linea)) return;
     for (const s of sesiones) {
       if (s.conSistema) continue;
       s.conSistema = true;
@@ -1857,6 +1880,20 @@ export class Nativo {
         if (d === null) return;
         s.fs.set(r, { t: 'f', d, mtime: Date.now(), uid: 0, gid: 0, modo: 0o644, sis: true });
       }
+    }
+  }
+
+  // Lo que hay en /bin y /usr/bin: vacíos (los programas son la página) y los mismos nodos para todas, que nadie los cambia
+  ponerProgramas(sesiones) {
+    if (!this.programas) {
+      const no = new Set(['exit', 'help', 'history', 'jobs', 'wait', 'logout']);
+      const ns = [...new Set([...this.sesiones[0].sh.externas, ...PROGRAMAS_SHELL])].filter((n) => !no.has(n) && !n.startsWith('nativo-')).sort();
+      this.programas = ns.flatMap((n) => ['/bin/', '/usr/bin/'].map((c) => [c + n, { t: 'f', d: 0, x: true, modo: 0o755, uid: 0, gid: 0, mtime: Date.now(), sis: true }]));
+    }
+    for (const s of sesiones) {
+      if (s.conProgramas) continue;
+      s.conProgramas = true;
+      for (const [r, nd] of this.programas) s.fs.set(r, nd);
     }
   }
 
@@ -1979,7 +2016,7 @@ export class Nativo {
     // sus ficheros (plantillas). Si una sesión no encaja (otros ficheros, otro directorio…), la suya aparte.
     const una = (s, it, k) => {
       let p = null;
-      if (k !== null) {
+      if (k !== null && !it.estados) {   // con el código de cada orden (pipefail, PIPESTATUS), una a una
         const T = plantillas.get(k);
         if (T === undefined) { p = this.planearGrabando(s, it, L, plantillas, k); }
         else if (T) {
@@ -2189,6 +2226,11 @@ export class Nativo {
       if (status >= 253) status = 1;
       else if (ERR_AWK[status]) status = 2;   // gawk 5.4: los errores fatales (también dividir entre 0) dan 2
       s.status = status;
+      if (p.estados) {
+        const ps = [...(p.item.estAntes ?? []), ...p.estados.map((e) => codigoDe(e, (t) => res.jst[t.g * JS + J_ST]))];
+        if (!p.fin) ps[ps.length - 1] = status;
+        p.estRes = ps;
+      }
       if (p.limpiar) { if (this.P) this.P.limpiar(s.id); else { s.pantalla = ['']; s.cambio = true; } }
       const capt = p.item.capturar;
       p.cap = [];
@@ -2299,7 +2341,7 @@ export class Nativo {
       const out = new Uint8Array(n);
       let o = 0;
       for (const b of p.cap) { out.set(b, o); o += b.length; }
-      p.s.respuesta = { status: p.s.status, out, err: p.errRes };
+      p.s.respuesta = { status: p.s.status, out, err: p.errRes, estados: p.estRes };
     }
     for (const B of bloques) for (const R of B.respuestas ?? []) {
       const n = R.cap.reduce((a, b) => a + b.length, 0);
@@ -2347,7 +2389,7 @@ export class Nativo {
     if (fallo) status = st >= 253 ? 1 : 2;
     const interno = { receta: 'cat', trabajo: { args: [ins.length, ...ins], ins }, cap: ins.reduce((a, d) => a + m.cap(d), 0), status, err: r.error };
     p.s.items.unshift({ cmds: [{ palabras: [], redir: F.redir, interno }, ...F.resto], temps, capturar: p.item.capturar, reanudar: p.item.reanudar,
-      recogerErr: p.item.recogerErr, errNulo: p.item.errNulo, errAntes: p.errRes });
+      recogerErr: p.item.recogerErr, errNulo: p.item.errNulo, errAntes: p.errRes, estados: p.item.estados, estAntes: p.estRes });
   }
 
   // La primera sesión de una plantilla: se planea como siempre, apuntando qué ficheros mira (rutas) y qué
@@ -2429,6 +2471,7 @@ export class Nativo {
   planear(s, item, L) {
     const m = this.m;
     const P = { s, etapas: [], temps: [], archivos: [], materializar: [], viejos: [], err: item.errAntes ?? '', errSal: '', term: null, texto: null, statusHost: 0, ultimo: null, limpiar: false };
+    if (item.estados) P.estados = [];
     let entrada = null;
     if (item.temps) P.temps.push(...item.temps);
     if (item.entrada) {   // la entrada viene del intérprete (<<, <<<, o lo que salió de una orden de la shell)
@@ -2473,6 +2516,7 @@ export class Nativo {
           if (rr === '/dev/null' || nd?.t === 'c') a = { nula: true };
           else {
             if (s.fs.get(s.padre(rr))?.t !== 'd') { errCmd += `bash: ${dest}: No such file or directory\n`; fallo = true; break; }
+            if (prohibido(s.fs, rr)) { errCmd += `bash: ${dest}: Permission denied\n`; fallo = true; break; }
             a = { ruta: rr, mas: r.op === '>>' || r.op === '2>>' || r.op === '&>>' };
             if (soloErr && salidaA?.ruta === rr) a = salidaA;   // > f 2> f, >> f 2>> f: el mismo fichero
             else if (soloErr) {   // se crea o se vacía ya, haya errores o no
@@ -2524,6 +2568,7 @@ export class Nativo {
           temp: (cap) => { const d = m.flujo(cap); if (d === null) falla('no memory left on the GPU'); P.temps.push(d); return d; },
           tubo: () => { const d = m.tubo(); if (d === null) falla('no streams left'); P.temps.push(d); return d; },
           fichero: (ruta) => {   // un fichero nuevo que escribe una orden de las tuberías (cp)
+            if (prohibido(s.fs, ruta)) falla(`${ruta}: Permission denied`);
             const d = m.tubo();
             if (d === null) falla('no streams left');
             P.materializar.push(d);
@@ -2534,7 +2579,8 @@ export class Nativo {
           },
           viejo: (d) => { if (d) P.viejos.push(d); },
         };
-        try { r = ORDENES[argv[0]](ctx, argv.slice(1)); hecha = true; }
+        const ay = argv.length === 2 && argv[1].startsWith('--') ? ayudaDe(argv[0], argv[1]) : null;
+        try { r = ay !== null ? { host: ay } : ORDENES[argv[0]](ctx, argv.slice(1)); hecha = true; }
         catch (e) {
           if (!(e instanceof ErrorOrden)) console.error(e);
           errCmd += `${argv[0]}: ${e.message}\n`;
@@ -2646,6 +2692,7 @@ export class Nativo {
           }
         }
       }
+      P.estados?.push({ u: r.estado && trabajo ? r.estado : trabajo, h: r.status ?? 0, sf: r.siFalla ?? 0 });
       if (ultimo) { P.ultimo = r.estado && trabajo ? r.estado : trabajo; P.statusHost = r.status ?? 0; P.siFalla = r.siFalla ?? 0; }
     }
     return P;

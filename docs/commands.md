@@ -42,7 +42,7 @@ Written in JavaScript, inside the page:
   truncate shred dd`
 - **Text:** `diff diff3 sdiff cmp comm join split csplit expand unexpand fmt pr shuf tsort look col colrm numfmt ptx strings tee xargs`
 - **Archives and bytes:** `tar bzip2 bunzip2 bzcat xz unxz xzcat lzma zgrep zdiff zcmp od hexdump xxd base32 basenc b2sum sum`
-- **Session and system:** `date id groups whoami logname hostname uname neofetch nproc uptime users who tty hostid env printenv ps kill pgrep pkill timeout nohup nice
+- **Session and system:** `date cal id groups whoami logname hostname uname neofetch nproc uptime users who w tty hostid env printenv ps kill pgrep pkill timeout nohup nice
   sleep less more`
 - **Other:** `echo printf yes expr factor getopt pathchk`
 
@@ -55,8 +55,13 @@ Built in: `cd pwd test true false read export local alias source eval history ty
 
 The shell itself runs on the CPU, one interpreter per session. Simple loops (`for x in a b c`, and `while read` with `echo`) are turned into GPU work.
 
+Commands answer `--help` with a short page and `--version` with the version they follow. The built-in ones (`cd`, `exit`…) do not. `cal` has not been
+compared with the real one yet.
+
 Some things mean something different here:
 
+- `time` shows how long you waited. `user` and `sys` are always 0: the GPU runs all the sessions together, so there is no figure for one.
+- You are not root. `/`, `/etc`, `/bin` and the like are read-only, and `/bin/ls` exists only so that scripts find it: the file is empty.
 - `sleep` moves the session's clock forward; it does not really wait.
 - `ps`, `kill` and `jobs` only see the session's own jobs.
 - `uname`, `whoami` and `df` describe the simulated session, not your computer.

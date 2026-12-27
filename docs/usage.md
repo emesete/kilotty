@@ -63,6 +63,8 @@ functions are not saved.
 
 ## Address options
 
+`kilotty.com/try` opens the terminal, and takes the same options: `kilotty.com/try?n=2048`.
+
 | Option | Effect |
 |---|---|
 | `?n=2048` | Number of sessions, from 1 to 32768 (default 64). The panel offers up to 8192 |

@@ -662,3 +662,26 @@ cd col; ls --color=always -l e r p | cut -d' ' -f1 ; ls --color=always -l e r | 
 cd col; dir --color=always; ls --color=always -s1 d
 cd col; ls -F --color=always -l e r | grep -o '[^ ]* -> .*'; ls -x -w 20; ls -x -w 19; ls -C -w 10
 cd col; tail -f t; tail -n2 -f t; tail -fn 1 t; tail --follow=name --retry -n +5 t; tail -F -c 3 t u
+# pipefail y PIPESTATUS, /usr/bin y time (2026-12-27). Los permisos, en permisos-prueba.html: no se pasan por el bash de verdad
+set -o pipefail; cat /noesta 2>/dev/null | wc -l; echo $?
+set -o pipefail; seq 3 | grep 9 | wc -l; echo $?
+set -o pipefail; seq 3 | grep 2 | wc -l; echo $?
+set -o pipefail; false | true; echo $?; true | false | true; echo $?
+set -o pipefail; seq 9 | sort -r | cut -c1 | grep x; echo $?
+set -o pipefail; if seq 5 | grep 7 | sort; then echo hay; else echo no; fi
+set -e -o pipefail; seq 5 | grep 7 | sort; echo aqui no llega
+set -o pipefail; x=$(seq 5 | grep 7 | wc -l); echo $? $x
+set -o pipefail; seq 3 | awk 'END {exit 4}' | cat; echo $?
+set -o pipefail; for i in 1 2 3; do seq 3 | grep $i | wc -l; done; echo $?
+seq 3 | grep 9 | cat | wc -l; echo ${PIPESTATUS[*]}
+cat /noesta 2>/dev/null | wc -l; echo ${PIPESTATUS[@]}
+seq 3 | awk '{s+=$1} END {print s; exit 3}' | sort | grep x; echo ${PIPESTATUS[*]}
+(exit 3) | (exit 4); echo ${PIPESTATUS[*]}; true; echo ${PIPESTATUS[*]}
+seq 4 | grep 3 | wc -l; a=("${PIPESTATUS[@]}"); echo ${#a[@]} ${a[1]}
+false; echo ${PIPESTATUS[0]}; seq 2 | tail -n 1; echo ${PIPESTATUS[1]}
+/bin/echo hola; /usr/bin/seq 3 | /bin/sort -r; /bin/noesta 2>/dev/null; echo $?
+test -x /usr/bin/grep && echo si; ls /usr/bin/sort /bin/sort
+{ time true; } 2> t; wc -l < t; grep -c real t; { time -p seq 2; } 2>&1 | wc -l
+TIMEFORMAT=; time seq 2; TIMEFORMAT=hola; { time true; } 2>&1
+! time false; echo $?; time for i in 1 2; do echo $i; done 2>/dev/null
+mkdir -p oz oy; touch oz/a oy/b oy/a; ls oz/a oy/b oy/a; ls oz oy; ls -d oz oy; ls oz oy/b

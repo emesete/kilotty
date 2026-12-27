@@ -1,0 +1,55 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><title>Permisos</title>
+<style>body{font:14px monospace;background:#111;color:#ddd;padding:16px}.mal{color:#f88}pre{margin:2px 0 8px 16px;color:#999;white-space:pre-wrap}</style>
+<h3 id="t">Permisos: lo del sistema no se toca</h3><div id="r"></div>
+<script type="module">
+// Lo que no se puede hacer sin ser root, en ?n=2 sesiones. Lo esperado está escrito a mano, con los mensajes de GNU:
+// estas líneas NO se pasan por un bash de verdad (borran y cambian cosas de /etc). Resultado: window.permisos.
+import { Nativo } from './shell.js';
+const NO = 'Permission denied';
+const CASOS = [
+  ['touch /x', `touch: cannot touch '/x': ${NO}\n`, 1],
+  ['touch /etc/passwd', `touch: cannot touch '/etc/passwd': ${NO}\n`, 1],
+  ['mkdir /x', `mkdir: cannot create directory '/x': ${NO}\n`, 1],
+  ['mkdir -p /x/y', `mkdir: cannot create directory '/x': ${NO}\n`, 1],
+  ['mkdir -p /etc /tmp', '', 0],
+  ['mkdir /etc', "mkdir: cannot create directory '/etc': File exists\n", 1],
+  ['rmdir /etc', `rmdir: failed to remove '/etc': ${NO}\n`, 1],
+  ['rm /etc/passwd', `rm: cannot remove '/etc/passwd': ${NO}\n`, 1],
+  ['rm -f /etc/passwd', `rm: cannot remove '/etc/passwd': ${NO}\n`, 1],
+  ['rm -f /etc/noesta', '', 0],
+  ['cp a /x', `cp: cannot create regular file '/x': ${NO}\n`, 1],
+  ['cp a /etc', `cp: cannot create regular file '/etc/a': ${NO}\n`, 1],
+  ['mv a /x', `mv: cannot move 'a' to '/x': ${NO}\n`, 1],
+  ['mv /etc/passwd p', `mv: cannot move '/etc/passwd' to 'p': ${NO}\n`, 1],
+  ['ln -s a /x', `ln: failed to create symbolic link '/x': ${NO}\n`, 1],
+  ['echo a > /etc/x', `bash: /etc/x: ${NO}\n`, 1],
+  ['echo a >> /etc/passwd', `bash: /etc/passwd: ${NO}\n`, 1],
+  ['echo a | tee /etc/x', `a\ntee: /etc/x: ${NO}\n`, 1],
+  ['chmod 777 /etc', "chmod: changing permissions of '/etc': Operation not permitted\n", 1],
+  ['truncate -s 0 /etc/passwd', `truncate: cannot open '/etc/passwd' for writing: ${NO}\n`, 1],
+  ['[ -w /etc ] || echo no', 'no\n', 0],
+  ['head -n 1 /etc/passwd | cut -d: -f1', 'root\n', 0],
+  ['echo b > /tmp/b; cat /tmp/b; rm /tmp/b; echo c > /dev/null', 'b\n', 0],
+  ['cat a; cp a c; mv c d; rm d; mkdir -p x/y; rmdir x/y x; ls', 'uno\na\n', 0],
+];
+const n = Number(new URLSearchParams(location.search).get('n') ?? 2);
+const nat = await Nativo.crear({ n, memBytes: 2 ** 29 });
+await nat.m.lentos;
+const lat = new TextDecoder('latin1'), esc = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+const R = window.permisos = { bien: 0, mal: [], n, total: CASOS.length };
+const nueva = () => { for (const s of nat.sesiones) { s.tty = false; s.captura = { out: [], err: '' }; } };
+for (const [i, [l, bien, st]] of CASOS.entries()) {
+  for (const s of nat.sesiones) s.reiniciarShell();
+  nueva(); await nat.ejecutar(`mkdir ~/e${i}; cd ~/e${i}; echo uno > a`);
+  nueva(); await nat.ejecutar(l);
+  let f = null;
+  for (const s of nat.sesiones) {
+    const sale = s.captura.out.map((b) => lat.decode(b)).join('') + s.captura.err;
+    if (sale !== bien || s.status !== st) { f = { l, sale, st: s.status, bien, bienSt: st }; break; }
+  }
+  if (f) { R.mal.push(f); document.getElementById('r').insertAdjacentHTML('beforeend', `<div class="mal">✗ ${esc(l)}</div><pre>esperado (${st}): ${esc(bien)}\nsale (${f.st}): ${esc(f.sale)}</pre>`); } else R.bien++;
+  document.getElementById('t').textContent = `${R.bien} bien, ${R.mal.length} mal de ${CASOS.length} (en ${n} sesiones a la vez)`;
+}
+R.listo = true;
+nat.m.device.destroy();
+</script>

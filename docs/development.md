@@ -60,10 +60,11 @@ status. Error messages are only compared in `errores-prueba.html`.
 
 | Page (in `nativo/`) | What it checks | Result |
 |---|---|---|
-| `pruebas.html?n=2`, `?n=256` | Commands and scripts against GNU | 819 of 819 |
+| `pruebas.html?n=2`, `?n=256` | Commands and scripts against GNU | 841 of 841 |
 | `cobertura.html` | Everyday command lines against GNU | 207 of 207 |
 | `marcador.html?n=2` | The catalogue: 138 commands against GNU | 1515 of 1517 lines |
 | `errores-prueba.html?n=2`, `?n=64` | Redirected errors (`2>`, `2>&1`, `&>`) against GNU | 170 of 170 |
+| `permisos-prueba.html?n=2` | System files cannot be changed (expected results written by hand) | 24 of 24 |
 | `pantalla-prueba.html?n=12` | The GPU screen against a JavaScript one | 1692 of 1692 |
 | `color-prueba.html?n=2` | Colours never end up in files or variables | 302 of 302 |
 | `buscar-prueba.html?n=12` | Search | 222 of 222 |

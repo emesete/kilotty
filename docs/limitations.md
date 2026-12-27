@@ -13,7 +13,6 @@
 
 - **Errors come before the output when both go to the same place.** With `cat a missing b 2>&1`, GNU prints the message between the two files.
 - **Only descriptors 0, 1 and 2 can be redirected.** `3> file` and `exec 2> file` are accepted but do nothing.
-- **`set -o pipefail` misses some failures** in the middle of a pipe: `cat missing | wc -l` returns 0.
 - **`grep` does not notice binary files** as GNU does when it runs on the GPU.
 - **`nl` ignores section marks** (`\:\:`) when it runs on the GPU.
 - **`gzip -c` writes a valid file, but not the same bytes** as GNU gzip at the default level. It decompresses to the same content.

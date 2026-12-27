@@ -3225,6 +3225,116 @@
   "st": 0
  },
  {
+  "l": "set -o pipefail; cat /noesta 2>/dev/null | wc -l; echo $?",
+  "out": "0\n1\n",
+  "st": 0
+ },
+ {
+  "l": "set -o pipefail; seq 3 | grep 9 | wc -l; echo $?",
+  "out": "0\n1\n",
+  "st": 0
+ },
+ {
+  "l": "set -o pipefail; seq 3 | grep 2 | wc -l; echo $?",
+  "out": "1\n0\n",
+  "st": 0
+ },
+ {
+  "l": "set -o pipefail; false | true; echo $?; true | false | true; echo $?",
+  "out": "1\n1\n",
+  "st": 0
+ },
+ {
+  "l": "set -o pipefail; seq 9 | sort -r | cut -c1 | grep x; echo $?",
+  "out": "1\n",
+  "st": 0
+ },
+ {
+  "l": "set -o pipefail; if seq 5 | grep 7 | sort; then echo hay; else echo no; fi",
+  "out": "no\n",
+  "st": 0
+ },
+ {
+  "l": "set -e -o pipefail; seq 5 | grep 7 | sort; echo aqui no llega",
+  "out": "",
+  "st": 1
+ },
+ {
+  "l": "set -o pipefail; x=$(seq 5 | grep 7 | wc -l); echo $? $x",
+  "out": "1 0\n",
+  "st": 0
+ },
+ {
+  "l": "set -o pipefail; seq 3 | awk 'END {exit 4}' | cat; echo $?",
+  "out": "4\n",
+  "st": 0
+ },
+ {
+  "l": "set -o pipefail; for i in 1 2 3; do seq 3 | grep $i | wc -l; done; echo $?",
+  "out": "1\n1\n1\n0\n",
+  "st": 0
+ },
+ {
+  "l": "seq 3 | grep 9 | cat | wc -l; echo ${PIPESTATUS[*]}",
+  "out": "0\n0 1 0 0\n",
+  "st": 0
+ },
+ {
+  "l": "cat /noesta 2>/dev/null | wc -l; echo ${PIPESTATUS[@]}",
+  "out": "0\n1 0\n",
+  "st": 0
+ },
+ {
+  "l": "seq 3 | awk '{s+=$1} END {print s; exit 3}' | sort | grep x; echo ${PIPESTATUS[*]}",
+  "out": "0 3 0 1\n",
+  "st": 0
+ },
+ {
+  "l": "(exit 3) | (exit 4); echo ${PIPESTATUS[*]}; true; echo ${PIPESTATUS[*]}",
+  "out": "3 4\n0\n",
+  "st": 0
+ },
+ {
+  "l": "seq 4 | grep 3 | wc -l; a=(\"${PIPESTATUS[@]}\"); echo ${#a[@]} ${a[1]}",
+  "out": "1\n3 0\n",
+  "st": 0
+ },
+ {
+  "l": "false; echo ${PIPESTATUS[0]}; seq 2 | tail -n 1; echo ${PIPESTATUS[1]}",
+  "out": "1\n2\n0\n",
+  "st": 0
+ },
+ {
+  "l": "/bin/echo hola; /usr/bin/seq 3 | /bin/sort -r; /bin/noesta 2>/dev/null; echo $?",
+  "out": "hola\n3\n2\n1\n127\n",
+  "st": 0
+ },
+ {
+  "l": "test -x /usr/bin/grep && echo si; ls /usr/bin/sort /bin/sort",
+  "out": "si\n/bin/sort\n/usr/bin/sort\n",
+  "st": 0
+ },
+ {
+  "l": "{ time true; } 2> t; wc -l < t; grep -c real t; { time -p seq 2; } 2>&1 | wc -l",
+  "out": "4\n1\n5\n",
+  "st": 0
+ },
+ {
+  "l": "TIMEFORMAT=; time seq 2; TIMEFORMAT=hola; { time true; } 2>&1",
+  "out": "1\n2\nhola\n",
+  "st": 0
+ },
+ {
+  "l": "! time false; echo $?; time for i in 1 2; do echo $i; done 2>/dev/null",
+  "out": "0\n1\n2\n",
+  "st": 0
+ },
+ {
+  "l": "mkdir -p oz oy; touch oz/a oy/b oy/a; ls oz/a oy/b oy/a; ls oz oy; ls -d oz oy; ls oz oy/b",
+  "out": "oy/a\noy/b\noz/a\noy:\na\nb\n\noz:\na\noy\noz\noy/b\n\noz:\na\n",
+  "st": 0
+ },
+ {
   "l": "printf 'uno dos\\ntres\\ncuatro cinco seis\\n' > g1; printf 'a,1\\nb,2\\nc,3\\n' > g2.csv; mkdir -p gd; touch gd/x.txt gd/y.txt gd/z.log",
   "out": "",
   "st": 0

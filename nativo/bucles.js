@@ -37,7 +37,7 @@ function ordenes(l) {
   for (const it of l.items) {
     if (it.fondo || it.ao.length !== 1) return null;
     const { tub } = it.ao[0];
-    if (tub.neg || tub.cmds.length !== 1) return null;
+    if (tub.neg || tub.time !== undefined || tub.cmds.length !== 1) return null;
     out.push(tub.cmds[0]);
   }
   return out;

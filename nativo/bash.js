@@ -7,9 +7,10 @@
 
 import { enc, dec, ErrorOrden, USOS, aBytes, aTexto, byteCar, normal } from './comun.js';
 import { UTILES } from './utiles.js';
+import { ayudaDe } from './manual.js';
 import { sprintf } from './awk.js';
 import { efectoSenal, descSenal } from './ord-sistema.js';
-import { pruebaNodo } from './ord-ficheros.js';
+import { pruebaNodo, prohibido } from './ord-ficheros.js';
 import { traducirLeer, compilarCuerpo, FUERA } from './bucles.js';
 
 export class Incompleto extends Error {}
@@ -147,12 +148,20 @@ class Analizador {
     return partes;
   }
   tuberia() {
-    let neg = false;
+    let neg = false, time = null;
     for (;;) {
       const w = this.mirarPalabra();
       if (w === '!') { this.tomarPalabraLit('!'); neg = !neg; continue; }
-      if (w === 'time') { this.tomarPalabraLit('time'); continue; }
+      if (w === 'time') {
+        this.tomarPalabraLit('time'); time = '';
+        if (this.mirarPalabra() === '-p') { this.tomarPalabraLit('-p'); time = '-p'; }
+        continue;
+      }
       break;
+    }
+    if (time !== null) {   // time a secas: como una orden vacía
+      this.blancos();
+      if (this.fin() || ';\n&|)'.includes(this.c())) return { neg, time, cmds: [{ t: 'simple', asig: [], pals: [], redir: [] }] };
     }
     const cmds = [this.orden()];
     for (;;) {
@@ -169,7 +178,7 @@ class Analizador {
       }
       break;
     }
-    return { neg, cmds };
+    return time === null ? { neg, cmds } : { neg, cmds, time };
   }
 
   // ---------- órdenes
@@ -827,7 +836,7 @@ function listaDirecta(l, env, info, items) {
     if (it.fondo) return null;
     for (let k = 0; k < it.ao.length; k++) {
       const { op, tub } = it.ao[k];
-      if (tub.neg) return null;
+      if (tub.neg || tub.time !== undefined) return null;
       const c0 = tub.cmds[0];
       if (tub.cmds.length === 1 && c0.t === 'para') {
         // el primero de su y/o (si no, las vueltas de después no sabrían si tocaba hacerlas)
@@ -894,6 +903,7 @@ function listaDirecta(l, env, info, items) {
 // siempre si hace falta; las variables de los for, sin atributos)
 export function directaVale(ya, sh) {
   if (sh.opts.e || sh.opts.x || sh.alias.size) return false;
+  if ((sh.opts.pipefail || sh.quierePS) && ya.some((it) => it.cmds.length > 1)) return false;   // hace falta el código de cada orden
   if (sh.funcs.size) {
     for (const it of ya) for (const c of it.cmds) if (sh.funcs.has(c.argv[0])) return false;
     for (const n of ya.nombres ?? []) if (sh.funcs.has(n)) return false;
@@ -917,6 +927,7 @@ export function analizarScript(src) {
   const a = new Analizador(src);
   const l = a.script();
   if (a.docs.length) throw new Incompleto('incompleto');
+  if (src.includes('PIPESTATUS')) l.ps = true;   // desde aquí, el código de cada orden de las tuberías (lista)
   return l;
 }
 
@@ -1821,10 +1832,25 @@ function* correrLinea(sh, ast) {
 }
 
 function* lista(sh, l, ctx) {
+  if (l.ps) sh.quierePS = true;
   for (const it of l.items) {
     if (it.fondo) { yield* enFondo(sh, it, ctx); continue; }   // un trabajo (procesos de la sesión, al final)
     yield* yo(sh, it.ao, ctx);
   }
+}
+
+// Lo que escribe time: lo que ha tardado (y lo que ha dormido) la orden. El tiempo de procesador de una sesión sola no
+// se sabe (la GPU hace las de todas a la vez): va 0. Con TIMEFORMAT, como diga
+function textoTime(sh, modo, s) {
+  const largo = (x, d) => `${Math.floor(x / 60)}m${(x % 60).toFixed(d)}s`;
+  if (modo === '-p') return `real ${s.toFixed(2)}\nuser 0.00\nsys 0.00\n`;
+  const f = sh.buscar('TIMEFORMAT') ? sh.leer('TIMEFORMAT') : '\nreal\t%3lR\nuser\t%3lU\nsys\t%3lS';
+  if (f === '') return '';
+  return f.replace(/%(?:%|(\d)?(l)?([RUSP]))/g, (m, d, l, c) => {
+    if (m === '%%') return '%';
+    const x = c === 'R' ? s : 0, n = Math.min(3, +(d ?? 3));
+    return c === 'P' ? '0.00' : l ? largo(x, n) : x.toFixed(n);
+  }) + '\n';
 }
 
 function* yo(sh, partes, ctx) {
@@ -1833,7 +1859,13 @@ function* yo(sh, partes, ctx) {
     if (op === '&&' && sh.s.status !== 0) continue;
     if (op === '||' && sh.s.status === 0) continue;
     const enCond = k < partes.length - 1 || ctx.cond;
-    yield* tuberia(sh, tub, { ...ctx, cond: enCond || tub.neg });
+    if (tub.time === undefined) yield* tuberia(sh, tub, { ...ctx, cond: enCond || tub.neg });
+    else {
+      const t0 = performance.now() + (sh.s.desfase ?? 0);
+      yield* tuberia(sh, tub, { ...ctx, cond: enCond || tub.neg });
+      const t = textoTime(sh, tub.time, Math.max(0, performance.now() + (sh.s.desfase ?? 0) - t0) / 1000);
+      if (ctx.err.t === 'err') sh.s.nota(t); else escribir(sh, ctx.err, t);   // no es un error: sin el rojo
+    }
     if (tub.neg) sh.s.status = sh.s.status === 0 ? 1 : 0;
     else if (sh.opts.e && sh.s.status !== 0 && !enCond) throw new Salir(sh.s.status);
   }
@@ -1862,7 +1894,11 @@ function contar(sh) {
 
 // Una tubería: si todo son órdenes de la GPU va entera en una ronda; si no, trozo a trozo
 function* tuberia(sh, t, ctx) {
-  if (t.cmds.length === 1) { yield* orden(sh, t.cmds[0], ctx); return; }
+  if (t.cmds.length === 1) {
+    yield* orden(sh, t.cmds[0], ctx);
+    if (sh.quierePS) ponerPS(sh, [sh.s.status]);
+    return;
+  }
   // las palabras de cada orden simple, ya expandidas
   const pre = [];
   let todasFuera = true;
@@ -1883,8 +1919,9 @@ function* tuberia(sh, t, ctx) {
   if (todasFuera) {
     const cmds = [];
     for (const e of pre) cmds.push(yield* redirExternas(sh, e));
-    yield* lanzarTuberia(sh, cmds, ctx);
+    const est = yield* lanzarTuberia(sh, cmds, ctx);
     if ((sh.sustPaso?.length ?? 0) > n0) yield* acabarSust(sh, ctx, n0);
+    if (est) acabarTuberia(sh, est);
     return;
   }
   // trozo a trozo: cada orden en su subshell, la salida de una es la entrada de la siguiente. Las de la
@@ -1897,13 +1934,14 @@ function* tuberia(sh, t, ctx) {
     const ultimo = j === t.cmds.length - 1;
     const b = ultimo ? ctx.out : bufer();
     const foto = sh.foto();
+    let est = null;
     // siguiente: el argv de la orden que lee esta salida ([] si no es simple), para las que no acaban (yes | head -3)
     const c = { ...ctx, out: b, entrada, cond: ctx.cond, siguiente: ultimo ? ctx.siguiente : pre[j + 1]?.argv ?? [] };
     try {
       if (j > k) {
         const cmds = [];
         for (let q = k; q <= j; q++) cmds.push(yield* redirExternas(sh, pre[q]));
-        yield* lanzarTuberia(sh, cmds, c);
+        est = yield* lanzarTuberia(sh, cmds, c);
       } else if (pre[k]) yield* simpleListo(sh, t.cmds[k], pre[k], { ...c, antes: antesK[k] }); else yield* orden(sh, t.cmds[k], c);
     } catch (e) {
       if (e instanceof Salir) sh.s.status = e.st;
@@ -1913,12 +1951,20 @@ function* tuberia(sh, t, ctx) {
     const st = sh.s.status;
     sh.volver(foto);
     sh.s.status = st;
-    for (; k < j; k++) estados.push(0);   // las de en medio de un trozo de la GPU (su código no vuelve)
+    for (let q = k; q < j; q++) estados.push(est?.[q - k] ?? 0);   // las de un trozo de la GPU (si se piden: lanzarTuberia)
+    k = j;
     estados.push(st);
     if (!ultimo) entrada = { t: textoBufer(b), p: 0 };
   }
   if ((sh.sustPaso?.length ?? 0) > n0) yield* acabarSust(sh, ctx, n0);
+  acabarTuberia(sh, estados);
+}
+// el código de una tubería (con pipefail, el de la última orden que falló) y PIPESTATUS
+function acabarTuberia(sh, estados) {
   if (sh.opts.pipefail) sh.s.status = [...estados].reverse().find((x) => x !== 0) ?? 0;
+  ponerPS(sh, estados);
+}
+function ponerPS(sh, estados) {
   sh.poner('PIPESTATUS', '0');
   sh.ponerLista('PIPESTATUS', estados.map((x) => ({ v: String(x) })));
 }
@@ -2221,6 +2267,7 @@ function* abrirRedir(sh, redir, ctx) {
       const nd = sh.s.fs.get(ruta);
       if (nd?.t === 'd') return yield* fallo(`${nombre}: Is a directory`);
       if (sh.s.fs.get(sh.s.padre(ruta))?.t !== 'd') return yield* fallo(`${nombre}: No such file or directory`);
+      if (prohibido(sh.s.fs, ruta)) return yield* fallo(`${nombre}: Permission denied`);
       dest = ficheros.find((f) => f.fichero === ruta);
       if (!dest) {
         dest = bufer();
@@ -2294,11 +2341,21 @@ function* prepararSimple(sh, c) {
       argv.push(m[0] + (yield* texto(sh, v === '' ? w.slice(1) : [{ t: 'lit', v }, ...w.slice(1)])));
     } else argv.push(...(yield* expandir(sh, w)));
   }
+  sinCarpeta(sh, argv);
   return { asig, argv, redir: c.redir, subSt: sh.ultimaSub };
+}
+// /bin/ls y /usr/bin/ls son ls
+const EN_BIN = /^\/(?:usr\/)?bin\/([^/]+)$/;
+export const PROGRAMAS_SHELL = ['basename', 'dirname', 'env', 'printenv', 'sleep', 'which', 'echo', 'printf', 'true', 'false', 'pwd', 'test', '[', 'bash', 'sh'];
+function sinCarpeta(sh, argv) {
+  if (typeof argv[0] !== 'string' || argv[0][0] !== '/') return;
+  const n = EN_BIN.exec(argv[0])?.[1];
+  if (n && (sh.externas?.has(n) || PROGRAMAS_SHELL.includes(n))) argv[0] = n;
 }
 
 function* simpleListo(sh, c, e, ctx) {
   const { asig, argv } = e;
+  sinCarpeta(sh, argv);
   if (sh.opts.x) sh.s.nota('+ ' + [...asig.map((a) => `${a.n}=${a.v ?? '(…)'}`), ...argv].join(' ') + '\n');
   const ponerAsig = (local = false) => {
     for (const a of asig) {
@@ -2416,6 +2473,7 @@ function* lanzarTuberia(sh, cmds, ctx) {
   const pedido = { cmds: cmds.map((c) => ({ argv: c.argv, redir: c.redir })), capturar: capt && !nula };
   // lo de fuera, antes que las redirecciones de la orden (2>&1 mira adónde va la salida)
   if (nula) { const c = pedido.cmds[pedido.cmds.length - 1]; c.redir = [{ op: '>', dest: '/dev/null' }, ...c.redir]; }
+  if (cmds.length > 1 && (sh.opts.pipefail || sh.quierePS)) pedido.estados = true;   // el código de cada una
   if (ctx.err.t === 'null') pedido.errNulo = true;
   else if (ctx.err.t !== 'err') pedido.recogerErr = true;
   if (cmds[0].doc !== null) pedido.entrada = aBytes(cmds[0].doc);
@@ -2423,7 +2481,7 @@ function* lanzarTuberia(sh, cmds, ctx) {
   const r = yield pedido;
   if (r?.err) escribir(sh, ctx.err, r.err);
   if (pedido.capturar && r?.out) escribir(sh, ult.aErr ? ctx.err : ctx.out, aTexto(r.out));
-  if (sh.opts.pipefail && r?.estados) sh.s.status = [...r.estados].reverse().find((x) => x !== 0) ?? 0;
+  return r?.estados ?? null;
 }
 
 // ---------------------------------------------------------------- [ ] y [[ ]]
@@ -2901,6 +2959,8 @@ function* interna(sh, argv, ctx) {
     }
     case 'bash': case 'sh': {
       // bash -c '…' [args], bash fichero [args]
+      if (args[0] === '--version') { out('GNU bash, version 5.2.21(1)-release (x86_64-pc-linux-gnu)\n'); return st(0); }
+      if (args[0] === '--help') { out(`Usage: ${n} [-ex] [-c COMMAND | FILE] [ARG]...\n`); return st(0); }
       let k = 0, src = null, nombre = n;
       const opts = {};
       for (; k < args.length && args[k][0] === '-' && args[k] !== '-'; k++) {
@@ -2929,6 +2989,7 @@ function* interna(sh, argv, ctx) {
       throw new Salir(sh.s.status);
     }
     case 'type': case 'command': case 'which': {
+      if (n === 'which' && args.length === 1) { const a = ayudaDe(n, args[0]); if (a !== null) { out(a); return st(0); } }
       let k = 0, v = n === 'type' ? false : false, V = n === 'type';
       if (n === 'command') {
         for (; k < args.length && args[k][0] === '-'; k++) { if (args[k].includes('v')) v = true; if (args[k].includes('V')) V = true; }
@@ -2945,7 +3006,7 @@ function* interna(sh, argv, ctx) {
       let est = 0;
       for (const x of args.slice(k)) {
         const ext = sh.externas?.has(x);
-        if (n === 'which') { if (ext || ['basename', 'dirname', 'env', 'printenv', 'sleep', 'which', 'echo', 'printf', 'true', 'false', 'pwd', 'test', '[', 'bash', 'sh'].includes(x)) out(`/usr/bin/${x}\n`); else est = 1; continue; }
+        if (n === 'which') { if (ext || PROGRAMAS_SHELL.includes(x)) out(`/usr/bin/${x}\n`); else est = 1; continue; }
         if (sh.alias.has(x)) { out(V === 't' ? 'alias\n' : V ? `${x} is aliased to \`${sh.alias.get(x)}'\n` : `alias ${x}='${sh.alias.get(x)}'\n`); continue; }
         if (RESERVADAS.has(x)) { out(V === 't' ? 'keyword\n' : V ? `${x} is a shell keyword\n` : `${x}\n`); continue; }
         if (sh.funcs.has(x)) { out(V === 't' ? 'function\n' : V ? `${x} is a function\n` : `${x}\n`); continue; }
@@ -3055,6 +3116,7 @@ function* interna(sh, argv, ctx) {
 // Una orden de utiles.js: lee y escribe ficheros y ejecuta órdenes pidiéndoselo a la ronda
 function* utilAnfitrion(sh, n, args, ctx) {
   const out = (t) => escribir(sh, ctx.out, t);
+  if (args.length === 1 && args[0].startsWith?.('--')) { const a = ayudaDe(n, args[0]); if (a !== null) { out(a); sh.s.status = 0; return; } }
   const err = (t) => escribir(sh, ctx.err, t);
   let entradaT = null;
   const entrada = () => {
@@ -3071,7 +3133,7 @@ function* utilAnfitrion(sh, n, args, ctx) {
     siguiente: ctx.siguiente,   // en una tubería, el argv de la orden que lee la salida (yes y shuf -r miran si es head -n N)
     *leer(f) { return yield* leerFichero(sh, f); },
     *leerBytes(f) { const r = yield { cmds: [{ argv: ['cat', s.ruta(f)], redir: [] }], capturar: true }; return r.out ?? new Uint8Array(0); },
-    *escribir(ruta, t, mas) { yield* volcar(sh, t, ruta, mas); },
+    *escribir(ruta, t, mas) { if (prohibido(s.fs, ruta)) throw new ErrorOrden(`${ruta}: Permission denied`); yield* volcar(sh, t, ruta, mas); },
     *correr(argv) {
       yield* simpleListo(sh, { asig: [], pals: [] }, { asig: [], argv, redir: [] }, { ...ctx, entrada: null });
       return s.status;
@@ -3117,6 +3179,7 @@ function* subScript(sh, src, nombre, pos, ctx, opts = {}) {
     sh.s.status = 2;
     return;
   }
+  sh.s.nat?.ponerSistema(src, [sh.s]);   // si el guion nombra /etc, /proc…
   const foto = sh.foto();
   sh.pos = pos; sh.cero = nombre; sh.marcos = [];
   sh.funcs = new Map();

@@ -6,7 +6,7 @@
 import { falla, nativoNo, enc, dec, aBytes, aTexto } from './comun.js';
 import { awkAnf, sprintf } from './awk.js';
 import { TEXTO } from './ord-texto.js';
-import { FICHEROS } from './ord-ficheros.js';
+import { FICHEROS, prohibido } from './ord-ficheros.js';
 import { BYTES } from './ord-bytes.js';
 import { SISTEMA } from './ord-sistema.js';
 import { OPCIONES } from './ord-opciones.js';
@@ -825,6 +825,7 @@ function* tee(u, args) {
     const nd = u.fs.get(r);
     if (nd?.t === 'd') { u.err(`tee: ${f}: Is a directory\n`); st = 1; continue; }
     if (u.fs.get(r.slice(0, r.lastIndexOf('/')) || '/')?.t !== 'd') { u.err(`tee: ${f}: No such file or directory\n`); st = 1; continue; }
+    if (prohibido(u.fs, r)) { u.err(`tee: ${f}: Permission denied\n`); st = 1; continue; }
     yield* u.escribir(r, t, !!o.a);
   }
   u.out(t);

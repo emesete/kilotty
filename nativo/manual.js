@@ -127,6 +127,7 @@ seq | numbers in a row | [FIRST [STEP]] LAST | -s SEP what goes in between; -w w
 yes | repeat a text without end | [TEXT] | | yes hello | head -n 3
 expr | a sum or a comparison | EXPRESSION | | expr 3 + 4
 factor | the prime factors | [NUMBER]... | | factor 360
+cal | the calendar of a month or a year | [OPTION]... [[MONTH] YEAR] | -3 also the month before and the one after; -y the whole year; -m weeks start on Monday | cal ;; cal 12 2026 ;; cal -y
 date | the date and time | [OPTION]... [+FORMAT] | -d DATE another date; -u in UTC; +FORMAT how to write it | date '+%Y-%m-%d %H:%M' ;; date -d 'next monday'
 sleep | wait (moves the clock of the session forward, without stopping the screen) | TIME | | sleep 2
 
@@ -145,6 +146,7 @@ hostname | the name of the session (kilotty-0, kilotty-1…) | | | hostname
 hostid | the number of the machine | | | hostid
 uname | which system this is | [OPTION]... | -a everything | uname -a
 uptime | how long it has been running | | | uptime
+w | who is logged in and what they are doing | [OPTION]... | -h without the header | w
 neofetch | the session at a glance, with the cat | | | neofetch
 nproc | how many processors there are | | | nproc
 tty | which terminal this is | | | tty
@@ -165,6 +167,25 @@ getopt | parse the options of a script | OPTIONS ARGUMENTS | | getopt ab: -a -b 
 which | whether a command exists and where | COMMAND... | | which grep
 `;
 
+// ORDEN --help y ORDEN --version de las que no los traen de suyo (las demás los hacen en su sitio): la ficha, y la
+// versión de GNU a la que siguen. null si no toca
+const GNU = 'GNU coreutils', VERSIONES = new Map();
+for (const [v, ns] of [
+  [`(${GNU}) 9.12`, 'cat tac head tail nl wc tr sort uniq cut paste join comm fold fmt pr shuf split csplit expand unexpand tsort ptx numfmt pathchk md5sum sha1sum sha224sum sha256sum sha384sum sha512sum b2sum cksum sum base64 base32 basenc od seq factor tee yes'],
+  ['(GNU grep) 3.12', 'grep egrep fgrep'], ['(GNU diffutils) 3.12', 'diff diff3 sdiff cmp'], ['(GNU findutils) 4.10.0', 'find xargs'], ['(GNU tar) 1.35', 'tar'],
+  ['(GNU binutils) 2.46', 'strings'], ['(gzip) 1.15', 'zgrep zegrep zfgrep zdiff zcmp'], ['1.0.8', 'bzgrep bzdiff bzcmp'], ['(XZ Utils) 5.6.4', 'xzgrep xzdiff xzcmp'], ['from util-linux 2.41', 'look column rev col colrm hexdump hd getopt kill'],
+  ['1.0.8', 'bzip2'], ['2.13', 'man'], ['', 'which xxd'],   // xxd --version es suyo
+]) for (const n of ns.split(' ')) VERSIONES.set(n, v);
+export function ayudaDe(n, a) {
+  if (!VERSIONES.has(n)) return null;
+  if (a === '--version') return n === 'xxd' ? null : n === 'which' ? 'GNU which v2.23\n' : `${n} ${VERSIONES.get(n)}\n`;
+  leerFichas();
+  const f = fichas.get(n) ?? fichas.get('z' + /(grep|diff|cmp)$/.exec(n)?.[1]);   // las variantes: xzgrep, bzcmp…
+  if (a !== '--help' || !f) return null;
+  const que = f.que[0].toUpperCase() + f.que.slice(1);
+  return `Usage: ${n} ${f.uso}`.trim() + `\n${que}\n` + (f.ops.length ? '\n' + opciones(f, 79, (c, t) => t) : '') + `\nExamples: man ${f.n}\n`;
+}
+
 // La shell: palabras que help enseña aparte
 const SHELL = ['if', 'for', 'while', 'until', 'case', 'select', 'function', '[[ ]]', '$(…)', '$((…))', '<<EOF', 'test', 'read', 'export', 'local', 'declare',
   'set', 'unset', 'alias', 'source', 'eval', 'exec', 'trap', 'getopts', 'mapfile', 'pushd', 'popd', 'type', 'command', 'return', 'exit'];
@@ -177,8 +198,8 @@ function leerFichas() {
     if (!l.trim()) continue;
     if (l.startsWith('# ')) { grupos.push({ titulo: l.slice(2), ordenes: [] }); continue; }
     // los ejemplos llevan tuberías: los campos son los cuatro primeros « | » y el resto
-    const p = l.split(/ \|(?: |$)/), [n, que, uso = '', ops = ''] = p.map((x) => x.trim());
-    fichas.set(n, { n, que, uso, ops: ops ? ops.split(/;\s+/) : [], ejemplos: p.slice(4).join(' | ').split(' ;; ').map((x) => x.trim()).filter(Boolean) });
+    const p = l.split(/ \|(?= |$)/), [n, que, uso = '', ops = ''] = p.map((x) => x.trim());
+    fichas.set(n, { n, que, uso, ops: ops ? ops.split(/;\s+/) : [], ejemplos: p.slice(4).join(' |').split(' ;; ').map((x) => x.trim()).filter(Boolean) });
     grupos.at(-1).ordenes.push(n);
   }
 }
@@ -208,24 +229,26 @@ export function ayuda(cols = 80, color = false) {
   return t;
 }
 
+function opciones(f, ancho, c) {
+  let t = '';
+  for (const o of f.ops) {
+    // «-n N las N primeras»: la opción acaba donde empieza la explicación (en minúscula o con una letra suelta)
+    const m = /^((?:-[^\s,]+(?: (?:[A-ZÁÉÍÓÚÑ]+|\{\}|[adfx]1?)(?=\s))?(?:,? (?=-))?)+(?: \+)?)\s+(.*)$/.exec(o);
+    if (!m) { for (const l of partir(o, ancho - 2)) t += '  ' + l + '\n'; continue; }
+    const ls = partir(m[2], ancho - 18);
+    const cabe = m[1].length <= 14;
+    t += '  ' + c('32', m[1].padEnd(16)) + (cabe ? ls.shift() : '') + '\n';
+    for (const l of ls) t += ' '.repeat(18) + l + '\n';
+  }
+  return t;
+}
 export function paginaMan(n, cols = 80, color = false) {
   leerFichas();
   const f = fichas.get(n);
   if (!f) return null;
   const c = pintar(color), ancho = Math.max(30, Math.min(cols - 1, 100));
   let t = c('1', 'NAME') + `\n  ${f.n}: ${f.que}\n\n` + c('1', 'USAGE') + `\n  ${f.n}${f.uso ? ' ' + f.uso : ''}\n`;
-  if (f.ops.length) {
-    t += '\n' + c('1', 'OPTIONS') + '\n';
-    for (const o of f.ops) {
-      // «-n N las N primeras»: la opción acaba donde empieza la explicación (en minúscula o con una letra suelta)
-      const m = /^((?:-[^\s,]+(?: (?:[A-ZÁÉÍÓÚÑ]+|\{\}|[adfx]1?)(?=\s))?(?:,? (?=-))?)+(?: \+)?)\s+(.*)$/.exec(o);
-      if (!m) { for (const l of partir(o, ancho - 2)) t += '  ' + l + '\n'; continue; }
-      const ls = partir(m[2], ancho - 18);
-      const cabe = m[1].length <= 14;
-      t += '  ' + c('32', m[1].padEnd(16)) + (cabe ? ls.shift() : '') + '\n';
-      for (const l of ls) t += ' '.repeat(18) + l + '\n';
-    }
-  }
+  if (f.ops.length) t += '\n' + c('1', 'OPTIONS') + '\n' + opciones(f, ancho, c);
   if (f.ejemplos.length) t += '\n' + c('1', 'EXAMPLES') + '\n' + f.ejemplos.map((e) => `  ${e}\n`).join('');
   return t;
 }
@@ -235,7 +258,7 @@ export const conFicha = (n) => { leerFichas(); return fichas.has(n); };
 const EDITOR = 'no editors here. Write a file: cat > f <<EOF … EOF; change it: sed -i';
 const LENGUAJE = 'only shell commands run here, not programs. For sums and tables: awk';
 const RED = 'the sessions have no network. To bring files in, drop them on the window';
-const RAIZ = 'there is no administrator and no services here: only the shell and its commands';
+const RAIZ = 'no administrator and no services here, only the shell';
 const AUSENTES = new Map();
 for (const [ns, t] of [
   ['vi vim nvim nano emacs pico ed joe micro code', EDITOR],
@@ -273,7 +296,7 @@ function distancia(a, b, max) {
   return p[b.length];
 }
 export function pista(n, conocidas) {
-  if (AUSENTES.has(n)) return `${n}: ${AUSENTES.get(n)}\n`;
+  if (AUSENTES.has(n)) return partir(`${n}: ${AUSENTES.get(n)}`, 80).join('\n') + '\n';
   if (n.length < 2 || n.includes('/')) return '';
   const max = n.length >= 6 ? 2 : 1;
   let mejor = [], d0 = max;
