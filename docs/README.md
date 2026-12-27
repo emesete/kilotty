@@ -12,6 +12,7 @@ It is not a faster Linux. It is a bus: for one passenger, take the car; for two 
 | Page | What it covers |
 |---|---|
 | [Using the terminal](usage.md) | The wall, choosing sessions, keys, your own files, saving |
+| [Ideas](ideas.md) | What to use it for, with commands ready to copy |
 | [Commands](commands.md) | What is supported, what runs on the GPU and what does not |
 | [Performance](performance.md) | Where it wins, where it loses, and how it was measured |
 | [Limitations](limitations.md) | What it does not do, and known bugs |

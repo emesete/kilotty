@@ -21,6 +21,38 @@ In 31 seconds, recorded in one take at real speed (RTX 3070, two files of about 
 
 https://github.com/user-attachments/assets/3c2c5f9a-4f76-400f-94d3-84d8dc5a11c7
 
+## What you can use it for
+
+**See the logs of hundreds of machines at once.** Drop one log per machine on the window, choose *One per session* and name it `app.log`. Every
+terminal shows the most repeated errors of its own machine:
+
+```bash
+grep ERROR app.log | cut -d' ' -f3- | sort | uniq -c | sort -rn | head -n 5
+```
+
+**Try a script on hundreds of cases.** Drop the script (*The same in all*), then the inputs and the expected results (*One per session*, as `input.txt`
+and `expected.txt`). The panel counts the failures, and `F8` jumps from one to the next, with the difference on screen:
+
+```bash
+bash clean.sh input.txt > out.txt; diff out.txt expected.txt || (exit 2)
+```
+
+**Find the server that is set up differently.** The good configuration in all of them, and the one from each server in its own terminal:
+
+```bash
+diff <(sort good.conf) <(sort server.conf) || (exit 2)
+```
+
+**Or just paint.** Every terminal is a pixel:
+
+```bash
+clear; printf "\033[4$((${HOSTNAME#kilotty-} % 7 + 1))m%1800s\033[0m"
+```
+
+More in [Ideas](docs/ideas.md).
+
+## Where it wins and where it loses
+
 | Where it wins | Where it loses |
 |---|---|
 | Many separate sessions: the more, the better | Heavy arithmetic: a fractal in `awk` runs 3 times faster on the PC |
