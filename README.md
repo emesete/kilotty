@@ -2,7 +2,7 @@
 
 <h1 align="center">Kilotty</h1>
 
-<h3 align="center">Thousands of Linux terminals at once, on your GPU</h3>
+<h3 align="center">Thousands of Linux shells on your GPU</h3>
 
 <br>
 
