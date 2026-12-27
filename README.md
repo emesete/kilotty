@@ -1,6 +1,8 @@
 <p align="center"><img src="docs/logo.svg" width="170" alt="Kilotty, a chubby cat with nine terminals on its belly"></p>
 
-<h1 align="center">Kilotty: thousands of Linux terminals at once, on your GPU</h1>
+<h1 align="center">Kilotty</h1>
+
+<h3 align="center">Thousands of Linux terminals at once, on your GPU</h3>
 
 ![The word KILOTTY drawn on a wall of 2048 small terminals](docs/kilotty.png)
 
