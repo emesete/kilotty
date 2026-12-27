@@ -578,12 +578,12 @@ export function sprintf(fmt, args, estricto = false) {
       signo = n < 0 ? '-' : flags.includes('+') ? '+' : flags.includes(' ') ? ' ' : '';
       cuerpo = d;
     } else if ('oxXu'.includes(conv)) {
-      let v = Math.trunc(aNum(sig()));
-      if (v < 0) v = Number(BigInt.asUintN(64, BigInt(v)));
-      let d = conv === 'o' ? BigInt(v).toString(8) : conv === 'u' ? BigInt(v).toString() : BigInt(v).toString(16);
+      const v = Math.trunc(aNum(sig()));
+      const g = v < 0 ? BigInt.asUintN(64, BigInt(v)) : BigInt(v);   // (como número normal perdería cifras)
+      let d = conv === 'o' ? g.toString(8) : conv === 'u' ? g.toString() : g.toString(16);
       if (conv === 'X') d = d.toUpperCase();
       if (p !== null) { d = p === 0 && v === 0 ? '' : d.padStart(p, '0'); ceros = false; }
-      if (flags.includes('#') && v !== 0) d = (conv === 'o' ? '0' : conv === 'x' ? '0x' : conv === 'X' ? '0X' : '') + d;
+      if (flags.includes('#') && v !== 0) { if (conv === 'o') d = '0' + d; else if (conv !== 'u') signo = '0' + conv; }   // los ceros del ancho, detrás del 0x
       cuerpo = d;
     } else if ('eEfFgG'.includes(conv)) {
       const v = aNum(sig());
