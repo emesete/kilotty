@@ -52,8 +52,8 @@ Salidas: las de la CPU en bloque y las de la GPU en captura, iguales a las de GN
   con expresiones regulares y un awk general. Un motor de CPU igual de general sería más lento que esto, sobre
   todo en awk y grep; no se sabe cuánto.
 - **Son cinco líneas de 41** y todas las sesiones ejecutan la misma.
-- **Es una pareja concreta:** Ryzen 9 5950X (16 núcleos) y RTX 3070, con WebGPU sobre D3D12 en el navegador de
-  la app de Claude. Con una 3090 la GPU iría mejor.
+- **Es una pareja concreta:** Ryzen 9 5950X (16 núcleos) y RTX 3070, con WebGPU sobre D3D12 en Chromium
+  156. Con una 3090 la GPU iría mejor.
 - La CPU tampoco está exprimida: no hay instrucciones vectoriales a mano ni se juntan etapas de las tuberías.
 - «Linux normal» es WSL con bash 5.3 y uutils 0.10 (`xargs -P 32`), la mejor de 3; con 8192 sesiones o más, una
   sola vez. Con 32768 solo se midió `wc -l` (cada línea tarda más de 10 s).

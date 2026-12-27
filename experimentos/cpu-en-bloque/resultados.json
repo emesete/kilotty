@@ -234,7 +234,7 @@
   }
  },
  "gpu": {
-  "equipo": "RTX 3070, navegador de la app de Claude (Chromium 156, Windows, D3D12)",
+  "equipo": "RTX 3070, Chromium 156 (Windows, D3D12)",
   "reps": 10,
   "fecha": "2026-12-22",
   "nota": "captura: medir.html (total, y lo que no es esperar a la GPU); salidas comparadas, 0 distintas. terminal: perfil.html?pantalla=gpu (total, y la espera a la GPU); no compara salidas.",
