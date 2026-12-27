@@ -18,17 +18,18 @@ It is not a faster Linux. It is a bus: for one passenger, take the car; for two 
 | [Limitations](limitations.md) | What it does not do, and known bugs |
 | [How it works](architecture.md) | Memory, rounds, and the path of a command |
 | [Development](development.md) | Source layout, JavaScript API, tests |
+| [Contributing](../CONTRIBUTING.md) | Your card, reporting a problem, changing the code |
 
 ## Quick start
 
-You need a recent Chromium-based browser with WebGPU (Chrome, Edge or Brave) and a GPU with about 3 GB of free memory. For the local
-server, Python 3; there is nothing to install or build.
+You need a recent Chromium-based browser with WebGPU (Chrome, Edge or Brave) and a GPU with about 3 GB of free memory. The quickest
+way is <https://kilotty.com>. To run it from your own computer you also need Python 3; there is nothing to install or build.
 
 ```
 python serve.py 8080
 ```
 
-Then open <http://localhost:8080/nativo/index.html>. On Windows, `arrancar.bat` does both. Add `?n=2048` for 2048 sessions.
+Then open <http://localhost:8080/nativo/index.html>. Both steps in one: `start.bat` on Windows, `sh start.sh` on Linux and macOS. Add `?n=2048` for 2048 sessions.
 
 Try this:
 
@@ -53,5 +54,10 @@ does not compile it again.
 
 ## Tested on
 
-An NVIDIA RTX 3070 on Windows 10 and an RTX 3090 on Linux, with Brave 159 and another Chromium-based browser. AMD, Intel and Apple GPUs, Firefox and
-Safari have not been tested.
+| Card | System | Browser | Result |
+|---|---|---|---|
+| NVIDIA RTX 3070 (8 GB) | Windows 10 | Brave 159, Chromium 156 | Works |
+| NVIDIA RTX 3090 (24 GB) | Linux | Brave 159 | Works |
+
+AMD, Intel and Apple cards have not been tested, and neither have Firefox and Safari. Is yours missing?
+[Tell us how it goes](https://github.com/emesete/kilotty/issues/new?template=card.yml), also if it works.

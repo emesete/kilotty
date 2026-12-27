@@ -22,7 +22,7 @@ Other folders: `experimentos/` (one-off experiments, in Spanish).
 
 ## Hosting it
 
-Any static web server will do, over `https://` or on `localhost`. The terminal needs 40 files (1.7 MB): `nativo/index.html`, `nativo/*.js` and
+Any static web server will do, over `https://` or on `localhost`. The terminal needs 41 files (1.7 MB): `nativo/index.html`, `nativo/*.js` and
 `nativo/*.wgsl`. Include `LICENSE` and `CREDITS.md`.
 
 `serve.py` adds two things: it turns off caching, and it shows the state of an NVIDIA card in the panel. Without it, those lines do not appear.

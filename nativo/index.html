@@ -3,6 +3,15 @@
 <head>
 <meta charset="utf-8">
 <title>Kilotty</title>
+<meta name="description" content="Thousands of Linux shells on your GPU: type a command once and every session runs it. It needs a graphics card and a recent Chrome, Edge or Brave.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Kilotty: the terminal">
+<meta property="og:description" content="Type a command once and every shell runs it at the same time, on your graphics card. Nothing to install.">
+<meta property="og:image" content="https://kilotty.com/docs/share.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="A chubby cat sitting on the word KILOTTY, written by 2048 small terminals">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="../favicon.ico" sizes="32x32">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
@@ -65,6 +74,9 @@
   #hallado { margin-top: 6px; color: #f0b429; font-variant-numeric: tabular-nums; }
   #hallado:empty, #baccion:empty { display: none; }
   #baccion { margin-top: 2px; gap: 2px 10px; }
+  .enlaces { display: flex; flex-wrap: wrap; gap: 2px 14px; margin-top: 10px; font-size: 12px; }
+  .enlaces a { text-decoration: none; }
+  .enlaces a:hover { text-decoration: underline; }
   .nombre { width: 150px; padding: 2px 8px; font-size: 12px; }
   #cualmal { color: #ffb4ab; font-size: 12px; margin-top: 4px; }
   #cualmal:empty { display: none; }
@@ -140,6 +152,12 @@
       <button class="ficha" id="bayuda">Help</button>
       <button class="ficha nec" id="decero" disabled>Start over</button>
     </div>
+    <div class="enlaces">
+      <a href="../index.html" target="_blank" rel="noopener">Home</a>
+      <a href="https://github.com/emesete/kilotty/blob/main/docs/usage.md" target="_blank" rel="noopener">Guide</a>
+      <a href="https://github.com/emesete/kilotty" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://github.com/emesete/kilotty/issues/new?template=problem.yml" target="_blank" rel="noopener" data-aviso="problem.yml" title="Opens a form on GitHub with your card and browser already written. Nothing is sent until you post it">Report a problem</a>
+    </div>
   </details>
   <details id="elegidas" open>
     <summary><span id="quien">Sessions</span><span id="bajo"></span></summary>
@@ -209,6 +227,7 @@
   <h2 id="gput"></h2>
   <p id="gpup"></p>
   <button id="gpub" class="principal" autofocus>Restart</button>
+  <a href="https://github.com/emesete/kilotty/issues/new?template=card.yml" target="_blank" rel="noopener" data-aviso="card.yml" style="margin-left: 12px" title="Opens a form on GitHub with this message, your card and your browser already written. Nothing is sent until you post it">Report it on GitHub</a>
 </dialog>
 <dialog id="dlgayuda">
   <h2>How to use it</h2>
@@ -232,5 +251,6 @@
   <button id="ayudax" autofocus>Close</button>
 </dialog>
 <script type="module" src="pagina.js"></script>
+<script type="module" src="enlaces.js"></script>
 </body>
 </html>

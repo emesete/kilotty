@@ -4,6 +4,8 @@
 
 <h3 align="center">Thousands of Linux shells on your GPU</h3>
 
+<p align="center"><a href="https://kilotty.com"><b>Try it in your browser: kilotty.com</b></a><br>Nothing to install. You need a computer with a graphics card, and a recent Chrome, Edge or Brave.</p>
+
 <br>
 
 ![The word KILOTTY drawn on a wall of 2048 small terminals](docs/kilotty.png)
@@ -86,8 +88,13 @@ With fewer sessions, the same text command in all of them: ×11 with 16, ×31 wi
 
 ## Running it
 
-Double-click `arrancar.bat`: it starts the server (`python serve.py 8080`) and opens the terminal (`nativo/index.html`) in the browser. You need
-a recent Chrome or Edge, with WebGPU. How to use it, which commands there are and how to run the tests: see the [documentation](docs/README.md).
+The quickest way is [kilotty.com](https://kilotty.com). To run it from your own computer you need Python 3: double-click `start.bat` on Windows, or type
+`sh start.sh` on Linux and macOS. Both start the server (`python serve.py 8080`) and open the terminal (`nativo/index.html`) in the browser.
+
+How to use it, which commands there are and how to run the tests: see the [documentation](docs/README.md).
+
+**So far it has only been tested on NVIDIA cards.** If yours is different, [tell us how it goes](https://github.com/emesete/kilotty/issues/new?template=card.yml),
+also if it works. More ways to help in [Contributing](CONTRIBUTING.md).
 
 ## What is in each folder
 
