@@ -138,7 +138,7 @@ function compilando() {
   const m = nat.m, f = m.esperando;
   if (f) {
     const quedan = f.filter((e) => !m.p[e]);
-    if (quedan.length) decir(`preparing this command${quedan.some((e) => e.startsWith('awk_')) ? ' (awk takes about 15 s, only the first time)' : ', only the first time'} · ${fmtMs(performance.now() - ordenEn)}`);
+    if (quedan.length) decir(`preparing this command${quedan.some((e) => e.startsWith('awk_')) ? ' (awk takes a few seconds, only the first time)' : ', only the first time'} · ${fmtMs(performance.now() - ordenEn)}`);
     return;
   }
   if (ordenEn) { const t = avance(); if (performance.now() - ordenEn > 400) decir(`${t} · ${fmtMs(performance.now() - ordenEn)}`); return; }

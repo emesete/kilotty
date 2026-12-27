@@ -39,7 +39,7 @@ The same 24 text commands, the same one in every session:
   lines, but the point stands: much of the gain is in the batching, not in the GPU.
 - **WSL starts processes more slowly than native Linux.** Against native Linux the gain would be smaller.
 - **All sessions start together.** Sessions that each go at their own pace have not been measured.
-- **The first run is slower.** The browser compiles each GPU program once: about 2 seconds for the common ones and about 15 for `awk`.
+- **The first run is slower.** The browser compiles each GPU program once: about 2 seconds for the common ones and 3 or 4 for `awk` (RTX 3070, Windows).
 
 ## How it was measured
 

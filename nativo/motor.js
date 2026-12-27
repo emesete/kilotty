@@ -3,7 +3,7 @@
 // juntos (un grupo) y todo sale en un solo envío a la GPU. Después se leen de una vez las longitudes de
 // las salidas y los códigos de salida.
 
-import { envolver, podador } from './envolver.js';
+import { envolver, podador, acotar } from './envolver.js';
 import { esperarGPU } from './esperar.js';
 import { contar } from './tarjeta.js';
 
@@ -155,7 +155,7 @@ export class Motor {
     m.envueltos = new Set();
     const preparar = (codigo) => {   // → (núcleo) → su WGSL, solo con lo que usa (envolver.js)
       if (!indirecto) { const r = envolver(codigo, INDIRECTOS); codigo = r.code; for (const e of r.envueltos) m.envueltos.add(e); }
-      return podador(codigo);
+      return Object.assign(podador(codigo), { conTope: podador(acotar(codigo)) });
     };
     const podar = preparar(crudo), podarNat = preparar(partesNat.join('\n'));
     const dondeNat = (l) => { for (let i = 0; i < partesNat.length; i++) { const n = partesNat[i].split('\n').length; if (l <= n) return `${nombresNat[i]}:${l}`; l -= n; } return `?:${l}`; };
@@ -175,7 +175,7 @@ export class Motor {
     m.p = {};
     const deNat = new Set(NAT), pedidos = new Map();
     const compilar = async (e) => {
-      const module = device.createShaderModule({ code: (deNat.has(e) ? podarNat : podar)(e) });
+      const module = device.createShaderModule({ code: (deNat.has(e) ? podarNat : LENTOS.has(e) ? podar.conTope : podar)(e) });
       try { m.p[e] = await device.createComputePipelineAsync({ layout: layDe(e), compute: { module, entryPoint: e, constants } }); }
       catch (err) {
         const ms = (await module.getCompilationInfo()).messages.filter((x) => x.type === 'error');
@@ -188,9 +188,11 @@ export class Motor {
     const t0 = performance.now(), corrientes = NUCLEOS.filter((e) => !LENTOS.has(e));
     m.listos = Promise.all(corrientes.map(m.pedir)).then(() => { m.compilar = performance.now() - t0; });
     m.listos.catch((e) => console.error('kernels:', e.message));
-    m.lentos = m.listos.then(() => Promise.all([...LENTOS].map(m.pedir))).then(() => { m.compilarTodo = performance.now() - t0; });
+    // (de dos en dos: a la vez se estorban; primero los que usan casi todas las líneas con awk)
+    const primero = m.listos.then(() => Promise.all(['awk_l', 'awk_seq'].map(m.pedir)));
+    m.lentos = primero.then(() => Promise.all([...LENTOS].map(m.pedir))).then(() => { m.compilarTodo = performance.now() - t0; });
     m.lentos.catch((e) => console.error('awk kernels:', e.message));
-    m.nat = m.listos.then(() => Promise.all(NAT.map(m.pedir)));
+    m.nat = primero.then(() => Promise.all(NAT.map(m.pedir)));
     m.nat.catch((e) => console.error('nat:', e.message));
     m.progreso = () => ({ hechos: corrientes.filter((e) => m.p[e]).length, total: corrientes.length });
     m.bg0 = device.createBindGroup({ layout: bgl0, entries: [m.mem, m.job, m.jst, m.ctl, m.dscB].map((buffer, binding) => ({ binding, resource: { buffer } }))

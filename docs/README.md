@@ -44,7 +44,7 @@ cut -d' ' -f1 access.log | sort | uniq -c | sort -rn | head -n 5
 sort -t, -k5 -rn sales.csv | head -n 5
 ```
 
-The first command that uses `awk` can take about 15 seconds, because the browser has to compile it for your GPU. In Brave, reloading the page
+The first command that uses `awk` can take a few seconds, because the browser has to compile it for your GPU. In Brave, reloading the page
 does not compile it again.
 
 ## Licence

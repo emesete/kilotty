@@ -353,3 +353,5 @@ export A=1 B="2 3"; echo $A "$B"
 declare c=(1
 2 # nota
 3); echo ${#c[@]}
+%%
+printf '0.5\n31\n-7.25\n1e10\n' | awk '{ printf "[%#x|%#08x|%-#9X|%#o|%08.2f|%+.3e|%g|%5s|%-4d|%%|%c]\n", 31, 255, 255, 8, $1, $1, $1, $1, $1, "xyz" }'

@@ -185,3 +185,31 @@ export function podador(code) {
     return r + code.slice(o);
   };
 }
+
+// Los bucles, con un tope fijo que nunca alcanzan. Chromium pone un contador de seguridad de 64 bits en cada bucle que
+// no sabe si acaba, y solo da por acabados los de tope constante. Ese contador atasca al optimizador de D3D12 (DXC),
+// que intenta adivinar cuántas vueltas da cada uno (README, «La primera orden con awk»). Hacen lo mismo:
+//   loop {                          → for (var tpN = 0u; tpN < 4294967295u; tpN++) {
+//   for (var i = A; i < B; i++) {   → for (var i = A; i < TOPE; i++) { if (!(i < B)) { break; }
+// Solo para los núcleos de awk (LENTOS, en motor.js): con los de sort, Windows cortó la GPU (TDR, 2026-12-27, 256
+// sesiones), sin averiguar por qué, y allí se ganaba poco. Cada bucle sigue en su línea: los errores dicen la línea buena.
+export function acotar(code) {
+  let k = 0;
+  const limpio = quitarComentarios(code), cambios = [];
+  const cierres = new Map([...analizar(limpio).values()].map((f) => [f.cFin, /^\s*->\s*([^{]+?)\s*$/.exec(limpio.slice(f.pFin + 1, f.cIni))?.[1]]));
+  for (const m of limpio.matchAll(/\bloop\s*\{/g)) {
+    cambios.push([m.index, m[0].length, `for (var tp${++k} = 0u; tp${k} < 4294967295u; tp${k}++) {`]);
+    // si la función acaba en el bucle, ahora hace falta un return detrás (al que no se llega)
+    const fin = pareja(limpio, m.index + m[0].length - 1, '{', '}') + 1, tipo = cierres.get(fin + limpio.slice(fin).search(/\S/));
+    if (tipo) cambios.push([fin, 0, ` return ${tipo}();`]);
+  }
+  for (const m of limpio.matchAll(/\bfor \(var (\w+) = ([^;]+); (\1 < ([^;&|]+)(?:&&[^;|]+)?); \1\+\+\) \{/g)) {
+    const [todo, i, a, cond, b] = m;
+    if (/^\d+u?$/.test(cond.slice(i.length + 3).trim())) continue;
+    const u = /^-?\d+$/.test(a.trim()) || /^-?\d+$/.test(b.trim()) ? '2147483647' : '4294967295u';   // los i32 empiezan o acaban en un número sin u
+    cambios.push([m.index, todo.length, `for (var ${i} = ${a}; ${i} < ${u}; ${i}++) { if (!(${cond})) { break; }`]);
+  }
+  cambios.sort((x, y) => y[0] - x[0]);
+  for (const [p, n, t] of cambios) code = code.slice(0, p) + t + code.slice(p + n);
+  return code;
+}

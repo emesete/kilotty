@@ -2730,61 +2730,91 @@ fn dg_red(p: i32) {   // redondear a múltiplos de 10^p, empates al par
 }
 
 // ---------------------------------------------------------------- printf (awk)
-// Cada conversión se escribe dos veces: primero se cuenta (para saber cuánto sitio pedir) y luego se escribe.
+// Cada trozo (una conversión, o texto del formato) se describe primero en pz_* y lo escribe pf_suelta, en un solo
+// sitio: el compilador de D3D12 copia cada función en cada llamada, y con una llamada por carácter (36) printf era
+// más de la mitad de lo que tardaban en compilar los núcleos de awk (README, «La primera orden con awk»).
+// El formato se recorre dos veces: una cuenta (para saber cuánto sitio pedir) y otra escribe.
 var<private> pf_w: bool;
 var<private> pf_c: u32;
-fn pf_b(b: u32) { pf_c += 1u; if (pf_w) { wb_put(b); } }
-
-var<private> pn_est: u32;   // 0 con punto fijo, 1 con exponente, 2 inf o nan
-var<private> pn_x: i32;
-var<private> pn_dec: i32;
-var<private> pn_punto: bool;
-var<private> pn_may: bool;
-var<private> pn_nan: bool;
-fn pn_prep(cv: u32, x: vec2<u32>, prec: i32, alt: bool) {
-  pn_may = cv == 69u || cv == 70u || cv == 71u;
-  if (d_esp(x)) { pn_est = 2u; pn_nan = ((x.y & 0xfffffu) | x.x) != 0u; return; }
-  // (las cifras, dg, ya están: pf_conv)
-  let c = cv | 32u;
-  if (c == 102u) { dg_red(-prec); pn_est = 0u; pn_dec = prec; pn_punto = prec > 0 || alt; return; }
-  if (c == 101u) {
-    var t = dg_top();
-    if (t == -100000) { t = 0; } else { dg_red(t - prec); t = dg_top(); }
-    pn_est = 1u; pn_x = t; pn_dec = prec; pn_punto = prec > 0 || alt; return;
+var<private> pz_sig: u32;        // el signo (0: no hay)
+var<private> pz_pre: vec2<u32>;  // delante de los ceros (0x, inf, el carácter de %c): los bytes juntos, y cuántos
+var<private> pz_z: i32;          // ceros de la precisión
+var<private> pz_a: vec3<i32>;    // lo principal: de dónde (0: dg, 1: ud, 2: memoria), desde y cuántos
+var<private> pz_pto: bool;
+var<private> pz_d: vec2<i32>;    // decimales (de dg): desde qué cifra y cuántos
+var<private> pz_col: vec3<u32>;  // el exponente: hasta 5 bytes, y cuántos
+var<private> pz_may: bool;       // cifras hexadecimales en mayúsculas
+var<private> pz_ceros: bool;     // el ancho se rellena con ceros
+fn pf_suelta(an: i32, izq: bool) {
+  let ns = select(0, 1, pz_sig != 0u); let np = select(0, 1, pz_pto);
+  let tot = ns + i32(pz_pre.y) + pz_z + pz_a.z + np + pz_d.y + i32(pz_col.z);
+  let hueco = max(an - tot, 0);
+  pf_c += u32(tot + hueco);
+  if (!pf_w) { return; }
+  for (var k = 0u; k < 9u; k++) {
+    var n = 0; var b = 48u;
+    switch (k) {
+      case 0u: { b = 32u; if (!izq && !pz_ceros) { n = hueco; } }
+      case 1u: { b = pz_sig; n = ns; }
+      case 2u: { n = i32(pz_pre.y); }
+      case 3u: { n = pz_z; if (!izq && pz_ceros) { n += hueco; } }
+      case 4u: { n = pz_a.z; }
+      case 5u: { b = 46u; n = np; }
+      case 6u: { n = pz_d.y; }
+      case 7u: { n = i32(pz_col.z); }
+      default: { b = 32u; if (izq) { n = hueco; } }
+    }
+    for (var q = 0; q < n; q++) {
+      if (k == 4u && pz_a.x == 2) { b = rb(u32(pz_a.y + q)); }
+      else if (k == 4u && pz_a.x == 1) { let c = ud[u32(pz_a.y - q)]; b = c + select(48u, select(87u, 55u, pz_may), c >= 10u); }
+      else if (k == 4u || k == 6u) { b = 48u + dg_cif(select(pz_a.y, pz_d.x, k == 6u) - q); }
+      else if (k == 2u || k == 7u) {
+        var w = pz_pre.x;
+        if (k == 7u) { w = select(pz_col.x, pz_col.y, q >= 4); }
+        b = (w >> ((u32(q) & 3u) << 3u)) & 255u;
+      }
+      wb_put(b);
+    }
   }
-  var P = prec; if (P == 0) { P = 1; }
-  var t = dg_top();
-  if (t == -100000) { t = 0; } else { dg_red(t - (P - 1)); t = dg_top(); }
-  if (t < -4 || t >= P) { pn_est = 1u; pn_x = t; pn_dec = P - 1; }
-  else { pn_est = 0u; pn_dec = P - 1 - t; }
-  if (!alt) {
-    var lo = -pn_dec;
-    if (pn_est == 1u) { lo = pn_x - pn_dec; }
-    loop { if (pn_dec <= 0) { break; } if (dg_cif(lo + i32(dg_f)) != 0u) { break; } pn_dec -= 1; lo += 1; }
-  }
-  pn_punto = pn_dec > 0 || alt;
 }
-fn pn_cuerpo() {
-  if (pn_est == 2u) {
-    let b = select(0u, 32u, !pn_may);
-    if (pn_nan) { pf_b(78u | b); pf_b(65u | b); pf_b(78u | b); } else { pf_b(73u | b); pf_b(78u | b); pf_b(70u | b); }
+// d, i (ent), e, f, g: qué cifras de dg salen. dg ya tiene las de |x|
+fn pf_num(cv: u32, prec: i32, alt: bool, ent: bool) {
+  let c = cv | 32u;
+  let P = select(prec + 1, max(prec, 1), c == 103u);    // cifras significativas (e, g)
+  var t = dg_top();
+  let cero = t == -100000;
+  var corte = -100000;                                  // redondear a múltiplos de 10^corte (así, nada)
+  if (!ent) { if (c == 102u) { corte = -prec; } else if (!cero) { corte = t - P + 1; } }
+  dg_red(corte);
+  t = dg_top();
+  let f = i32(dg_f);
+  if (ent) {
+    var nd = 0;
+    if (t >= 0) { nd = t + 1; } else if (prec != 0) { nd = 1; }
+    pz_z = max(prec - nd, 0); pz_a = vec3<i32>(0, nd - 1 + f, nd);
     return;
   }
-  if (pn_est == 0u) {
-    let t = dg_top();
-    if (t < 0) { pf_b(48u); } else { for (var p = t; p >= 0; p--) { pf_b(48u + dg_cif(p + i32(dg_f))); } }
-    if (pn_punto) { pf_b(46u); }
-    for (var p = -1; p >= -pn_dec; p--) { pf_b(48u + dg_cif(p + i32(dg_f))); }
-    return;
+  if (cero) { t = 0; }
+  var expo = c == 101u; var dec = prec;
+  if (c == 103u) {
+    expo = t < -4 || t >= P;
+    dec = select(P - 1 - t, P - 1, expo);
+    if (!alt) {
+      var lo = select(0, t, expo) - dec + f;
+      loop { if (dec <= 0) { break; } if (dg_cif(lo) != 0u) { break; } dec -= 1; lo += 1; }
+    }
   }
-  pf_b(48u + dg_cif(pn_x + i32(dg_f)));
-  if (pn_punto) { pf_b(46u); }
-  for (var k = 1; k <= pn_dec; k++) { pf_b(48u + dg_cif(pn_x - k + i32(dg_f))); }
-  pf_b(select(101u, 69u, pn_may));
-  pf_b(select(43u, 45u, pn_x < 0));
-  let ax = u32(abs(pn_x));
-  if (ax >= 100u) { pf_b(48u + ax / 100u); }
-  pf_b(48u + (ax / 10u) % 10u); pf_b(48u + ax % 10u);
+  pz_pto = dec > 0 || alt;
+  let top = select(max(t, 0), t, expo);
+  pz_a = vec3<i32>(0, top + f, select(top + 1, 1, expo));
+  pz_d = vec2<i32>(select(0, t, expo) - 1 + f, max(dec, 0));
+  if (expo) {
+    let ax = u32(abs(t));
+    let e = select(101u, 69u, cv == 69u || cv == 71u) | (select(43u, 45u, t < 0) << 8u);
+    let d1 = 48u + (ax / 10u) % 10u; let d0 = 48u + ax % 10u;
+    if (ax >= 100u) { pz_col = vec3<u32>(e | ((48u + ax / 100u) << 16u) | (d1 << 24u), d0, 5u); }
+    else { pz_col = vec3<u32>(e | (d1 << 16u) | (d0 << 24u), 0u, 4u); }
+  }
 }
 
 var<private> ud: array<u32, 24>;
@@ -2792,37 +2822,6 @@ var<private> ud_n: u32;
 fn ud_de(v: vec2<u32>, base: u32) {
   ud_n = 0u; var q = v;
   loop { let r = u_div16(q, base); ud[ud_n] = r.r; ud_n += 1u; q = r.q; if (u_z(q) || ud_n >= 24u) { break; } }
-}
-
-var<private> pv_t: u32;    // 0 entero con signo, 1 sin signo, 2 coma flotante, 3 carácter, 4 cadena
-var<private> pv_s: vec2<u32>;
-var<private> pv_pr: i32;
-var<private> pv_cv: u32;
-var<private> pv_alt: bool;
-var<private> pv_cero: bool;
-fn pf_cuerpo() {
-  switch (pv_t) {
-    case 0u: {
-      let t = dg_top();
-      var nd = 0;
-      if (t >= 0) { nd = t + 1; } else if (pv_pr != 0) { nd = 1; }
-      for (var q = nd; q < pv_pr; q++) { pf_b(48u); }
-      for (var p = nd - 1; p >= 0; p--) { pf_b(48u + dg_cif(p + i32(dg_f))); }
-    }
-    case 1u: {
-      var nd = i32(ud_n);
-      if (pv_cero && pv_pr == 0) { nd = 0; }
-      if (pv_alt && !pv_cero) {
-        if (pv_cv == 111u) { if (pv_pr <= nd) { pf_b(48u); } }
-        else if (pv_cv == 120u || pv_cv == 88u) { pf_b(48u); pf_b(pv_cv); }
-      }
-      for (var q = nd; q < pv_pr; q++) { pf_b(48u); }
-      for (var q = nd - 1; q >= 0; q--) { let c = ud[q]; pf_b(select(48u + c, select(87u, 55u, pv_cv == 88u) + c, c >= 10u)); }
-    }
-    case 2u: { pn_cuerpo(); }
-    case 3u: { if (pv_s.y > 0u) { pf_b(pv_s.x); } }
-    default: { for (var p = 0u; p < pv_s.y; p++) { pf_b(rb(pv_s.x + p)); } }
-  }
 }
 
 // La pila de la máquina de awk: (tipo, a, b, 0). Tipos: número (a, b: el double), cadena (a: byte, b:
@@ -2868,62 +2867,48 @@ fn pf_arg(k: u32) -> vec4<u32> {
   if (k < pf_n) { return stk[pf_base + k]; }
   return vec4<u32>(T_UN, 0u, 0u, 0u);
 }
-fn pf_conv(cv: u32, fl: u32, an: i32, pr: i32, izq: bool, v: vec4<u32>) {
-  var signo = 0u; var ceros = (fl & 16u) != 0u && !izq;
-  pv_cv = cv; pv_pr = pr; pv_alt = (fl & 8u) != 0u;
+fn pf_conv(cv: u32, fl: u32, pr: i32, izq: bool, v: vec4<u32>) {
+  let alt = (fl & 8u) != 0u;
+  pz_ceros = (fl & 16u) != 0u && !izq;
   var x = v.yz;
   if (v.x != T_NUM) { x = D_CERO; }
   let esd = cv == 100u || cv == 105u;
   if (esd) { x = d_trunc(x); }
-  let neg = (x.y >> 31u) != 0u;
   if (cv == 111u || cv == 120u || cv == 88u || cv == 117u) {
-    pv_t = 1u;
-    let u = d_au64(x);
+    let u = d_au64(x); let z = u_z(u);
     ud_de(u, select(select(10u, 16u, cv == 120u || cv == 88u), 8u, cv == 111u));
-    pv_cero = u_z(u);
-    if (pr >= 0) { ceros = false; }
+    var nd = i32(ud_n);
+    if (z && pr == 0) { nd = 0; }
+    if (alt && !z) {
+      if (cv == 111u) { if (pr <= nd) { pz_pre = vec2<u32>(48u, 1u); } }
+      else if (cv != 117u) { pz_pre = vec2<u32>(48u | (cv << 8u), 2u); }
+    }
+    pz_may = cv == 88u;
+    pz_z = max(pr - nd, 0); pz_a = vec3<i32>(1, nd - 1, nd);
+    if (pr >= 0) { pz_ceros = false; }
   } else if (cv == 99u) {
-    pv_t = 3u; ceros = false;
-    if (v.x == T_NUM) { pv_s = vec2<u32>(u32(d_toi(x)) & 255u, 1u); }
-    else if (v.x != T_UN && v.z > 0u) { pv_s = vec2<u32>(rb(v.y), 1u); }
-    else { pv_s = vec2<u32>(0u, 0u); }
+    pz_ceros = false;
+    if (v.x == T_NUM) { pz_pre = vec2<u32>(u32(d_toi(x)) & 255u, 1u); }
+    else if (v.x != T_UN && v.z > 0u) { pz_pre = vec2<u32>(rb(v.y), 1u); }
   } else if (cv == 115u) {
-    pv_t = 4u; ceros = false;
-    var s = vec2<u32>(0u, 0u);
-    if (v.x == T_STR || v.x == T_SNUM) { s = v.yz; }
-    if (pr >= 0) { s.y = min(s.y, u32(pr)); }
-    pv_s = s;
+    pz_ceros = false;
+    if (v.x == T_STR || v.x == T_SNUM) { pz_a = vec3<i32>(2, i32(v.y), i32(v.z)); if (pr >= 0) { pz_a.z = min(pz_a.z, pr); } }
   } else {
     // d, i, e, f, g: las cifras exactas (una sola vez), o inf / nan
-    var c = cv; var p = pr;
-    if (esd && !d_esp(x)) { pv_t = 0u; }
-    else { pv_t = 2u; if (esd) { c = 103u; p = 6; } else if (p < 0) { p = 6; } }
-    if (!d_esp(x)) { dg_de(vec2<u32>(x.x, x.y & 0x7fffffffu)); if (!dg_ok) { vm_err = 249u; } }
-    if (pv_t == 2u) { pn_prep(c, x, p, pv_alt && !esd); }
-    if (pv_t == 0u) {
-      if (neg && !d_cero(x)) { signo = 45u; } else if ((fl & 2u) != 0u) { signo = 43u; } else if ((fl & 4u) != 0u) { signo = 32u; }
-      if (pr >= 0) { ceros = false; }
+    let esp = d_esp(x);
+    var neg = (x.y >> 31u) != 0u;
+    if (esp) {
+      let nan = ((x.y & 0xfffffu) | x.x) != 0u;
+      pz_pre = vec2<u32>(select(0x666e69u, 0x6e616eu, nan) & select(0xffffffu, 0xdfdfdfu, cv == 69u || cv == 70u || cv == 71u), 3u);
     } else {
-      if (neg) { signo = 45u; } else if ((fl & 2u) != 0u) { signo = 43u; } else if ((fl & 4u) != 0u) { signo = 32u; }
-      if (pn_est == 2u) { ceros = false; signo = select(43u, 45u, neg); }   // +inf, -nan (como gawk)
+      dg_de(vec2<u32>(x.x, x.y & 0x7fffffffu));
+      pf_num(cv, select(pr, 6, pr < 0 && !esd), alt, esd);
+      if (!dg_ok) { vm_err = 249u; }
+      if (esd && d_cero(x)) { neg = false; }
     }
+    if (neg) { pz_sig = 45u; } else if ((fl & 2u) != 0u || esp) { pz_sig = 43u; } else if ((fl & 4u) != 0u) { pz_sig = 32u; }   // +inf, -nan (como gawk)
+    if (esp || (esd && pr >= 0)) { pz_ceros = false; }
   }
-  // Dos pasadas por el cuerpo: contar (para el ancho) y escribir
-  let w0 = pf_w; let c0 = pf_c;
-  var n = 0u;
-  for (var pase = 0u; pase < 2u; pase++) {
-    if (pase == 0u) { pf_w = false; }
-    else {
-      pf_w = w0; pf_c = c0;
-      let tot = i32(n) + select(0, 1, signo != 0u);
-      if (!izq && !ceros) { for (var q = tot; q < an; q++) { pf_b(32u); } }
-      if (signo != 0u) { pf_b(signo); }
-      if (!izq && ceros) { for (var q = tot; q < an; q++) { pf_b(48u); } }
-    }
-    pf_cuerpo();
-    if (pase == 0u) { n = pf_c - c0; }
-  }
-  if (izq) { let tot = i32(n) + select(0, 1, signo != 0u); for (var q = tot; q < an; q++) { pf_b(32u); } }
 }
 struct PS { j: u32, cv: u32, fl: u32, an: i32, pr: i32 }
 fn pf_spec(fa: u32, fl: u32, i: u32) -> PS {
@@ -2955,18 +2940,24 @@ fn pf_pase(fa: u32, fl: u32, escribir: bool) -> u32 {
   var i = 0u; var k = 0u;
   loop {
     if (i >= fl) { break; }
-    let c = rb(fa + i);
-    if (c != 37u) { pf_b(c); i += 1u; continue; }
-    if (i + 1u < fl && rb(fa + i + 1u) == 37u) { pf_b(37u); i += 2u; continue; }
-    let s = pf_spec(fa, fl, i);
-    if (s.cv == 0u) { for (var q = i; q < fl; q++) { pf_b(rb(fa + q)); } break; }
-    var an = s.an; var pr = s.pr; var izq = (s.fl & 1u) != 0u;
-    if ((s.fl & 32u) != 0u) { an = d_toi(pf_arg(k).yz); k += 1u; if (an < 0) { izq = true; an = -an; } an = min(an, 100000); }
-    if ((s.fl & 64u) != 0u) { pr = d_toi(pf_arg(k).yz); k += 1u; if (pr < 0) { pr = -1; } pr = min(pr, 100000); }
-    if (!es_conv(s.cv)) { for (var q = i; q < s.j; q++) { pf_b(rb(fa + q)); } i = s.j; continue; }
-    pf_conv(s.cv, s.fl, an, pr, izq, pf_arg(k));
-    k += 1u;
-    i = s.j;
+    pz_sig = 0u; pz_pre = vec2<u32>(0u); pz_z = 0; pz_a = vec3<i32>(0); pz_pto = false; pz_d = vec2<i32>(0); pz_col = vec3<u32>(0u); pz_ceros = false;
+    var an = 0; var izq = false;
+    var j = i + 1u; var t = i;            // texto del formato, tal cual: de t a j
+    if (rb(fa + i) != 37u) { loop { if (j >= fl || rb(fa + j) == 37u) { break; } j += 1u; } }
+    else if (j < fl && rb(fa + j) == 37u) { t = j; j += 1u; }
+    else {
+      let s = pf_spec(fa, fl, i);
+      j = s.j;
+      if (s.cv != 0u) {
+        an = s.an; var pr = s.pr; izq = (s.fl & 1u) != 0u;
+        if ((s.fl & 32u) != 0u) { an = d_toi(pf_arg(k).yz); k += 1u; if (an < 0) { izq = true; an = -an; } an = min(an, 100000); }
+        if ((s.fl & 64u) != 0u) { pr = d_toi(pf_arg(k).yz); k += 1u; if (pr < 0) { pr = -1; } pr = min(pr, 100000); }
+        if (es_conv(s.cv)) { pf_conv(s.cv, s.fl, pr, izq, pf_arg(k)); k += 1u; t = NONE; } else { an = 0; }
+      }
+    }
+    if (t != NONE) { pz_a = vec3<i32>(2, i32(fa + t), i32(j - t)); }
+    pf_suelta(an, izq);
+    i = j;
   }
   return pf_c;
 }
@@ -3193,7 +3184,13 @@ fn vm(pc0: u32) -> u32 {
         if (vm_err != 0u || !sl_ok) { return VM_ERR; }
       }
     }
-    // 2) La operación
+    // 2) La operación. Lo que se copia caro (buscar en una tabla, apuntar en ella, las cuentas), en un solo sitio
+    var ti = NONE;                                       // a[k]++, k in a, a[k]: el hueco de k en la tabla
+    if ((op == 49u && !aw_p1) || op == 53u || op == 54u) {
+      if (vs == 0u) { vm_err = 249u; return VM_ERR; }
+      ti = tab_buscar(aw_jb, select(x, x & 255u, op == 54u), stk[vs - 1u].yz, 0u);
+    }
+    var rp_w = 0u; var rp_k = vec2<u32>(0u, 0u); var rp_v = vec2<u32>(0u, 0u); var rp_o = 0u;   // el apunte (0: no hay)
     var ar_op = 0u; var ar_a = D_CERO; var ar_b = D_CERO; var ar_k = NONE;
     switch (op) {
       case 0u, 33u: { return VM_FIN; }                                            // fin, next
@@ -3213,23 +3210,23 @@ fn vm(pc0: u32) -> u32 {
       case 8u: { tmp[min(x, 15u)] = pop(); }
       case 9u, 10u, 11u, 12u, 13u, 14u: { ar_b = pop().yz; ar_a = pop().yz; ar_op = op; }
       case 34u: { let k = min(x, 7u); ar_b = pop().yz; if (!aw_p1) { ar_a = sums[k]; ar_op = 9u; ar_k = k; } }
-      case 48u: { let v = pop().yz; let k = pop().yz; if (job[aw_A + 19u] != 0u) { rec_put(1u | (x << 8u), k, v, 0u); } }   // a[k] += v
+      case 48u: { let v = pop().yz; let k = pop().yz; if (job[aw_A + 19u] != 0u) { rp_w = 1u | (x << 8u); rp_k = k; rp_v = v; } }   // a[k] += v
       case 49u: {                                                                   // a[k]++ como valor: ¿la primera vez?
         let k = pop().yz;
-        if (aw_p1) { rec_put(2u | (x << 8u), k, vec2<u32>(aw_i, 0u), 0u); push(vnum(D_CERO)); }
+        if (aw_p1) { rp_w = 2u | (x << 8u); rp_k = k; rp_v = vec2<u32>(aw_i, 0u); push(vnum(D_CERO)); }
         else {
           var primera = false;
-          let i = tab_buscar(aw_jb, x, k, 0u);
+          let i = ti;
           if (i != NONE && atomicLoad(&tab[i + 1u]) == NONE - aw_i) { atomicStore(&tab[i + 1u], 1u); primera = true; }
-          if (job[aw_A + 19u] != 0u) { rec_put(1u | (x << 8u), k, D_UNO, 0u); }
+          if (job[aw_A + 19u] != 0u) { rp_w = 1u | (x << 8u); rp_k = k; rp_v = D_UNO; }
           push(vnum(select(D_UNO, D_CERO, primera)));
         }
       }
       case 52u: { push(vnum(d_u(aw_i + 1u - select(0u, aw_fb, aw_i >= aw_fb)))); }   // FNR (dos ficheros)
-      case 53u: { let k = pop().yz; push(vbool(tab_buscar(aw_jb, x, k, 0u) != NONE)); }   // k in a
+      case 53u: { vs -= 1u; push(vbool(ti != NONE)); }   // k in a
       case 54u: {                                                                   // a[k] (la tabla del primer fichero)
-        let k = pop().yz;
-        let i = tab_buscar(aw_jb, x & 255u, k, 0u);
+        vs -= 1u;
+        let i = ti;
         var v = vec4<u32>(T_UN, 0u, 0u, 0u);
         if (i != NONE) {
           if ((x >> 8u) == 1u) {
@@ -3244,9 +3241,9 @@ fn vm(pc0: u32) -> u32 {
       case 55u: {                                                                   // a[k] = v (primer fichero)
         let v = pop(); let k = pop().yz;
         aw_nset += 1u;
-        rec_put(3u | (min(v.x, 15u) << 4u) | (x << 8u), k, v.yz, aw_i * 8u + min(aw_nset, 7u));
+        rp_w = 3u | (min(v.x, 15u) << 4u) | (x << 8u); rp_k = k; rp_v = v.yz; rp_o = aw_i * 8u + min(aw_nset, 7u);
       }
-      case 56u: { let k = pop().yz; rec_put(4u | (x << 8u), k, vec2<u32>(0u, 0u), 0u); }   // a[k] (la crea)
+      case 56u: { rp_w = 4u | (x << 8u); rp_k = pop().yz; }   // a[k] (la crea)
       case 15u: { push(vnum(d_neg(pop().yz))); }
       case 16u: { push(vbool(!v_true(pop()))); }
       case 17u: { if (x == 1u && vs > 0u) { stk[vs - 1u].x = T_SNUM; } }       // (los otros ya son número)
@@ -3410,7 +3407,8 @@ fn vm(pc0: u32) -> u32 {
       case 47u: { push(vec4<u32>(T_UN, 0u, 0u, 0u)); }
       default: { vm_err = 249u; return VM_ERR; }
     }
-    // 3) Las cuentas, en un solo sitio
+    if (rp_w != 0u) { rec_put(rp_w, rp_k, rp_v, rp_o); }
+    // 3) Las cuentas
     if (ar_op != 0u) {
       let r = d_calc(ar_op, ar_a, ar_b);
       if (ar_k == NONE) { push(vnum(r)); } else { sums[ar_k] = r; touched |= 1u << ar_k; }
