@@ -1,0 +1,1022 @@
+[
+ {
+  "l": "ls nada 2> f; cat f",
+  "out": "ls: cannot access 'nada': No such file or directory\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "cat nada 2> f; cat f",
+  "out": "cat: nada: No such file or directory\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "cat nada 2> f; wc -c f",
+  "out": "37 f\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "cat nada 2>&1 | wc -c",
+  "out": "37\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "cat nada 2>&1 | cat",
+  "out": "cat: nada: No such file or directory\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "cat nada a 2>&1 | cat",
+  "out": "cat: nada: No such file or directory\nuno\ndos\ntres\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "cat nada a 2> f; echo $?; cat f",
+  "out": "uno\ndos\ntres\n1\ncat: nada: No such file or directory\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "cat nada 2>&1 >/dev/null | wc -l",
+  "out": "1\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "cat nada a 2>&1 >/dev/null | cat",
+  "out": "cat: nada: No such file or directory\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "cat nada a > f 2>&1; cat f",
+  "out": "cat: nada: No such file or directory\nuno\ndos\ntres\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "cat nada a &> f; cat f",
+  "out": "cat: nada: No such file or directory\nuno\ndos\ntres\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "cat nada a &>> f; cat nada a &>> f; cat f",
+  "out": "cat: nada: No such file or directory\nuno\ndos\ntres\ncat: nada: No such file or directory\nuno\ndos\ntres\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "cat nada > f 2>&1; cat f; echo $?",
+  "out": "cat: nada: No such file or directory\n0\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "cat a > f 2>&1; cat f",
+  "out": "uno\ndos\ntres\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "cat a 2> f; wc -c < f",
+  "out": "uno\ndos\ntres\n0\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "cat nada 2>> f; cat otra 2>> f; cat f",
+  "out": "cat: nada: No such file or directory\ncat: otra: No such file or directory\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "echo viejo > f; cat nada 2>> f; cat f",
+  "out": "viejo\ncat: nada: No such file or directory\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "echo viejo > f; cat a 2> f; cat f",
+  "out": "uno\ndos\ntres\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "echo viejo > f; cat nada 2> f; cat f",
+  "out": "cat: nada: No such file or directory\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "cat nada 2>&1 > f; cat f",
+  "out": "cat: nada: No such file or directory\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "cat nada 2>/dev/null; echo $?",
+  "out": "1\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "cat nada 2> /dev/null | wc -l",
+  "out": "0\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "cat nada 2>&1",
+  "out": "cat: nada: No such file or directory\n",
+  "err": "",
+  "st": 1
+ },
+ {
+  "l": "cat nada |& wc -l",
+  "out": "1\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "ls nada a 2>&1 | sort",
+  "out": "a\nls: cannot access 'nada': No such file or directory\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "ls nada 2>&1 | sed 's/nada/X/'",
+  "out": "ls: cannot access 'X': No such file or directory\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "x=$(cat nada 2>&1); echo \"[$x]\"",
+  "out": "[cat: nada: No such file or directory]\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "x=$(cat nada 2>&1 | wc -c); echo \"[$x]\"",
+  "out": "[37]\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "x=$(cat nada a 2>/dev/null); echo \"[$x]\"",
+  "out": "[uno\ndos\ntres]\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "x=$(cat nada a 2> f); echo \"[$x]\"; cat f",
+  "out": "[uno\ndos\ntres]\ncat: nada: No such file or directory\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "x=$(cat nada 2>&1 >/dev/null); echo \"[$x]\"",
+  "out": "[cat: nada: No such file or directory]\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "{ cat nada; echo b; } 2> f; cat f",
+  "out": "b\ncat: nada: No such file or directory\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "{ cat nada; echo b; } 2>&1 | cat",
+  "out": "cat: nada: No such file or directory\nb\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "{ cat nada; ls nada; } > f 2>&1; cat f",
+  "out": "cat: nada: No such file or directory\nls: cannot access 'nada': No such file or directory\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "(cat nada; cat otra) 2>&1 | wc -l",
+  "out": "2\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "(cat nada; cat a) 2> f | wc -l; cat f",
+  "out": "3\ncat: nada: No such file or directory\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "g() { cat nada; echo hola; }; g 2> f; cat f",
+  "out": "hola\ncat: nada: No such file or directory\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "g() { cat nada; echo hola; }; g 2>&1 | wc -l",
+  "out": "2\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "for x in 1 2; do cat nada$x; done 2> f; cat f",
+  "out": "cat: nada1: No such file or directory\ncat: nada2: No such file or directory\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "for x in 1 2; do cat nada$x; done 2>&1 | wc -l",
+  "out": "2\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "for x in 1 2; do cat nada$x 2>> f; done; cat f",
+  "out": "cat: nada1: No such file or directory\ncat: nada2: No such file or directory\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "if cat nada 2> f; then echo si; else cat f; fi",
+  "out": "cat: nada: No such file or directory\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "while read x; do cat $x; done < a 2>&1 | wc -l",
+  "out": "3\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "grep x nada 2> f; echo $?; cat f",
+  "out": "2\ngrep: nada: No such file or directory\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "grep x nada 2>&1 | cat",
+  "out": "grep: nada: No such file or directory\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "grep o a nada 2>&1 | sort",
+  "out": "a:dos\na:uno\ngrep: nada: No such file or directory\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "sort nada 2>&1 | wc -l",
+  "out": "1\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "sort nada 2> f; echo $?; wc -l < f",
+  "out": "2\n1\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "head -n 1 nada 2> f; cat f",
+  "out": "head: cannot open 'nada' for reading: No such file or directory\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "head -n 1 nada 2>&1 | cat",
+  "out": "head: cannot open 'nada' for reading: No such file or directory\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "wc -l nada a 2> f; cat f",
+  "out": " 3 a\n 3 total\nwc: nada: No such file or directory\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "md5sum nada 2>&1 | cat",
+  "out": "md5sum: nada: No such file or directory\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "sed p nada 2>&1 | cat",
+  "out": "sed: can't read nada: No such file or directory\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "cut -c1 nada 2>&1 | cat",
+  "out": "cut: nada: No such file or directory\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "tr a 2>&1 | head -n 1",
+  "out": "tr: missing operand after 'a'\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "rm nada 2> f; cat f",
+  "out": "rm: cannot remove 'nada': No such file or directory\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "mkdir a 2> f; cat f",
+  "out": "mkdir: cannot create directory 'a': File exists\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "mkdir a 2>&1 | cat",
+  "out": "mkdir: cannot create directory 'a': File exists\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "cp nada z 2>&1 | cat",
+  "out": "cp: cannot stat 'nada': No such file or directory\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "cp nada z 2> f; echo $?; cat f",
+  "out": "1\ncp: cannot stat 'nada': No such file or directory\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "mv nada z 2> f; cat f",
+  "out": "mv: cannot stat 'nada': No such file or directory\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "rmdir nada 2>&1 | wc -l",
+  "out": "1\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "touch nd/x 2> f; cat f",
+  "out": "touch: cannot touch 'nd/x': No such file or directory\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "find nada 2> f; echo $?; wc -l < f",
+  "out": "1\n1\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "stat nada 2>&1 | cat",
+  "out": "stat: cannot statx 'nada': No such file or directory\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "diff nada a 2> f; echo $?; cat f",
+  "out": "2\ndiff: nada: No such file or directory\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "comm nada a 2>&1 | cat",
+  "out": "comm: nada: No such file or directory\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "tar tf nada 2> /dev/null; echo $?",
+  "out": "2\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "noexiste 2> f; echo $?; wc -l < f",
+  "out": "127\n1\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "noexiste 2>/dev/null; echo $?",
+  "out": "127\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "noexiste 2>&1 | wc -l",
+  "out": "1\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "noexiste &> f; wc -l < f",
+  "out": "1\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "cd nada 2> f; echo $?; wc -l < f",
+  "out": "1\n1\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "cd nada 2>&1 | wc -l",
+  "out": "1\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "cd nada 2>/dev/null; echo $?",
+  "out": "1\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "awk '{print 1/0}' a 2> f; wc -l < f",
+  "out": "1\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "awk '{print 1/0}' a 2>&1 | wc -l",
+  "out": "1\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "awk '{print 1/0}' a 2>/dev/null; echo fin",
+  "out": "fin\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "awk '{print $1}' a 2>&1 | wc -l",
+  "out": "3\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "awk '{print $1}' a 2> f; wc -c < f",
+  "out": "uno\ndos\ntres\n0\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "awk '{print $1}' a > f 2>&1; cat f",
+  "out": "uno\ndos\ntres\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "awk '{print $1}' nada 2>/dev/null; echo $?",
+  "out": "2\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "awk 'BEGIN {print \"e\" > \"/dev/stderr\"}' 2> f; cat f",
+  "out": "e\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "awk 'BEGIN {print \"e\" > \"/dev/stderr\"}' 2>&1 | cat",
+  "out": "e\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "echo basura > m; gunzip -c < m 2> f; echo $?; wc -l < f",
+  "out": "1\n2\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "echo basura > m; gunzip -c < m 2>&1 | wc -l",
+  "out": "2\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "echo basura > m; zcat < m 2>/dev/null; echo $?",
+  "out": "1\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "echo basura > m; gzip -dc < m > f 2>&1; echo $?; wc -l < f",
+  "out": "1\n2\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "gzip -c a 2> f | gunzip -c 2>> f | cat; wc -c < f",
+  "out": "uno\ndos\ntres\n0\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "echo '!!' | base64 -d 2> f; echo $?; cat f",
+  "out": "1\nbase64: invalid input\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "echo '!!' | base64 -d 2>&1 | wc -l",
+  "out": "1\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "echo '!!' | base64 -d 2>/dev/null; echo $?",
+  "out": "1\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "cat a nada 2> f | sort | head -n 1; cat f",
+  "out": "dos\ncat: nada: No such file or directory\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "cat a | grep o 2>&1 | wc -l",
+  "out": "2\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "cat nada 2> f1 | cat otra 2> f2 | cat mas 2> f3; cat f1 f2 f3",
+  "out": "cat: nada: No such file or directory\ncat: otra: No such file or directory\ncat: mas: No such file or directory\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "cat nada 2> nd/f; echo $?",
+  "out": "1\n",
+  "err": "bash: line 1: nd/f: No such file or directory\n",
+  "st": 0
+ },
+ {
+  "l": "cat nada > nd/f 2> f; echo $?; wc -c < f",
+  "out": "1\n",
+  "err": "bash: line 1: nd/f: No such file or directory\nbash: line 1: f: No such file or directory\n",
+  "st": 1
+ },
+ {
+  "l": "cat a 2> dd; echo $?",
+  "out": "1\n",
+  "err": "bash: line 1: dd: Is a directory\n",
+  "st": 0
+ },
+ {
+  "l": "cat a > dd 2>/dev/null; echo $?",
+  "out": "1\n",
+  "err": "bash: line 1: dd: Is a directory\n",
+  "st": 0
+ },
+ {
+  "l": "cat < nada 2> f; echo $?",
+  "out": "1\n",
+  "err": "bash: line 1: nada: No such file or directory\n",
+  "st": 0
+ },
+ {
+  "l": "cat < nada 2>/dev/null; echo $?",
+  "out": "1\n",
+  "err": "bash: line 1: nada: No such file or directory\n",
+  "st": 0
+ },
+ {
+  "l": "cat nada 2> $((1+1)); cat 2",
+  "out": "cat: nada: No such file or directory\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "cat a >&2 2> f; cat f",
+  "out": "",
+  "err": "uno\ndos\ntres\n",
+  "st": 0
+ },
+ {
+  "l": "cat a 2> f >&2; cat f",
+  "out": "uno\ndos\ntres\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "echo hola >&2 2>/dev/null",
+  "out": "",
+  "err": "hola\n",
+  "st": 0
+ },
+ {
+  "l": "echo hola 2> f >&2; cat f",
+  "out": "hola\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "echo hola >&2 | wc -l",
+  "out": "0\n",
+  "err": "hola\n",
+  "st": 0
+ },
+ {
+  "l": "{ echo a; echo b >&2; } 2> f; cat f",
+  "out": "a\nb\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "{ echo a; echo b >&2; } 2>&1 | wc -l",
+  "out": "2\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "cat a >&2 | wc -l",
+  "out": "0\n",
+  "err": "uno\ndos\ntres\n",
+  "st": 0
+ },
+ {
+  "l": "bash -c 'cat nada; echo b' 2> f; cat f",
+  "out": "b\ncat: nada: No such file or directory\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "bash -c 'cat nada; echo b' 2>&1 | wc -l",
+  "out": "2\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "eval 'cat nada' 2> f; cat f",
+  "out": "cat: nada: No such file or directory\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "printf '%d\\n' x 2> f; wc -l < f",
+  "out": "0\n1\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "test 1 -eq x 2> f; echo $?; wc -l < f",
+  "out": "2\n1\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "set -e; cat nada 2> f || cat f",
+  "out": "cat: nada: No such file or directory\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "cat nada 2>&1 | tee f | wc -l; cat f",
+  "out": "1\ncat: nada: No such file or directory\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "xargs cat < l 2> f; cat f",
+  "out": "cat: nada: No such file or directory\ncat: otra: No such file or directory\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "find . -name a -exec cat nada \\; 2> f; cat f",
+  "out": "cat: nada: No such file or directory\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "! cat nada 2> f; echo $?; cat f",
+  "out": "0\ncat: nada: No such file or directory\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "cat nada 2> f & wait; cat f",
+  "out": "cat: nada: No such file or directory\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "cat nada 2> f && echo si || echo no; cat f",
+  "out": "no\ncat: nada: No such file or directory\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "cat a nada a 2> f | wc -l; cat f",
+  "out": "6\ncat: nada: No such file or directory\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "ls -l nada 2> f > f2; wc -l < f; wc -c < f2",
+  "out": "1\n0\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "cat nada 2> 'con espacio'; cat 'con espacio'",
+  "out": "cat: nada: No such file or directory\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "cat nada 2> f; chmod 600 f; cat nada 2> f; stat -c %a f",
+  "out": "600\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "command cat nada 2> f; cat f",
+  "out": "cat: nada: No such file or directory\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "X=1 cat nada 2> f; cat f",
+  "out": "cat: nada: No such file or directory\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "type noexiste 2> f; echo $?; wc -l < f",
+  "out": "1\n1\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "ls nada 2>&1 1>f | cat; wc -c < f",
+  "out": "ls: cannot access 'nada': No such file or directory\n0\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "cat nada 2>&1 | grep -c 'No such'",
+  "out": "1\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "seq x 2> f; echo $?; wc -l < f",
+  "out": "1\n2\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "tail -n 1 nada a 2>&1 | wc -l",
+  "out": "3\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "uniq nada 2>&1 | wc -l",
+  "out": "1\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "rev nada 2>&1 | wc -l",
+  "out": "1\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "tac nada 2> f; echo $?; wc -l < f",
+  "out": "1\n1\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "nl nada 2>&1 | cat",
+  "out": "nl: nada: No such file or directory\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "paste a nada 2> f; echo $?; cat f",
+  "out": "1\npaste: nada: No such file or directory\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "column -t nada 2>/dev/null; echo $?",
+  "out": "1\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "sha256sum a nada 2> f | wc -l; cat f",
+  "out": "1\nsha256sum: nada: No such file or directory\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "cksum nada 2>&1 | cat",
+  "out": "cksum: nada: No such file or directory\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "sed p nada dd 2>&1 | cat",
+  "out": "sed: can't read nada: No such file or directory\nsed: read error on dd: Is a directory\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "sort dd 2>&1 | cat",
+  "out": "sort: read failed: dd: Is a directory\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "tac nada 2>&1 | cat",
+  "out": "tac: failed to open 'nada' for reading: No such file or directory\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "rev nada 2>&1 | cat",
+  "out": "rev: cannot open nada: No such file or directory\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "tail -n 1 nada 2>&1 | cat",
+  "out": "tail: cannot open 'nada' for reading: No such file or directory\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "f() { cat nada 2>&1; }; f 2>/dev/null",
+  "out": "cat: nada: No such file or directory\n",
+  "err": "",
+  "st": 1
+ },
+ {
+  "l": "{ cat nada 2> f; } 2>/dev/null; cat f",
+  "out": "cat: nada: No such file or directory\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "{ cat nada 2>&1; } > f; cat f",
+  "out": "cat: nada: No such file or directory\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "{ awk '{print 1/0}' a; echo b; } 2>/dev/null",
+  "out": "b\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "{ awk '{print 1/0}' a; echo b; } 2>&1 | wc -l",
+  "out": "2\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "awk '{print 1/0}' a 2>&1 >/dev/null | wc -l",
+  "out": "1\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "for x in a nada; do cat $x || echo falta $x; done 2>/dev/null",
+  "out": "uno\ndos\ntres\nfalta nada\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "x=$( { cat nada; echo b; } 2>&1 ); echo \"[$x]\"",
+  "out": "[cat: nada: No such file or directory\nb]\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "cat a nada > f 2>/dev/null; cat f",
+  "out": "uno\ndos\ntres\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "echo viejo > f; cat nada a >> f 2>&1; cat f",
+  "out": "viejo\ncat: nada: No such file or directory\nuno\ndos\ntres\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "echo viejo > f; cat nada a >> f 2>> f; cat f",
+  "out": "viejo\ncat: nada: No such file or directory\nuno\ndos\ntres\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "cat nada 2> f | sort; cat f",
+  "out": "cat: nada: No such file or directory\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "seq 3 2> f | cat nada - 2>> f; cat f",
+  "out": "1\n2\n3\ncat: nada: No such file or directory\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "sort nada 2>&1 | awk '{print $1}'",
+  "out": "sort:\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "cat nada 2>&1 | awk '{print NF}'",
+  "out": "7\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "cat nada otra 2>&1 | sort | uniq -c | wc -l",
+  "out": "2\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "cat nada a l 2>&1 | grep -c o",
+  "out": "4\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "echo '!!' > m; cat m | base64 -d 2>&1 | cat",
+  "out": "base64: invalid input\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "echo basura > m; gunzip -c m 2>&1 | wc -l",
+  "out": "2\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "(cd nada; pwd > /dev/null) 2> f; wc -l < f",
+  "out": "1\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "(cd nada || exit 3) 2>/dev/null; echo $?",
+  "out": "3\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "cat nada 2>&1 || echo no",
+  "out": "cat: nada: No such file or directory\nno\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "if ! grep -q x nada 2>/dev/null; then echo falta; fi",
+  "out": "falta\n",
+  "err": "",
+  "st": 0
+ },
+ {
+  "l": "rm -f z; cat z 2>/dev/null || echo vacio > z; cat z",
+  "out": "vacio\n",
+  "err": "",
+  "st": 0
+ }
+]

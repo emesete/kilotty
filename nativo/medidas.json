@@ -1,0 +1,1658 @@
+{
+ "fecha": "2026-12-22",
+ "gpu": "RTX 3090, WebGPU en Brave 159",
+ "pc": "Linux, 32 hilos, GNU coreutils, xargs -P 32, /dev/shm",
+ "nota": "la mejor de 3 en cada lado; la salida de cada sesión comparada con la del PC (malas: las distintas)",
+ "casos": {
+  "256x1MB": [
+   {
+    "linea": "wc -l t",
+    "gpu_ms": 5.9,
+    "cpu_ms": 1,
+    "pc_ms": 48.8,
+    "veces": 8.3,
+    "malas": 0
+   },
+   {
+    "linea": "grep -c ab t",
+    "gpu_ms": 13.3,
+    "cpu_ms": 1.2,
+    "pc_ms": 52.1,
+    "veces": 3.9,
+    "malas": 0
+   },
+   {
+    "linea": "grep -v e t | wc -l",
+    "gpu_ms": 13.2,
+    "cpu_ms": 1.2,
+    "pc_ms": 57.2,
+    "veces": 4.3,
+    "malas": 0
+   },
+   {
+    "linea": "md5sum t",
+    "gpu_ms": 20.6,
+    "cpu_ms": 1.3,
+    "pc_ms": 51.6,
+    "veces": 2.5,
+    "malas": 0
+   },
+   {
+    "linea": "tr a-z A-Z < t | md5sum",
+    "gpu_ms": 21.2,
+    "cpu_ms": 2,
+    "pc_ms": 57.4,
+    "veces": 2.7,
+    "malas": 0
+   },
+   {
+    "linea": "sort t | md5sum",
+    "gpu_ms": 70.8,
+    "cpu_ms": 1.6,
+    "pc_ms": 87.9,
+    "veces": 1.2,
+    "malas": 0
+   },
+   {
+    "linea": "sort t | uniq -c | sort -rn | head -n 5",
+    "gpu_ms": 256.1,
+    "cpu_ms": 10,
+    "pc_ms": 157.3,
+    "veces": 0.6,
+    "malas": 0
+   },
+   {
+    "linea": "cut -d ' ' -f 1 t | sort | uniq | wc -l",
+    "gpu_ms": 51.3,
+    "cpu_ms": 1.6,
+    "pc_ms": 88.1,
+    "veces": 1.7,
+    "malas": 0
+   },
+   {
+    "linea": "sed 's/ab/AB/g' t | md5sum",
+    "gpu_ms": 68.7,
+    "cpu_ms": 1.2,
+    "pc_ms": 67.8,
+    "veces": 1.0,
+    "malas": 0
+   },
+   {
+    "linea": "sed -n '/^ab/p' t | wc -l",
+    "gpu_ms": 17.6,
+    "cpu_ms": 1.1,
+    "pc_ms": 56.2,
+    "veces": 3.2,
+    "malas": 0
+   },
+   {
+    "linea": "awk '{print $2}' t | md5sum",
+    "gpu_ms": 35.9,
+    "cpu_ms": 1.7,
+    "pc_ms": 66.5,
+    "veces": 1.9,
+    "malas": 0
+   },
+   {
+    "linea": "awk '{n += NF} END {print n}' t",
+    "gpu_ms": 54,
+    "cpu_ms": 6.8,
+    "pc_ms": 64.1,
+    "veces": 1.2,
+    "malas": 0
+   },
+   {
+    "linea": "awk 'length > 60' t | wc -l",
+    "gpu_ms": 57.3,
+    "cpu_ms": 1,
+    "pc_ms": 61.4,
+    "veces": 1.1,
+    "malas": 0
+   },
+   {
+    "linea": "awk '{printf \"%d %s\\n\", NR, $1}' t | md5sum",
+    "gpu_ms": 142.8,
+    "cpu_ms": 1.5,
+    "pc_ms": 112.1,
+    "veces": 0.8,
+    "malas": 0
+   },
+   {
+    "linea": "awk '{c[$1]++} END {for (k in c) print c[k], k}' t | sort -rn | head -n 5",
+    "gpu_ms": 169.3,
+    "cpu_ms": 30.4,
+    "pc_ms": 104.9,
+    "veces": 0.6,
+    "malas": 0
+   },
+   {
+    "linea": "awk '{s[$1] += NF} END {for (k in s) print k, s[k]}' t | sort | md5sum",
+    "gpu_ms": 292,
+    "cpu_ms": 1.7,
+    "pc_ms": 133.1,
+    "veces": 0.5,
+    "malas": 0
+   },
+   {
+    "linea": "awk '!v[$1]++' t | md5sum",
+    "gpu_ms": 187.1,
+    "cpu_ms": 1.4,
+    "pc_ms": 88.1,
+    "veces": 0.5,
+    "malas": 0
+   },
+   {
+    "linea": "awk '{ for (i = 1; i <= NF; i++) c[$i]++ } END { for (k in c) print c[k], k }' t | sort -rn | head -n 5",
+    "gpu_ms": 1165.6,
+    "cpu_ms": 2.4,
+    "pc_ms": 276.2,
+    "veces": 0.2,
+    "malas": 0
+   },
+   {
+    "linea": "tac t | md5sum",
+    "gpu_ms": 47.3,
+    "cpu_ms": 1.3,
+    "pc_ms": 60.2,
+    "veces": 1.3,
+    "malas": 0
+   },
+   {
+    "linea": "rev t | md5sum",
+    "gpu_ms": 23.7,
+    "cpu_ms": 0.9,
+    "pc_ms": 131.2,
+    "veces": 5.5,
+    "malas": 0
+   },
+   {
+    "linea": "cat -n t | md5sum",
+    "gpu_ms": 53.7,
+    "cpu_ms": 0.6,
+    "pc_ms": 62.1,
+    "veces": 1.2,
+    "malas": 0
+   },
+   {
+    "linea": "sort -k2 t | md5sum",
+    "gpu_ms": 68.8,
+    "cpu_ms": 1.0,
+    "pc_ms": 102.8,
+    "veces": 1.5,
+    "malas": 0
+   },
+   {
+    "linea": "grep -o ab t | wc -l",
+    "gpu_ms": 17.6,
+    "cpu_ms": 1.1,
+    "pc_ms": 56.1,
+    "veces": 3.2,
+    "malas": 0
+   },
+   {
+    "linea": "grep -w ab t | wc -l",
+    "gpu_ms": 44.6,
+    "cpu_ms": 0.9,
+    "pc_ms": 56.4,
+    "veces": 1.3,
+    "malas": 0
+   },
+   {
+    "linea": "nl t | md5sum",
+    "gpu_ms": 50.2,
+    "cpu_ms": 0.7,
+    "pc_ms": 68.1,
+    "veces": 1.4,
+    "malas": 0
+   },
+   {
+    "linea": "awk -v k=1 '{n += k; s = s $1} END {print n, length(s)}' t",
+    "gpu_ms": 20388.6,
+    "cpu_ms": 20356.1,
+    "pc_ms": 57.1,
+    "veces": 0.0,
+    "malas": 0
+   },
+   {
+    "linea": "sha1sum t",
+    "gpu_ms": 74.2,
+    "cpu_ms": 0.8,
+    "pc_ms": 49.8,
+    "veces": 0.7,
+    "malas": 0
+   },
+   {
+    "linea": "sha512sum t",
+    "gpu_ms": 184.6,
+    "cpu_ms": 0.7,
+    "pc_ms": 51.7,
+    "veces": 0.3,
+    "malas": 0
+   },
+   {
+    "linea": "cksum t",
+    "gpu_ms": 87.3,
+    "cpu_ms": 0.7,
+    "pc_ms": 50.3,
+    "veces": 0.6,
+    "malas": 0
+   },
+   {
+    "linea": "base64 t | md5sum",
+    "gpu_ms": 26.9,
+    "cpu_ms": 0.4,
+    "pc_ms": 59.8,
+    "veces": 2.2,
+    "malas": 0
+   },
+   {
+    "linea": "base64 t | base64 -d | md5sum",
+    "gpu_ms": 691.2,
+    "cpu_ms": 0.8,
+    "pc_ms": 74.3,
+    "veces": 0.1,
+    "malas": 0
+   },
+   {
+    "linea": "zcat t.gz | md5sum",
+    "gpu_ms": 5073.5,
+    "cpu_ms": 4931.5,
+    "pc_ms": 78.6,
+    "veces": 0.0,
+    "malas": 0
+   },
+   {
+    "linea": "gzip -nc t | gunzip | md5sum",
+    "gpu_ms": 68800.2,
+    "cpu_ms": 67802.7,
+    "pc_ms": 242.1,
+    "veces": 0.0,
+    "malas": 0
+   },
+   {
+    "linea": "if grep -q ab t; then echo si; else echo no; fi",
+    "gpu_ms": 19.6,
+    "cpu_ms": 2.4,
+    "pc_ms": 50.1,
+    "veces": 2.6,
+    "malas": 0
+   },
+   {
+    "linea": "c=$(grep -c ab t); if [ $c -gt 10 ]; then echo muchas; else echo pocas; fi",
+    "gpu_ms": 18.8,
+    "cpu_ms": 4.8,
+    "pc_ms": 51.9,
+    "veces": 2.8,
+    "malas": 0
+   },
+   {
+    "linea": "for w in ab cd ef; do grep -c $w t; done",
+    "gpu_ms": 42.9,
+    "cpu_ms": 4.5,
+    "pc_ms": 66.0,
+    "veces": 1.5,
+    "malas": 0
+   },
+   {
+    "linea": "head -n 100 t | while read a b; do echo ${#a}; done | sort -n | uniq -c | md5sum",
+    "gpu_ms": 38.4,
+    "cpu_ms": 32.3,
+    "pc_ms": 65.3,
+    "veces": 1.7,
+    "malas": 0
+   },
+   {
+    "linea": "n=0; for x in $(head -n 50 t | cut -d ' ' -f 1); do n=$((n + ${#x})); done; echo $n",
+    "gpu_ms": 24.2,
+    "cpu_ms": 19.6,
+    "pc_ms": 51.4,
+    "veces": 2.1,
+    "malas": 0
+   },
+   {
+    "linea": "mkdir -p d; cp t d/a; mv d/a d/b; ls d; rm -r d",
+    "gpu_ms": 7.8,
+    "cpu_ms": 3.3,
+    "pc_ms": 75.7,
+    "veces": 9.7,
+    "malas": 0
+   },
+   {
+    "linea": "head -n 100 t > p; wc -l < p; rm p",
+    "gpu_ms": 7.9,
+    "cpu_ms": 2.0,
+    "pc_ms": 62.5,
+    "veces": 7.9,
+    "malas": 0
+   },
+   {
+    "linea": "for i in 1 2 3; do head -n $i t | tail -n 1 > l$i; done; cat l1 l2 l3 | md5sum; rm l1 l2 l3",
+    "gpu_ms": 31.4,
+    "cpu_ms": 12.1,
+    "pc_ms": 93.8,
+    "veces": 3.0,
+    "malas": 0
+   }
+  ],
+  "2048x20KB": [
+   {
+    "linea": "wc -l t",
+    "gpu_ms": 2.9,
+    "cpu_ms": 2.1,
+    "pc_ms": 388.9,
+    "veces": 134.0,
+    "malas": 0
+   },
+   {
+    "linea": "grep -c ab t",
+    "gpu_ms": 4.6,
+    "cpu_ms": 2.0,
+    "pc_ms": 390.6,
+    "veces": 84.9,
+    "malas": 0
+   },
+   {
+    "linea": "grep -v e t | wc -l",
+    "gpu_ms": 4.5,
+    "cpu_ms": 2.5,
+    "pc_ms": 396.5,
+    "veces": 88.1,
+    "malas": 0
+   },
+   {
+    "linea": "md5sum t",
+    "gpu_ms": 2,
+    "cpu_ms": 1.3,
+    "pc_ms": 386.5,
+    "veces": 193.0,
+    "malas": 0
+   },
+   {
+    "linea": "tr a-z A-Z < t | md5sum",
+    "gpu_ms": 2.9,
+    "cpu_ms": 2.1,
+    "pc_ms": 396.5,
+    "veces": 137.0,
+    "malas": 0
+   },
+   {
+    "linea": "sort t | md5sum",
+    "gpu_ms": 4,
+    "cpu_ms": 1.8,
+    "pc_ms": 422.1,
+    "veces": 106.0,
+    "malas": 0
+   },
+   {
+    "linea": "sort t | uniq -c | sort -rn | head -n 5",
+    "gpu_ms": 12.2,
+    "cpu_ms": 3.6,
+    "pc_ms": 493.4,
+    "veces": 40.4,
+    "malas": 0
+   },
+   {
+    "linea": "cut -d ' ' -f 1 t | sort | uniq | wc -l",
+    "gpu_ms": 6.7,
+    "cpu_ms": 2.3,
+    "pc_ms": 473.8,
+    "veces": 70.7,
+    "malas": 0
+   },
+   {
+    "linea": "sed 's/ab/AB/g' t | md5sum",
+    "gpu_ms": 6.7,
+    "cpu_ms": 1.0,
+    "pc_ms": 407.3,
+    "veces": 60.8,
+    "malas": 0
+   },
+   {
+    "linea": "sed -n '/^ab/p' t | wc -l",
+    "gpu_ms": 2.3,
+    "cpu_ms": 1,
+    "pc_ms": 396.1,
+    "veces": 172.0,
+    "malas": 0
+   },
+   {
+    "linea": "awk '{print $2}' t | md5sum",
+    "gpu_ms": 5.6,
+    "cpu_ms": 1.5,
+    "pc_ms": 421.7,
+    "veces": 75.3,
+    "malas": 0
+   },
+   {
+    "linea": "awk '{n += NF} END {print n}' t",
+    "gpu_ms": 18.7,
+    "cpu_ms": 12.8,
+    "pc_ms": 390.5,
+    "veces": 20.9,
+    "malas": 0
+   },
+   {
+    "linea": "awk 'length > 60' t | wc -l",
+    "gpu_ms": 7.5,
+    "cpu_ms": 1.7,
+    "pc_ms": 406.6,
+    "veces": 54.2,
+    "malas": 0
+   },
+   {
+    "linea": "awk '{printf \"%d %s\\n\", NR, $1}' t | md5sum",
+    "gpu_ms": 10.7,
+    "cpu_ms": 1.4,
+    "pc_ms": 421.3,
+    "veces": 39.4,
+    "malas": 0
+   },
+   {
+    "linea": "awk '{c[$1]++} END {for (k in c) print c[k], k}' t | sort -rn | head -n 5",
+    "gpu_ms": 16.5,
+    "cpu_ms": 2.5,
+    "pc_ms": 461.6,
+    "veces": 28.0,
+    "malas": 0
+   },
+   {
+    "linea": "awk '{s[$1] += NF} END {for (k in s) print k, s[k]}' t | sort | md5sum",
+    "gpu_ms": 17.1,
+    "cpu_ms": 2,
+    "pc_ms": 486.2,
+    "veces": 28.4,
+    "malas": 0
+   },
+   {
+    "linea": "awk '!v[$1]++' t | md5sum",
+    "gpu_ms": 15.3,
+    "cpu_ms": 1.3,
+    "pc_ms": 424.9,
+    "veces": 27.8,
+    "malas": 0
+   },
+   {
+    "linea": "awk '{ for (i = 1; i <= NF; i++) c[$i]++ } END { for (k in c) print c[k], k }' t | sort -rn | head -n 5",
+    "gpu_ms": 165.5,
+    "cpu_ms": 3.7,
+    "pc_ms": 516.5,
+    "veces": 3.1,
+    "malas": 0
+   },
+   {
+    "linea": "tac t | md5sum",
+    "gpu_ms": 2.5,
+    "cpu_ms": 1,
+    "pc_ms": 401.9,
+    "veces": 161.0,
+    "malas": 0
+   },
+   {
+    "linea": "rev t | md5sum",
+    "gpu_ms": 2.2,
+    "cpu_ms": 0.9,
+    "pc_ms": 399.7,
+    "veces": 182.0,
+    "malas": 0
+   },
+   {
+    "linea": "cat -n t | md5sum",
+    "gpu_ms": 2.7,
+    "cpu_ms": 1,
+    "pc_ms": 394.5,
+    "veces": 146.0,
+    "malas": 0
+   },
+   {
+    "linea": "sort -k2 t | md5sum",
+    "gpu_ms": 4,
+    "cpu_ms": 1,
+    "pc_ms": 417.9,
+    "veces": 104.0,
+    "malas": 0
+   },
+   {
+    "linea": "grep -o ab t | wc -l",
+    "gpu_ms": 3.9,
+    "cpu_ms": 0.9,
+    "pc_ms": 393.8,
+    "veces": 101.0,
+    "malas": 0
+   },
+   {
+    "linea": "grep -w ab t | wc -l",
+    "gpu_ms": 4.6,
+    "cpu_ms": 1.0,
+    "pc_ms": 396.5,
+    "veces": 86.2,
+    "malas": 0
+   },
+   {
+    "linea": "nl t | md5sum",
+    "gpu_ms": 2.8,
+    "cpu_ms": 0.9,
+    "pc_ms": 390.9,
+    "veces": 140.0,
+    "malas": 0
+   },
+   {
+    "linea": "awk -v k=1 '{n += k; s = s $1} END {print n, length(s)}' t",
+    "gpu_ms": 136.7,
+    "cpu_ms": 2.7,
+    "pc_ms": 391.5,
+    "veces": 2.9,
+    "malas": 0
+   },
+   {
+    "linea": "sha1sum t",
+    "gpu_ms": 2.9,
+    "cpu_ms": 1.3,
+    "pc_ms": 385.8,
+    "veces": 133.0,
+    "malas": 0
+   },
+   {
+    "linea": "sha512sum t",
+    "gpu_ms": 5.2,
+    "cpu_ms": 1.2,
+    "pc_ms": 386.8,
+    "veces": 74.4,
+    "malas": 0
+   },
+   {
+    "linea": "cksum t",
+    "gpu_ms": 3,
+    "cpu_ms": 0.7,
+    "pc_ms": 384.1,
+    "veces": 128.0,
+    "malas": 0
+   },
+   {
+    "linea": "base64 t | md5sum",
+    "gpu_ms": 2.4,
+    "cpu_ms": 0.9,
+    "pc_ms": 392.8,
+    "veces": 164.0,
+    "malas": 0
+   },
+   {
+    "linea": "base64 t | base64 -d | md5sum",
+    "gpu_ms": 16.9,
+    "cpu_ms": 2.0,
+    "pc_ms": 417.2,
+    "veces": 24.7,
+    "malas": 0
+   },
+   {
+    "linea": "zcat t.gz | md5sum",
+    "gpu_ms": 354.1,
+    "cpu_ms": 2.5,
+    "pc_ms": 436.4,
+    "veces": 1.2,
+    "malas": 0
+   },
+   {
+    "linea": "gzip -nc t | gunzip | md5sum",
+    "gpu_ms": 412.4,
+    "cpu_ms": 3.3,
+    "pc_ms": 474.8,
+    "veces": 1.2,
+    "malas": 0
+   },
+   {
+    "linea": "if grep -q ab t; then echo si; else echo no; fi",
+    "gpu_ms": 17.6,
+    "cpu_ms": 15,
+    "pc_ms": 390.6,
+    "veces": 22.2,
+    "malas": 0
+   },
+   {
+    "linea": "c=$(grep -c ab t); if [ $c -gt 10 ]; then echo muchas; else echo pocas; fi",
+    "gpu_ms": 33.5,
+    "cpu_ms": 30.7,
+    "pc_ms": 395.9,
+    "veces": 11.8,
+    "malas": 0
+   },
+   {
+    "linea": "for w in ab cd ef; do grep -c $w t; done",
+    "gpu_ms": 10.2,
+    "cpu_ms": 2.5,
+    "pc_ms": 415.5,
+    "veces": 40.7,
+    "malas": 0
+   },
+   {
+    "linea": "head -n 100 t | while read a b; do echo ${#a}; done | sort -n | uniq -c | md5sum",
+    "gpu_ms": 28.7,
+    "cpu_ms": 2.6,
+    "pc_ms": 519.9,
+    "veces": 18.1,
+    "malas": 0
+   },
+   {
+    "linea": "n=0; for x in $(head -n 50 t | cut -d ' ' -f 1); do n=$((n + ${#x})); done; echo $n",
+    "gpu_ms": 38.7,
+    "cpu_ms": 37.3,
+    "pc_ms": 411.8,
+    "veces": 10.6,
+    "malas": 0
+   },
+   {
+    "linea": "mkdir -p d; cp t d/a; mv d/a d/b; ls d; rm -r d",
+    "gpu_ms": 22.5,
+    "cpu_ms": 21.3,
+    "pc_ms": 550.1,
+    "veces": 24.4,
+    "malas": 0
+   },
+   {
+    "linea": "head -n 100 t > p; wc -l < p; rm p",
+    "gpu_ms": 12.3,
+    "cpu_ms": 11.0,
+    "pc_ms": 488.7,
+    "veces": 39.7,
+    "malas": 0
+   },
+   {
+    "linea": "for i in 1 2 3; do head -n $i t | tail -n 1 > l$i; done; cat l1 l2 l3 | md5sum; rm l1 l2 l3",
+    "gpu_ms": 33.3,
+    "cpu_ms": 29.5,
+    "pc_ms": 743.6,
+    "veces": 22.3,
+    "malas": 0
+   }
+  ],
+  "8192x5KB": [
+   {
+    "linea": "wc -l t",
+    "gpu_ms": 7.1,
+    "cpu_ms": 5.3,
+    "pc_ms": 1534.6,
+    "veces": 216.0,
+    "malas": 0
+   },
+   {
+    "linea": "grep -c ab t",
+    "gpu_ms": 10,
+    "cpu_ms": 5.5,
+    "pc_ms": 1551.2,
+    "veces": 155.0,
+    "malas": 0
+   },
+   {
+    "linea": "grep -v e t | wc -l",
+    "gpu_ms": 10,
+    "cpu_ms": 6.1,
+    "pc_ms": 1581.7,
+    "veces": 158.0,
+    "malas": 0
+   },
+   {
+    "linea": "md5sum t",
+    "gpu_ms": 4.5,
+    "cpu_ms": 3.6,
+    "pc_ms": 1610.9,
+    "veces": 358.0,
+    "malas": 0
+   },
+   {
+    "linea": "tr a-z A-Z < t | md5sum",
+    "gpu_ms": 6.8,
+    "cpu_ms": 5.7,
+    "pc_ms": 1652.7,
+    "veces": 243.0,
+    "malas": 0
+   },
+   {
+    "linea": "sort t | md5sum",
+    "gpu_ms": 8.2,
+    "cpu_ms": 5.0,
+    "pc_ms": 1682.1,
+    "veces": 205.0,
+    "malas": 0
+   },
+   {
+    "linea": "sort t | uniq -c | sort -rn | head -n 5",
+    "gpu_ms": 23.3,
+    "cpu_ms": 10.9,
+    "pc_ms": 1867.5,
+    "veces": 80.1,
+    "malas": 0
+   },
+   {
+    "linea": "cut -d ' ' -f 1 t | sort | uniq | wc -l",
+    "gpu_ms": 17.1,
+    "cpu_ms": 10.1,
+    "pc_ms": 1877.7,
+    "veces": 110.0,
+    "malas": 0
+   },
+   {
+    "linea": "sed 's/ab/AB/g' t | md5sum",
+    "gpu_ms": 13.4,
+    "cpu_ms": 5.9,
+    "pc_ms": 1616.8,
+    "veces": 121.0,
+    "malas": 0
+   },
+   {
+    "linea": "sed -n '/^ab/p' t | wc -l",
+    "gpu_ms": 8,
+    "cpu_ms": 5.6,
+    "pc_ms": 1551.2,
+    "veces": 194.0,
+    "malas": 0
+   },
+   {
+    "linea": "awk '{print $2}' t | md5sum",
+    "gpu_ms": 11.4,
+    "cpu_ms": 5.6,
+    "pc_ms": 1677.9,
+    "veces": 147.0,
+    "malas": 0
+   },
+   {
+    "linea": "awk '{n += NF} END {print n}' t",
+    "gpu_ms": 57.1,
+    "cpu_ms": 47.2,
+    "pc_ms": 1591.5,
+    "veces": 27.9,
+    "malas": 0
+   },
+   {
+    "linea": "awk 'length > 60' t | wc -l",
+    "gpu_ms": 12.5,
+    "cpu_ms": 4.4,
+    "pc_ms": 1666.5,
+    "veces": 133.0,
+    "malas": 0
+   },
+   {
+    "linea": "awk '{printf \"%d %s\\n\", NR, $1}' t | md5sum",
+    "gpu_ms": 18.8,
+    "cpu_ms": 4.5,
+    "pc_ms": 1711.6,
+    "veces": 91.0,
+    "malas": 0
+   },
+   {
+    "linea": "awk '{c[$1]++} END {for (k in c) print c[k], k}' t | sort -rn | head -n 5",
+    "gpu_ms": 30.2,
+    "cpu_ms": 7.8,
+    "pc_ms": 1833.2,
+    "veces": 60.7,
+    "malas": 0
+   },
+   {
+    "linea": "awk '{s[$1] += NF} END {for (k in s) print k, s[k]}' t | sort | md5sum",
+    "gpu_ms": 30.8,
+    "cpu_ms": 7.5,
+    "pc_ms": 1959.6,
+    "veces": 63.6,
+    "malas": 0
+   },
+   {
+    "linea": "awk '!v[$1]++' t | md5sum",
+    "gpu_ms": 22,
+    "cpu_ms": 5.9,
+    "pc_ms": 1714.3,
+    "veces": 77.9,
+    "malas": 0
+   },
+   {
+    "linea": "awk '{ for (i = 1; i <= NF; i++) c[$i]++ } END { for (k in c) print c[k], k }' t | sort -rn | head -n 5",
+    "gpu_ms": 210.6,
+    "cpu_ms": 10.5,
+    "pc_ms": 1850.1,
+    "veces": 8.8,
+    "malas": 0
+   },
+   {
+    "linea": "tac t | md5sum",
+    "gpu_ms": 6.5,
+    "cpu_ms": 4.5,
+    "pc_ms": 1579.1,
+    "veces": 243.0,
+    "malas": 0
+   },
+   {
+    "linea": "rev t | md5sum",
+    "gpu_ms": 6.2,
+    "cpu_ms": 4.4,
+    "pc_ms": 1589.4,
+    "veces": 256.0,
+    "malas": 0
+   },
+   {
+    "linea": "cat -n t | md5sum",
+    "gpu_ms": 6.6,
+    "cpu_ms": 4.5,
+    "pc_ms": 1607.5,
+    "veces": 244.0,
+    "malas": 0
+   },
+   {
+    "linea": "sort -k2 t | md5sum",
+    "gpu_ms": 9,
+    "cpu_ms": 4.7,
+    "pc_ms": 1600.1,
+    "veces": 178.0,
+    "malas": 0
+   },
+   {
+    "linea": "grep -o ab t | wc -l",
+    "gpu_ms": 9.1,
+    "cpu_ms": 4.6,
+    "pc_ms": 1584.0,
+    "veces": 174.0,
+    "malas": 0
+   },
+   {
+    "linea": "grep -w ab t | wc -l",
+    "gpu_ms": 10.4,
+    "cpu_ms": 4.2,
+    "pc_ms": 1572.2,
+    "veces": 151.0,
+    "malas": 0
+   },
+   {
+    "linea": "nl t | md5sum",
+    "gpu_ms": 6.5,
+    "cpu_ms": 4.3,
+    "pc_ms": 1562.4,
+    "veces": 240.0,
+    "malas": 0
+   },
+   {
+    "linea": "awk -v k=1 '{n += k; s = s $1} END {print n, length(s)}' t",
+    "gpu_ms": 41.5,
+    "cpu_ms": 11.3,
+    "pc_ms": 1589.6,
+    "veces": 38.3,
+    "malas": 0
+   },
+   {
+    "linea": "sha1sum t",
+    "gpu_ms": 4.8,
+    "cpu_ms": 3.7,
+    "pc_ms": 1533.8,
+    "veces": 320.0,
+    "malas": 0
+   },
+   {
+    "linea": "sha512sum t",
+    "gpu_ms": 7.9,
+    "cpu_ms": 5.8,
+    "pc_ms": 1541.0,
+    "veces": 195.0,
+    "malas": 0
+   },
+   {
+    "linea": "cksum t",
+    "gpu_ms": 6.2,
+    "cpu_ms": 3.6,
+    "pc_ms": 1539.7,
+    "veces": 248.0,
+    "malas": 0
+   },
+   {
+    "linea": "base64 t | md5sum",
+    "gpu_ms": 6.5,
+    "cpu_ms": 5,
+    "pc_ms": 1590.4,
+    "veces": 245.0,
+    "malas": 0
+   },
+   {
+    "linea": "base64 t | base64 -d | md5sum",
+    "gpu_ms": 11.1,
+    "cpu_ms": 5.9,
+    "pc_ms": 1688.5,
+    "veces": 152.0,
+    "malas": 0
+   },
+   {
+    "linea": "zcat t.gz | md5sum",
+    "gpu_ms": 89,
+    "cpu_ms": 12.8,
+    "pc_ms": 1764.8,
+    "veces": 19.8,
+    "malas": 0
+   },
+   {
+    "linea": "gzip -nc t | gunzip | md5sum",
+    "gpu_ms": 161.4,
+    "cpu_ms": 10.7,
+    "pc_ms": 1870.6,
+    "veces": 11.6,
+    "malas": 0
+   },
+   {
+    "linea": "if grep -q ab t; then echo si; else echo no; fi",
+    "gpu_ms": 64.5,
+    "cpu_ms": 60.2,
+    "pc_ms": 1544.1,
+    "veces": 23.9,
+    "malas": 0
+   },
+   {
+    "linea": "c=$(grep -c ab t); if [ $c -gt 10 ]; then echo muchas; else echo pocas; fi",
+    "gpu_ms": 150.2,
+    "cpu_ms": 144.7,
+    "pc_ms": 1584.6,
+    "veces": 10.5,
+    "malas": 0
+   },
+   {
+    "linea": "for w in ab cd ef; do grep -c $w t; done",
+    "gpu_ms": 30.7,
+    "cpu_ms": 17.5,
+    "pc_ms": 1679.9,
+    "veces": 54.7,
+    "malas": 0
+   },
+   {
+    "linea": "head -n 100 t | while read a b; do echo ${#a}; done | sort -n | uniq -c | md5sum",
+    "gpu_ms": 66.5,
+    "cpu_ms": 9.7,
+    "pc_ms": 2107.9,
+    "veces": 31.7,
+    "malas": 0
+   },
+   {
+    "linea": "n=0; for x in $(head -n 50 t | cut -d ' ' -f 1); do n=$((n + ${#x})); done; echo $n",
+    "gpu_ms": 155.3,
+    "cpu_ms": 152.5,
+    "pc_ms": 1642.2,
+    "veces": 10.6,
+    "malas": 0
+   },
+   {
+    "linea": "mkdir -p d; cp t d/a; mv d/a d/b; ls d; rm -r d",
+    "gpu_ms": 89.3,
+    "cpu_ms": 87.6,
+    "pc_ms": 2236.9,
+    "veces": 25.0,
+    "malas": 0
+   },
+   {
+    "linea": "head -n 100 t > p; wc -l < p; rm p",
+    "gpu_ms": 48.3,
+    "cpu_ms": 45,
+    "pc_ms": 1995.0,
+    "veces": 41.3,
+    "malas": 0
+   },
+   {
+    "linea": "for i in 1 2 3; do head -n $i t | tail -n 1 > l$i; done; cat l1 l2 l3 | md5sum; rm l1 l2 l3",
+    "gpu_ms": 140.9,
+    "cpu_ms": 131.5,
+    "pc_ms": 3042.7,
+    "veces": 21.6,
+    "malas": 0
+   }
+  ],
+  "16384x5KB": [
+   {
+    "linea": "wc -l t",
+    "gpu_ms": 11.6,
+    "cpu_ms": 9.0,
+    "pc_ms": 3127.3,
+    "veces": 270.0,
+    "malas": 0
+   },
+   {
+    "linea": "grep -c ab t",
+    "gpu_ms": 17.7,
+    "cpu_ms": 6.4,
+    "pc_ms": 3108.7,
+    "veces": 176.0,
+    "malas": 0
+   },
+   {
+    "linea": "grep -v e t | wc -l",
+    "gpu_ms": 22.5,
+    "cpu_ms": 10.8,
+    "pc_ms": 3228.1,
+    "veces": 143.0,
+    "malas": 0
+   },
+   {
+    "linea": "md5sum t",
+    "gpu_ms": 13.9,
+    "cpu_ms": 7.9,
+    "pc_ms": 3112.2,
+    "veces": 224.0,
+    "malas": 0
+   },
+   {
+    "linea": "tr a-z A-Z < t | md5sum",
+    "gpu_ms": 14.5,
+    "cpu_ms": 8.7,
+    "pc_ms": 3255.1,
+    "veces": 224.0,
+    "malas": 0
+   },
+   {
+    "linea": "sort t | md5sum",
+    "gpu_ms": 17.3,
+    "cpu_ms": 11.2,
+    "pc_ms": 3246.8,
+    "veces": 188.0,
+    "malas": 0
+   },
+   {
+    "linea": "sort t | uniq -c | sort -rn | head -n 5",
+    "gpu_ms": 55.7,
+    "cpu_ms": 31.0,
+    "pc_ms": 3779.2,
+    "veces": 67.8,
+    "malas": 0
+   },
+   {
+    "linea": "cut -d ' ' -f 1 t | sort | uniq | wc -l",
+    "gpu_ms": 36,
+    "cpu_ms": 14.1,
+    "pc_ms": 3833.4,
+    "veces": 106.0,
+    "malas": 0
+   },
+   {
+    "linea": "sed 's/ab/AB/g' t | md5sum",
+    "gpu_ms": 35.6,
+    "cpu_ms": 10.2,
+    "pc_ms": 3287.6,
+    "veces": 92.3,
+    "malas": 0
+   },
+   {
+    "linea": "sed -n '/^ab/p' t | wc -l",
+    "gpu_ms": 14.9,
+    "cpu_ms": 8.6,
+    "pc_ms": 3192.6,
+    "veces": 214.0,
+    "malas": 0
+   },
+   {
+    "linea": "awk '{print $2}' t | md5sum",
+    "gpu_ms": 26.3,
+    "cpu_ms": 9.8,
+    "pc_ms": 3434.3,
+    "veces": 131.0,
+    "malas": 0
+   },
+   {
+    "linea": "awk '{n += NF} END {print n}' t",
+    "gpu_ms": 136,
+    "cpu_ms": 105.0,
+    "pc_ms": 3146.3,
+    "veces": 23.1,
+    "malas": 0
+   },
+   {
+    "linea": "awk 'length > 60' t | wc -l",
+    "gpu_ms": 38.1,
+    "cpu_ms": 13.4,
+    "pc_ms": 3339.9,
+    "veces": 87.7,
+    "malas": 0
+   },
+   {
+    "linea": "awk '{printf \"%d %s\\n\", NR, $1}' t | md5sum",
+    "gpu_ms": 56.6,
+    "cpu_ms": 14,
+    "pc_ms": 3409.4,
+    "veces": 60.2,
+    "malas": 0
+   },
+   {
+    "linea": "awk '{c[$1]++} END {for (k in c) print c[k], k}' t | sort -rn | head -n 5",
+    "gpu_ms": 61.9,
+    "cpu_ms": 18.1,
+    "pc_ms": 3693.7,
+    "veces": 59.7,
+    "malas": 0
+   },
+   {
+    "linea": "awk '{s[$1] += NF} END {for (k in s) print k, s[k]}' t | sort | md5sum",
+    "gpu_ms": 59.2,
+    "cpu_ms": 15.2,
+    "pc_ms": 3925.7,
+    "veces": 66.3,
+    "malas": 0
+   },
+   {
+    "linea": "awk '!v[$1]++' t | md5sum",
+    "gpu_ms": 42.5,
+    "cpu_ms": 9.9,
+    "pc_ms": 3431.7,
+    "veces": 80.7,
+    "malas": 0
+   },
+   {
+    "linea": "awk '{ for (i = 1; i <= NF; i++) c[$i]++ } END { for (k in c) print c[k], k }' t | sort -rn | head -n 5",
+    "gpu_ms": 414.7,
+    "cpu_ms": 13.9,
+    "pc_ms": 3815.3,
+    "veces": 9.2,
+    "malas": 0
+   },
+   {
+    "linea": "tac t | md5sum",
+    "gpu_ms": 12.3,
+    "cpu_ms": 8.7,
+    "pc_ms": 3218.1,
+    "veces": 262.0,
+    "malas": 0
+   },
+   {
+    "linea": "rev t | md5sum",
+    "gpu_ms": 12,
+    "cpu_ms": 8.9,
+    "pc_ms": 3214.4,
+    "veces": 268.0,
+    "malas": 0
+   },
+   {
+    "linea": "cat -n t | md5sum",
+    "gpu_ms": 12.7,
+    "cpu_ms": 8.7,
+    "pc_ms": 3187.7,
+    "veces": 251.0,
+    "malas": 0
+   },
+   {
+    "linea": "sort -k2 t | md5sum",
+    "gpu_ms": 16.9,
+    "cpu_ms": 8.8,
+    "pc_ms": 3233.2,
+    "veces": 191.0,
+    "malas": 0
+   },
+   {
+    "linea": "grep -o ab t | wc -l",
+    "gpu_ms": 17.5,
+    "cpu_ms": 8.4,
+    "pc_ms": 3203.1,
+    "veces": 183.0,
+    "malas": 0
+   },
+   {
+    "linea": "grep -w ab t | wc -l",
+    "gpu_ms": 19.2,
+    "cpu_ms": 7.8,
+    "pc_ms": 3184.2,
+    "veces": 166.0,
+    "malas": 0
+   },
+   {
+    "linea": "nl t | md5sum",
+    "gpu_ms": 13.1,
+    "cpu_ms": 8.8,
+    "pc_ms": 3203.7,
+    "veces": 245.0,
+    "malas": 0
+   },
+   {
+    "linea": "awk -v k=1 '{n += k; s = s $1} END {print n, length(s)}' t",
+    "gpu_ms": 77.8,
+    "cpu_ms": 17.6,
+    "pc_ms": 3155.2,
+    "veces": 40.6,
+    "malas": 0
+   },
+   {
+    "linea": "sha1sum t",
+    "gpu_ms": 8.5,
+    "cpu_ms": 5.7,
+    "pc_ms": 3113.2,
+    "veces": 366.0,
+    "malas": 0
+   },
+   {
+    "linea": "sha512sum t",
+    "gpu_ms": 14.1,
+    "cpu_ms": 9.9,
+    "pc_ms": 3137.4,
+    "veces": 223.0,
+    "malas": 0
+   },
+   {
+    "linea": "cksum t",
+    "gpu_ms": 13.4,
+    "cpu_ms": 5.6,
+    "pc_ms": 3116.9,
+    "veces": 233.0,
+    "malas": 0
+   },
+   {
+    "linea": "base64 t | md5sum",
+    "gpu_ms": 11.7,
+    "cpu_ms": 8.9,
+    "pc_ms": 3213.2,
+    "veces": 275.0,
+    "malas": 0
+   },
+   {
+    "linea": "base64 t | base64 -d | md5sum",
+    "gpu_ms": 19.2,
+    "cpu_ms": 11.8,
+    "pc_ms": 3330.9,
+    "veces": 173.0,
+    "malas": 0
+   },
+   {
+    "linea": "zcat t.gz | md5sum",
+    "gpu_ms": 97.3,
+    "cpu_ms": 17.1,
+    "pc_ms": 3476.7,
+    "veces": 35.7,
+    "malas": 0
+   },
+   {
+    "linea": "gzip -nc t | gunzip | md5sum",
+    "gpu_ms": 224.2,
+    "cpu_ms": 19.6,
+    "pc_ms": 3692.3,
+    "veces": 16.5,
+    "malas": 0
+   },
+   {
+    "linea": "if grep -q ab t; then echo si; else echo no; fi",
+    "gpu_ms": 131,
+    "cpu_ms": 118.7,
+    "pc_ms": 3127.0,
+    "veces": 23.9,
+    "malas": 0
+   },
+   {
+    "linea": "c=$(grep -c ab t); if [ $c -gt 10 ]; then echo muchas; else echo pocas; fi",
+    "gpu_ms": 293.7,
+    "cpu_ms": 281.7,
+    "pc_ms": 3173.8,
+    "veces": 10.8,
+    "malas": 0
+   },
+   {
+    "linea": "for w in ab cd ef; do grep -c $w t; done",
+    "gpu_ms": 48.3,
+    "cpu_ms": 21.7,
+    "pc_ms": 3338.7,
+    "veces": 69.1,
+    "malas": 0
+   },
+   {
+    "linea": "head -n 100 t | while read a b; do echo ${#a}; done | sort -n | uniq -c | md5sum",
+    "gpu_ms": 136.9,
+    "cpu_ms": 21.6,
+    "pc_ms": 4211.6,
+    "veces": 30.8,
+    "malas": 0
+   },
+   {
+    "linea": "n=0; for x in $(head -n 50 t | cut -d ' ' -f 1); do n=$((n + ${#x})); done; echo $n",
+    "gpu_ms": 302.2,
+    "cpu_ms": 297.1,
+    "pc_ms": 3316.4,
+    "veces": 11.0,
+    "malas": 0
+   },
+   {
+    "linea": "mkdir -p d; cp t d/a; mv d/a d/b; ls d; rm -r d",
+    "gpu_ms": 167.8,
+    "cpu_ms": 163.1,
+    "pc_ms": 4474.6,
+    "veces": 26.7,
+    "malas": 0
+   },
+   {
+    "linea": "head -n 100 t > p; wc -l < p; rm p",
+    "gpu_ms": 103.7,
+    "cpu_ms": 80.7,
+    "pc_ms": 3971.9,
+    "veces": 38.3,
+    "malas": 0
+   },
+   {
+    "linea": "for i in 1 2 3; do head -n $i t | tail -n 1 > l$i; done; cat l1 l2 l3 | md5sum; rm l1 l2 l3",
+    "gpu_ms": 310.7,
+    "cpu_ms": 265.1,
+    "pc_ms": 6170.7,
+    "veces": 19.9,
+    "malas": 0
+   }
+  ],
+  "32768x2KB": [
+   {
+    "linea": "wc -l t",
+    "gpu_ms": 35.9,
+    "cpu_ms": 21.1,
+    "pc_ms": 6204.7,
+    "veces": 173.0,
+    "malas": 0
+   },
+   {
+    "linea": "grep -c ab t",
+    "gpu_ms": 48.5,
+    "cpu_ms": 12.8,
+    "pc_ms": 7359.5,
+    "veces": 152.0,
+    "malas": 0
+   },
+   {
+    "linea": "grep -v e t | wc -l",
+    "gpu_ms": 28.6,
+    "cpu_ms": 15.6,
+    "pc_ms": 8341.3,
+    "veces": 292.0,
+    "malas": 0
+   },
+   {
+    "linea": "md5sum t",
+    "gpu_ms": 15.8,
+    "cpu_ms": 13,
+    "pc_ms": 6795.0,
+    "veces": 430.0,
+    "malas": 0
+   },
+   {
+    "linea": "tr a-z A-Z < t | md5sum",
+    "gpu_ms": 25.6,
+    "cpu_ms": 22.5,
+    "pc_ms": 6726.7,
+    "veces": 263.0,
+    "malas": 0
+   },
+   {
+    "linea": "sort t | md5sum",
+    "gpu_ms": 24.4,
+    "cpu_ms": 15.7,
+    "pc_ms": 6478.4,
+    "veces": 266.0,
+    "malas": 0
+   },
+   {
+    "linea": "sort t | uniq -c | sort -rn | head -n 5",
+    "gpu_ms": 97.2,
+    "cpu_ms": 53.4,
+    "pc_ms": 7431.9,
+    "veces": 76.5,
+    "malas": 0
+   },
+   {
+    "linea": "cut -d ' ' -f 1 t | sort | uniq | wc -l",
+    "gpu_ms": 51.8,
+    "cpu_ms": 27,
+    "pc_ms": 7497.2,
+    "veces": 145.0,
+    "malas": 0
+   },
+   {
+    "linea": "sed 's/ab/AB/g' t | md5sum",
+    "gpu_ms": 36.6,
+    "cpu_ms": 19,
+    "pc_ms": 6464.7,
+    "veces": 177.0,
+    "malas": 0
+   },
+   {
+    "linea": "sed -n '/^ab/p' t | wc -l",
+    "gpu_ms": 26.7,
+    "cpu_ms": 16.4,
+    "pc_ms": 6342.6,
+    "veces": 238.0,
+    "malas": 0
+   },
+   {
+    "linea": "awk '{print $2}' t | md5sum",
+    "gpu_ms": 41.6,
+    "cpu_ms": 21.5,
+    "pc_ms": 6737.5,
+    "veces": 162.0,
+    "malas": 0
+   },
+   {
+    "linea": "awk '{n += NF} END {print n}' t",
+    "gpu_ms": 244.8,
+    "cpu_ms": 201.2,
+    "pc_ms": 6301.2,
+    "veces": 25.7,
+    "malas": 0
+   },
+   {
+    "linea": "awk 'length > 60' t | wc -l",
+    "gpu_ms": 63.9,
+    "cpu_ms": 23.8,
+    "pc_ms": 6712.3,
+    "veces": 105.0,
+    "malas": 0
+   },
+   {
+    "linea": "awk '{printf \"%d %s\\n\", NR, $1}' t | md5sum",
+    "gpu_ms": 74.7,
+    "cpu_ms": 22.1,
+    "pc_ms": 6782.9,
+    "veces": 90.8,
+    "malas": 0
+   },
+   {
+    "linea": "awk '{c[$1]++} END {for (k in c) print c[k], k}' t | sort -rn | head -n 5",
+    "gpu_ms": 104.8,
+    "cpu_ms": 31.3,
+    "pc_ms": 7305.0,
+    "veces": 69.7,
+    "malas": 0
+   },
+   {
+    "linea": "awk '{s[$1] += NF} END {for (k in s) print k, s[k]}' t | sort | md5sum",
+    "gpu_ms": 99.4,
+    "cpu_ms": 22,
+    "pc_ms": 7746.6,
+    "veces": 77.9,
+    "malas": 0
+   },
+   {
+    "linea": "awk '!v[$1]++' t | md5sum",
+    "gpu_ms": 62.5,
+    "cpu_ms": 18.3,
+    "pc_ms": 6707.6,
+    "veces": 107.0,
+    "malas": 0
+   },
+   {
+    "linea": "awk '{ for (i = 1; i <= NF; i++) c[$i]++ } END { for (k in c) print c[k], k }' t | sort -rn | head -n 5",
+    "gpu_ms": 604.8,
+    "cpu_ms": 24.7,
+    "pc_ms": 7403.5,
+    "veces": 12.2,
+    "malas": 0
+   },
+   {
+    "linea": "tac t | md5sum",
+    "gpu_ms": 23,
+    "cpu_ms": 17,
+    "pc_ms": 6384.5,
+    "veces": 278.0,
+    "malas": 0
+   },
+   {
+    "linea": "rev t | md5sum",
+    "gpu_ms": 21.9,
+    "cpu_ms": 16.3,
+    "pc_ms": 6410.2,
+    "veces": 293.0,
+    "malas": 0
+   },
+   {
+    "linea": "cat -n t | md5sum",
+    "gpu_ms": 23,
+    "cpu_ms": 16.7,
+    "pc_ms": 6365.6,
+    "veces": 277.0,
+    "malas": 0
+   },
+   {
+    "linea": "sort -k2 t | md5sum",
+    "gpu_ms": 28.8,
+    "cpu_ms": 16.9,
+    "pc_ms": 6451.8,
+    "veces": 224.0,
+    "malas": 0
+   },
+   {
+    "linea": "grep -o ab t | wc -l",
+    "gpu_ms": 30.6,
+    "cpu_ms": 17.6,
+    "pc_ms": 6395.3,
+    "veces": 209.0,
+    "malas": 0
+   },
+   {
+    "linea": "grep -w ab t | wc -l",
+    "gpu_ms": 33.6,
+    "cpu_ms": 16.5,
+    "pc_ms": 6375.7,
+    "veces": 190.0,
+    "malas": 0
+   },
+   {
+    "linea": "nl t | md5sum",
+    "gpu_ms": 23.6,
+    "cpu_ms": 16.9,
+    "pc_ms": 6379.7,
+    "veces": 270.0,
+    "malas": 0
+   },
+   {
+    "linea": "awk -v k=1 '{n += k; s = s $1} END {print n, length(s)}' t",
+    "gpu_ms": 61.5,
+    "cpu_ms": 35,
+    "pc_ms": 6326.9,
+    "veces": 103.0,
+    "malas": 0
+   },
+   {
+    "linea": "sha1sum t",
+    "gpu_ms": 16.7,
+    "cpu_ms": 10.9,
+    "pc_ms": 6277.9,
+    "veces": 376.0,
+    "malas": 0
+   },
+   {
+    "linea": "sha512sum t",
+    "gpu_ms": 31,
+    "cpu_ms": 23.6,
+    "pc_ms": 6261.1,
+    "veces": 202.0,
+    "malas": 0
+   },
+   {
+    "linea": "cksum t",
+    "gpu_ms": 22.6,
+    "cpu_ms": 10.6,
+    "pc_ms": 6235.7,
+    "veces": 276.0,
+    "malas": 0
+   },
+   {
+    "linea": "base64 t | md5sum",
+    "gpu_ms": 28.7,
+    "cpu_ms": 21.2,
+    "pc_ms": 6401.7,
+    "veces": 223.0,
+    "malas": 0
+   },
+   {
+    "linea": "base64 t | base64 -d | md5sum",
+    "gpu_ms": 41.2,
+    "cpu_ms": 27.8,
+    "pc_ms": 6703.2,
+    "veces": 163.0,
+    "malas": 0
+   },
+   {
+    "linea": "zcat t.gz | md5sum",
+    "gpu_ms": 77.4,
+    "cpu_ms": 35.4,
+    "pc_ms": 6880.9,
+    "veces": 88.9,
+    "malas": 0
+   },
+   {
+    "linea": "gzip -nc t | gunzip | md5sum",
+    "gpu_ms": 184.3,
+    "cpu_ms": 41.8,
+    "pc_ms": 7315.3,
+    "veces": 39.7,
+    "malas": 0
+   },
+   {
+    "linea": "if grep -q ab t; then echo si; else echo no; fi",
+    "gpu_ms": 259.2,
+    "cpu_ms": 234.9,
+    "pc_ms": 6214.8,
+    "veces": 24.0,
+    "malas": 0
+   },
+   {
+    "linea": "c=$(grep -c ab t); if [ $c -gt 10 ]; then echo muchas; else echo pocas; fi",
+    "gpu_ms": 524.2,
+    "cpu_ms": 510,
+    "pc_ms": 6318.5,
+    "veces": 12.1,
+    "malas": 0
+   },
+   {
+    "linea": "for w in ab cd ef; do grep -c $w t; done",
+    "gpu_ms": 129.6,
+    "cpu_ms": 45.4,
+    "pc_ms": 6606.8,
+    "veces": 51.0,
+    "malas": 0
+   },
+   {
+    "linea": "head -n 100 t | while read a b; do echo ${#a}; done | sort -n | uniq -c | md5sum",
+    "gpu_ms": 234,
+    "cpu_ms": 40.3,
+    "pc_ms": 8141.0,
+    "veces": 34.8,
+    "malas": 0
+   },
+   {
+    "linea": "n=0; for x in $(head -n 50 t | cut -d ' ' -f 1); do n=$((n + ${#x})); done; echo $n",
+    "gpu_ms": 593.6,
+    "cpu_ms": 583.5,
+    "pc_ms": 6626.8,
+    "veces": 11.2,
+    "malas": 0
+   },
+   {
+    "linea": "mkdir -p d; cp t d/a; mv d/a d/b; ls d; rm -r d",
+    "gpu_ms": 372.9,
+    "cpu_ms": 353.9,
+    "pc_ms": 8734.9,
+    "veces": 23.4,
+    "malas": 0
+   },
+   {
+    "linea": "head -n 100 t > p; wc -l < p; rm p",
+    "gpu_ms": 217.6,
+    "cpu_ms": 160.5,
+    "pc_ms": 7886.7,
+    "veces": 36.2,
+    "malas": 0
+   },
+   {
+    "linea": "for i in 1 2 3; do head -n $i t | tail -n 1 > l$i; done; cat l1 l2 l3 | md5sum; rm l1 l2 l3",
+    "gpu_ms": 710.9,
+    "cpu_ms": 551.6,
+    "pc_ms": 11878.0,
+    "veces": 16.7,
+    "malas": 0
+   }
+  ]
+ }
+}

@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="es">
+<head><meta charset="utf-8"><title>Pantalla en la GPU: ¿igual que en JavaScript?</title>
+<style>body { margin: 16px; background: #0d1117; color: #c9d1d9; font: 13px/1.5 ui-monospace, Consolas, monospace; } pre { color: #8b949e; }</style></head>
+<body><div id="out">Probando…</div>
+<script type="module">
+// Las mismas líneas en dos motores: uno con la pantalla en JavaScript (y TerminalJS a la vez, con lo mismo
+// que se escribe) y otro con la pantalla en la GPU (pantalla.wgsl). Tras cada línea, la pantalla de cada
+// sesión se compara celda a celda (y el cursor). pantalla-prueba.html?n=12 → window.pantalla
+import { Nativo, sinColor } from './shell.js';
+import { TerminalJS, filasTexto } from './pantalla.js';
+import { texto } from './datos.js';
+
+const q = new URLSearchParams(location.search);
+const n = Number(q.get('n') ?? 12);
+const R = (window.pantalla = { listo: false, n, lineas: 0, bien: 0, mal: [] });
+const L = [
+  String.raw`echo hola`,
+  String.raw`printf 'a\tb\tc\n12345678\tx\n'`,
+  String.raw`printf 'uno\rdos\n'`,
+  String.raw`printf 'abc\b\bX\n'`,
+  String.raw`printf '\033[31mrojo\033[0m normal \033[1;44mfondo\033[m y \033[38;5;10mverde\033[39m\n'`,
+  String.raw`printf '\033[7minverso\033[27m \033[92;101mclaro\033[0m\n'`,
+  String.raw`printf 'ñandú €uro 日本 \xff\xfe malo\n'`,
+  String.raw`seq 1 30`,
+  String.raw`cat t`,
+  String.raw`seq 1 2000`,
+  String.raw`head -c 100000 /dev/zero | tr '\0' x; echo`,
+  String.raw`cat nada`,
+  String.raw`ls`,
+  String.raw`cd /tmp`,
+  String.raw`pwd`,
+  String.raw`cd`,
+  String.raw`printf '%0200d\n' 0`,
+  String.raw`printf 'x%.0s' $(seq 1 80); echo fin`,
+  String.raw`printf 'linea sin fin'`,
+  String.raw`echo; echo sigue`,
+  String.raw`printf '\033[2J\033[Hpantalla limpia\n'`,
+  String.raw`printf '\033[5;10Hen 5,10\033[K\n\033[3Aarriba\033[2Cx\033[1Dy\033[Gz\n'`,
+  String.raw`yes hola | head -n 300`,
+  String.raw`wc -l t`,
+  String.raw`grep -c ab t`,
+  String.raw`sort t | uniq -c | sort -rn | head -n 5`,
+  'head -n 100 t | while read a b; do echo ${#a}; done | sort -n | uniq -c',
+  String.raw`for i in 1 2 3; do echo $i; done`,
+  // bucles sin el intérprete en cada vuelta (bucles.js): unas sesiones por la GPU y otras, con el intérprete
+  String.raw`head -n 30 t | while read a b c; do echo "$c" $a; done`,
+  String.raw`for w in ab cd; do grep -c $w t; done; rm -f nada; echo fin`,
+  'n=0; for x in $(head -n 20 t); do n=$((n + ${#x})); done; echo $n $x',
+  String.raw`echo error >&2; echo bien`,
+  String.raw`printf 'a\016b\017c\021d\022e\023f\017 ya\n'; grep ab t; grep -n b t; grep -o 'a.' t t`,
+  String.raw`clear`,
+  String.raw`echo tras limpiar`,
+  String.raw`if true; then`,
+  String.raw`echo dentro; fi`,
+  String.raw`awk '{n += NF} END {print n}' t`,
+  String.raw`sed -n '1,5p' t`,
+  String.raw`md5sum t`,
+  String.raw`seq 1 50000 | tail -n 3`,
+  String.raw`cat t t t t t t t t t t t t t t t t t t t t t t t t t t t t t t t t t t t t t t t t`,
+  String.raw`head -c 70000 /dev/zero | tr '\0' y`,
+  String.raw`echo`,
+  String.raw`printf '\033]0;titulo\007tras osc \033(Bascii\n'`,
+  String.raw`grep -n ab t | head -n 40`,
+  String.raw`cut -d ' ' -f 2 t | sort | uniq | wc -l`,
+];
+try {
+  const A = window.A = await Nativo.crear({ n, pantalla: 'js' });
+  A.vista = 1 << 22;
+  const B = window.B = await Nativo.crear({ n, pantalla: 'gpu', filas: q.has('filas') ? Number(q.get('filas')) : undefined });   // ?filas=30: el anillo pequeño
+  let F = B.P.filas, COLS = B.P.cols;
+  R.filas = F;
+  const T = A.sesiones.map((s) => new TerminalJS(s.id, F));
+  for (const s of A.sesiones) {
+    const esc = s.escribir.bind(s);
+    s.escribir = (x) => { const t = T[s.id]; if (x) t.escribir(x); if (x === s.prompt()) t.marcar(); esc(x); };
+    let pan = s.pantalla;
+    Object.defineProperty(s, 'pantalla', { get: () => pan, set: (v) => { T[s.id].escribir('', 3); pan = v; } });
+  }
+  for (const s of A.sesiones) s.escribir(s.prompt());   // la terminal empieza con el prompt (en las dos)
+  for (const s of B.sesiones) B.P.prompt(s.id, s.plantillaPrompt());
+  B.P.volcar();
+  for (const N of [A, B]) await N.subir('t', (id) => texto(id, 2000));
+  const comparar = async (l) => {
+    R.lineas++;
+    for (const s of A.sesiones) {
+      const g = await B.P.leer(s.id), t = T[s.id];
+      const est = ['fila', 'col', 'base', 'alto', 'attr', 'flags'].filter((k) => g[k] !== (t[k] >>> 0));
+      let c = -1;
+      for (let i = 0; i < g.celdas.length; i++) if (g.celdas[i] !== t.celdas[i]) { c = i; break; }
+      if (!est.length && c < 0) { R.bien++; continue; }
+      if (R.mal.length < 20) {
+        const f = c >= 0 ? Math.floor(c / COLS) : g.fila % F;
+        R.mal.push({ l, s: s.id, est: est.map((k) => `${k}: gpu ${g[k]} js ${t[k]}`), celda: c,
+          gpu: c >= 0 ? (g.celdas[c] >>> 0).toString(16) : '', js: c >= 0 ? (t.celdas[c] >>> 0).toString(16) : '',
+          filaGPU: filasTexto(g, F, COLS, f, f)[0], filaJS: filasTexto(t, F, COLS, f, f)[0] });
+      }
+    }
+  }
+  for (const l of L) { await A.ejecutar(l); await B.ejecutar(l); await comparar(l); }
+  // la línea que se escribe detrás del prompt (tipo 4): el byte 1 es el cursor; cada una sustituye a la de antes
+  const escribir = async (x) => { for (const s of A.sesiones) T[s.id].escribir(x, 4); for (const s of B.sesiones) B.P.linea(s.id, x); B.P.volcar(); await comparar('línea: ' + JSON.stringify(x).slice(0, 60)); };
+  const x200 = 'abcdefghij'.repeat(20), pr = 80 - sinColor(A.sesiones[0].prompt()).length;
+  const E = ['a\x01', 'ab\x01c', '\x01', 'ñ€\x01 日本', x200 + '\x01', '\x01' + x200, x200.slice(0, pr) + '\x01', x200.slice(0, pr - 1) + '\x01', x200.slice(0, pr) + '\x01z',
+    'uno\ndos\x01\ntres', 'ls \x01\n\x1b[90ma  b  c\nd  e\x1b[m', 'ls\x01', ('fila\n').repeat(12) + '\x01', 'x\x01\n' + 'opción\n'.repeat(11), 'corta\x01', x200.repeat(9) + '\x01', 'y\x01', ''];
+  for (const x of E) await escribir(x);
+  // y tras una salida sin salto de línea (el prompt empieza a mitad), una larga y de vuelta a ejecutar
+  for (const l of ["printf 'a medias'", 'seq 1 40', 'cd /tmp', 'if true; then', 'echo ya; fi', 'cd']) {
+    await A.ejecutar(l); await B.ejecutar(l); await comparar(l);
+    for (const x of ['hola\x01', '\x01' + x200, x200 + '\x01\n\x1b[7mdebajo', '']) await escribir(x);
+  }
+  // otro tamaño de pantalla: lo escrito se vuelve a partir (pantalla-tam.wgsl), y todo sigue igual después
+  const cambiar = async (c, v) => {
+    await B.tamano(c, v); F = B.P.filas; COLS = c;
+    for (const s of A.sesiones) { T[s.id] = T[s.id].cambiar(F, c, v); s.cols = c; s.filas = v; }
+    await comparar(`tamaño ${c}×${v}`);
+  };
+  await escribir('');
+  for (const [c, v] of [[132, 20], [61, 28], [200, 8], [40, 24], [80, 24]]) {
+    await cambiar(c, v);
+    await escribir('tras cambiar\x01'); await escribir(x200 + '\x01');
+    await cambiar(c + 7, v);              // con una línea larga a medias
+    await escribir('');
+    for (const l of ['seq 1 60', 'ls; cat nada', `printf '%0${c + 7}d' 0`, 'head -n 12 t']) { await A.ejecutar(l); await B.ejecutar(l); await comparar(l); }
+  }
+  // lo que se ve en la primera sesión, para mirarlo
+  const g0 = await B.P.leer(0);
+  R.ventana = filasTexto(g0, F, COLS, g0.base, g0.base + 23);
+} catch (e) { R.error = String(e?.stack ?? e); }
+R.listo = true;
+document.getElementById('out').innerHTML = `${R.lineas} líneas × ${n} sesiones: ${R.bien} pantallas iguales, ${R.mal.length} distintas` +
+  (R.error ? `<pre>${R.error}</pre>` : '') + `<pre>${JSON.stringify(R.mal, null, 1).replace(/</g, '&lt;')}</pre><pre>${(R.ventana ?? []).join('\n').replace(/</g, '&lt;')}</pre>`;
+</script></body></html>

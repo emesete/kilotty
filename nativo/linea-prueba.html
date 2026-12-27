@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="es">
+<head><meta charset="utf-8"><title>Escribir como en una terminal: pruebas</title>
+<style>body { margin: 16px; background: #0d1117; color: #c9d1d9; font: 13px/1.5 ui-monospace, Consolas, monospace; } pre { color: #8b949e; }</style></head>
+<body><div id="out">Probando…</div>
+<script type="module">
+// La línea (linea.js: edición, historial, Ctrl+R, Tab) y Ctrl+C (shell.js, bash.js).
+// linea-prueba.html?n=2 → window.linea = { listo, bien, mal }
+import { Nativo } from './shell.js';
+import { Linea, completar } from './linea.js';
+import { filasTexto, COLS } from './pantalla.js';
+
+const n = Number(new URLSearchParams(location.search).get('n') ?? 2);
+const R = (window.linea = { listo: false, bien: 0, mal: [] });
+const igual = (que, a, b) => { if (JSON.stringify(a) === JSON.stringify(b)) R.bien++; else R.mal.push({ que, sale: a, esperaba: b }); };
+const ver = (L) => L.txt.slice(0, L.cur) + '|' + L.txt.slice(L.cur);
+// teclas: «nombre de tecla» o texto tal cual
+const TECLA = /^(C-.+|M-.+|Arrow\w+|Home|End|Backspace|Delete|Tab|Escape)$/;
+function teclear(L, ...ks) { for (const k of ks) if (TECLA.test(k)) L.tecla(k); else L.poner(k); return ver(L); }
+try {
+  // ---- editar
+  const ed = (...ks) => teclear(new Linea(), ...ks);
+  igual('texto', ed('hola'), 'hola|');
+  igual('en medio', ed('hla', 'Home', 'ArrowRight', 'o'), 'ho|la');
+  igual('borrar', ed('hola', 'Backspace', 'ArrowLeft', 'Delete'), 'ho|');
+  igual('Ctrl+A y Ctrl+E', ed('ab', 'C-a', 'x', 'C-e', 'y'), 'xaby|');
+  igual('Ctrl+U y Ctrl+Y', ed('uno dos', 'C-ArrowLeft', 'C-u', 'C-e', 'C-y'), 'dosuno |');
+  igual('Ctrl+K', ed('uno dos', 'C-ArrowLeft', 'C-k'), 'uno |');
+  igual('Ctrl+W', ed('cat /tmp/a.txt', 'C-w'), 'cat |');
+  igual('Ctrl+W dos veces y Ctrl+Y', ed('a bb cc', 'C-w', 'C-w', 'C-y'), 'a bb cc|');
+  igual('Alt+Retroceso', ed('cat /tmp/a.txt', 'M-Backspace'), 'cat /tmp/a.|');
+  igual('Alt+B, Alt+D', ed('uno dos tres', 'M-b', 'M-b', 'M-d'), 'uno | tres');
+  igual('Ctrl+T', ed('sl', 'C-t'), 'ls|');
+  igual('emoji entero', ed('a😀', 'Backspace'), 'a|');
+  igual('sin controles', ed('a\x1b[31mb\r\nc'), 'a[31mb\nc|');
+  igual('dibujo', (() => { const L = new Linea(); teclear(L, 'abc', 'ArrowLeft'); return L.dibujo(); })(), 'ab\x01c');
+  // ---- historial
+  const h = () => { const L = new Linea(); for (const l of ['ls -l', 'cat uno', 'grep x uno', 'cat dos']) L.guardar(l); return L; };
+  igual('arriba', teclear(h(), 'ArrowUp', 'ArrowUp'), 'grep x uno|');
+  igual('lo que se escribía vuelve', teclear(h(), 'a medias', 'ArrowUp', 'ArrowDown'), 'a medias|');
+  igual('arriba del todo', teclear(h(), 'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp'), 'ls -l|');
+  igual('repetida, una vez', (() => { const L = h(); L.guardar('cat dos'); return L.hist.length; })(), 4);
+  igual('Ctrl+R', teclear(h(), 'C-r', 'uno'), 'grep x |uno');
+  igual('Ctrl+R dos veces', teclear(h(), 'C-r', 'uno', 'C-r'), 'cat |uno');
+  igual('Ctrl+R y seguir', teclear(h(), 'C-r', 'grep', 'End', '!'), 'grep x uno!|');
+  igual('Ctrl+R y dejarlo', teclear(h(), 'mía', 'C-r', 'uno', 'C-g'), 'mía|');
+  igual('Ctrl+R sin suerte', (() => { const L = h(); teclear(L, 'C-r', 'zzz'); return L.debajo(); })(), "(failed reverse-i-search)`zzz': ");
+  igual('Alt+.', teclear(h(), 'wc ', 'M-.'), 'wc dos|');
+
+  // ---- Tab, en una sesión con ficheros
+  const N = window.N = await Nativo.crear({ n, pantalla: 'gpu' });
+  const P = N.P;
+  for (const s of N.sesiones) P.prompt(s.id, s.plantillaPrompt());
+  await N.ejecutar("mkdir -p docs/viejos dos; touch notas.txt numeros 'con espacio' docs/uno docs/unos .oculto '/tmp/$raro'; MIVAR=3; hola() { :; }; alias ll='ls -l'");
+  const s0 = N.sesiones[0];
+  const tab = (...ks) => teclear(new Linea({ completar: (a) => completar(s0, a) }), ...ks, 'Tab');
+  const ops = (...ks) => { const L = new Linea({ completar: (a) => completar(s0, a) }); teclear(L, ...ks, 'Tab'); return L.aux; };
+  igual('orden', tab('md5'), 'md5sum |');
+  igual('orden tras |', tab('ls | md5'), 'ls | md5sum |');
+  igual('función', tab('hol'), 'hola |');
+  igual('fichero', tab('cat not'), 'cat notas.txt |');
+  igual('lo común', tab('cat n'), 'cat n|');
+  igual('opciones', ops('cat n'), 'notas.txt  numeros');
+  igual('carpeta', tab('ls doc'), 'ls docs/|');
+  igual('cd solo carpetas', tab('cd d'), 'cd do|');
+  igual('dentro de una carpeta', tab('ls docs/v'), 'ls docs/viejos/|');
+  igual('lo común, dentro', tab('ls docs/u'), 'ls docs/uno|');
+  igual('con espacio', tab('cat con'), 'cat con\\ espacio |');
+  igual('con comillas', tab('cat "con'), 'cat "con espacio" |');
+  igual('con $', tab('cat /tmp/'), 'cat /tmp/\\$raro |');
+  igual('desde casa', tab('cat ~/not'), 'cat ~/notas.txt |');
+  igual('redirección', tab('wc < not'), 'wc < notas.txt |');
+  igual('oculto', tab('cat .o'), 'cat .oculto |');
+  igual('variable', tab('echo $MIV'), 'echo $MIVAR|');
+  igual('variable con llaves', tab('echo ${MIV'), 'echo ${MIVAR}|');
+  igual('en medio', tab('cat not x', 'ArrowLeft', 'ArrowLeft'), 'cat notas.txt | x');
+  igual('nada', tab('cat zzz'), 'cat zzz|');
+  igual('tras $(', tab('echo $(md5'), 'echo $(md5sum |');
+
+  // ---- Ctrl+C
+  const pantalla = async (k, s = 0) => { const p = await P.leer(s); return filasTexto(p, P.filas, COLS, Math.max(0, p.fila - k + 1), p.fila); };
+  const cortada = async (l, ms = 250) => {
+    const p = N.ejecutar(l), t0 = performance.now();
+    await new Promise((r) => setTimeout(r, ms));
+    N.cortar();
+    const u = await p;
+    igual('cortada: ' + l, [u.cortada, s0.status, N.sesiones[n - 1].status, performance.now() - t0 < ms + 3000], [true, 130, 130, true]);
+    return u;
+  };
+  await cortada('while :; do :; done');
+  igual('^C y prompt', await pantalla(3), ['user@kilotty-0:~$ while :; do :; done', '^C', 'user@kilotty-0:~$']);
+  await cortada('f() { local a=1; cd /tmp; while true; do a=$((a+1)); done; }; f');
+  igual('tras una función, sin sus variables', [s0.sh.marcos.length, s0.cwd], [0, '/tmp']);
+  await N.ejecutar('cd');
+  await cortada('Z=1; (cd /tmp; Z=2; while :; do :; done); echo no sale');
+  igual('tras un subshell, lo de fuera', [s0.cwd, s0.sh.leer('Z')], ['/home/user', '1']);
+  await cortada('x=$(while :; do :; done); echo no sale');
+  await cortada('while :; do echo a; done > sale.txt');
+  await N.ejecutar('test -s sale.txt && head -n 1 sale.txt');
+  igual('lo escrito a un fichero se queda', (await pantalla(3))[1], 'a');
+  await cortada('while :; do echo hola | tr a-z A-Z > /dev/null; done', 400);
+  await N.ejecutar('echo $?; echo sigue');
+  igual('$? y seguir', (await pantalla(3)).slice(0, 2), ['130', 'sigue']);
+  igual('sin nada en marcha', N.cortar(), false);
+  // un bucle que no para de escribir: sale lo último, y se corta igual
+  await cortada('i=0; while true; do i=$((i+1)); echo "linea $i"; done', 1500);
+  { const v = (await pantalla(5)).slice(0, 3).map((l) => Number(/^linea (\d+)$/.exec(l)?.[1])); igual('lo último, seguido', [v[1] - v[0], v[2] - v[1], v[0] > 1000], [1, 1, true]); }
+  await cortada('while true; do date; sleep 1; done', 1000);
+  // un bucle largo que acaba solo: lo mismo que antes, y la página respira
+  let latidos = 0; const lat = setInterval(() => latidos++, 20);
+  const V = String(Math.max(2000, Math.floor(400000 / n)));   // entre todas, las mismas vueltas
+  await N.ejecutar(`i=0; while [ $i -lt ${V} ]; do i=$((i+1)); done; echo $i | cat`);
+  clearInterval(lat);
+  igual('un bucle largo', (await pantalla(2))[0], V);
+  igual('la página respira', latidos > 2, true);
+} catch (e) { R.error = String(e?.stack ?? e); }
+R.listo = true;
+document.getElementById('out').innerHTML = `${R.bien} bien, ${R.mal.length} mal` + (R.error ? `<pre>${R.error}</pre>` : '') + `<pre>${JSON.stringify(R.mal, null, 1).replace(/</g, '&lt;')}</pre>`;
+</script></body></html>

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Pruebas de las órdenes nativas</title>
+<style>
+  body { margin: 16px; background: #0d1117; color: #c9d1d9; font: 13px/1.45 ui-monospace, Consolas, monospace; }
+  .mal { color: #ff7b72; } .bien { color: #3fb950; }
+  pre { white-space: pre-wrap; margin: 2px 0 10px 16px; color: #8b949e; }
+</style>
+</head>
+<body>
+<div id="out">Preparando…</div>
+<script type="module">
+// Cada línea de pruebas.txt y cada guion de guiones.txt en n sesiones (8 por defecto) a la vez; la salida de todas tiene que ser la
+// de bash de verdad (pruebas.json, de pruebas.sh). Resultado en window.pruebas.
+import { Nativo } from './shell.js';
+const q = new URLSearchParams(location.search);
+const n = Number(q.get('n') ?? 8);
+const out = document.getElementById('out');
+const R = (window.pruebas = { listo: false, bien: 0, mal: [], n });
+const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+async function main() {
+  const casos = await (await fetch('pruebas.json?' + Date.now())).json();
+  const nat = await Nativo.crear({ n, memBytes: 512 * 2 ** 20 });
+  for (const s of nat.sesiones) s.tty = false;
+  let html = '';
+  for (const c of casos) {
+    for (const s of nat.sesiones) { s.captura = { out: [], err: '' }; s.reiniciarShell(); }
+    await nat.ejecutar(c.l);
+    let fallo = null;
+    for (const s of nat.sesiones) {
+      const bytes = s.captura.out.flatMap((b) => [...b]);
+      const got = String.fromCharCode(...bytes);
+      if (got !== c.out || s.status !== c.st) { fallo = { s: s.id, got, st: s.status, err: s.captura.err }; break; }
+    }
+    if (fallo) {
+      R.mal.push({ l: c.l, esperado: c.out, st: c.st, ...fallo });
+      html += `<div class="mal">✗ ${esc(c.l)}</div><pre>esperado (${c.st}): ${esc(JSON.stringify(c.out.slice(0, 400)))}\nsale (${fallo.st}): ${esc(JSON.stringify(fallo.got.slice(0, 400)))}${fallo.err ? '\nerror: ' + esc(fallo.err) : ''}</pre>`;
+    } else { R.bien++; }
+    out.innerHTML = `<p>${R.bien} bien, ${R.mal.length} mal de ${casos.length} (en ${n} sesiones a la vez)</p>` + html;
+  }
+  R.listo = true;
+  out.innerHTML = `<p class="${R.mal.length ? 'mal' : 'bien'}">${R.bien} bien, ${R.mal.length} mal de ${casos.length} (en ${n} sesiones a la vez)</p>` + html;
+}
+main().catch((e) => { out.textContent = 'Error: ' + e.message; R.error = e.message; console.error(e); });
+</script>
+</body>
+</html>

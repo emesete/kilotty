@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>gunzip en la GPU</title></head>
+<body><pre id="out">Preparando…</pre>
+<script type="module">
+// Descomprimir en la GPU: lo que sale tiene que ser lo que se comprimió, y cuánto tarda.
+// gunzip-prueba.html?n=256&bytes=35000[&datos=mezcla][&reps=3][&segundos=40] → window.gunzip
+// datos=mezcla: por turnos, texto, azar (bloques guardados), todo igual, periodos de 2 a 9 bytes, números y casi vacío
+import { Nativo } from './shell.js';
+import { texto } from './datos.js';
+const q = new URLSearchParams(location.search), num = (k, d) => Number(q.get(k) ?? d), out = document.getElementById('out');
+const n = num('n', 256), bytes = num('bytes', 35000), reps = num('reps', 3), mezcla = q.get('datos') === 'mezcla';
+const R = (window.gunzip = { listo: false, n, bytes, res: [] });
+function dato(id) {
+  const k = mezcla ? id % 6 : 0;
+  if (k === 0) return texto(id, bytes);
+  const b = new Uint8Array(k === 5 ? id % 40 : bytes + (id % 7));
+  if (k === 1) for (let i = 0; i < b.length; i += 65536) crypto.getRandomValues(b.subarray(i, i + 65536));
+  if (k === 2) b.fill(65 + id % 26);
+  if (k === 3) for (let i = 0, p = 2 + (id / 6 | 0) % 8; i < b.length; i++) b[i] = 48 + i % p * 5;
+  if (k === 4) for (let i = 0, v = id; i < b.length; v++) for (const c of `${v}\n`) if (i < b.length) b[i++] = c.charCodeAt(0);
+  if (k === 5) crypto.getRandomValues(b);
+  return b;
+}
+try {
+  const N = window.N = await Nativo.crear({ n });
+  for (const s of N.sesiones) s.tty = false;
+  const crudo = new Map(), gz = new Map();
+  for (let i = 0; i < n; i += 64) await Promise.all(N.sesiones.slice(i, i + 64).map(async (s) => {
+    const b = dato(s.id); crudo.set(s.id, b);
+    gz.set(s.id, new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer()));
+  }));
+  await N.subir('t', (id) => crudo.get(id));
+  await N.subir('t.gz', (id) => gz.get(id));
+  await N.m.nat;
+  const t0 = performance.now();
+  for (const l of ['md5sum < t', 'cat t t | md5sum', 'gzip -nc t | md5sum', 'zcat t.gz | md5sum', 'gzip -nc t | gunzip | md5sum', 'cat t.gz t.gz | zcat | md5sum']) {
+    if (performance.now() - t0 > num('segundos', 40) * 1000) { R.sinTiempo = true; break; }
+    let ms = Infinity, u;
+    for (let k = 0; k < reps; k++) {
+      for (const s of N.sesiones) s.captura = { out: [], err: '' };
+      u = await N.ejecutar(l);
+      ms = Math.min(ms, u.ms);
+    }
+    const sal = N.sesiones.map((s) => s.captura.out.map((b) => new TextDecoder().decode(b)).join('') + s.captura.err);
+    const ref = R.res[l.startsWith('cat t.gz') ? 1 : 0]?.sal;
+    const mal = !l.includes('zcat') && !l.includes('gunzip') ? [] : N.sesiones.map((s, i) => i).filter((i) => sal[i] !== ref[i]);
+    R.res.push({ l, ms, rondas: u.rondas, sal, mal: mal.length, ej: mal.slice(0, 4).map((i) => [N.sesiones[i].id, sal[i]]) });
+    out.textContent = R.res.map((r) => `${r.ms.toFixed(1).padStart(8)} ms  ${r.rondas} rondas  ${r.mal} mal  ${r.l}  ${r.ej.length ? JSON.stringify(r.ej) : ''}`).join('\n');
+  }
+  R.bien = R.res.every((r) => !r.mal);
+} catch (e) { R.error = String(e?.stack ?? e); }
+R.listo = true;
+out.textContent += '\nHecho. ' + (R.error ?? '');
+</script></body></html>

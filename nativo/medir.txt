@@ -1,0 +1,45 @@
+# Lo que mide medir.html (GPU) y medir.py (PC): cada línea en todas las sesiones a la vez, sobre su t
+wc -l t
+grep -c ab t
+grep -v e t | wc -l
+md5sum t
+tr a-z A-Z < t | md5sum
+sort t | md5sum
+sort t | uniq -c | sort -rn | head -n 5
+cut -d ' ' -f 1 t | sort | uniq | wc -l
+sed 's/ab/AB/g' t | md5sum
+sed -n '/^ab/p' t | wc -l
+awk '{print $2}' t | md5sum
+awk '{n += NF} END {print n}' t
+awk 'length > 60' t | wc -l
+awk '{printf "%d %s\n", NR, $1}' t | md5sum
+awk '{c[$1]++} END {for (k in c) print c[k], k}' t | sort -rn | head -n 5
+awk '{s[$1] += NF} END {for (k in s) print k, s[k]}' t | sort | md5sum
+awk '!v[$1]++' t | md5sum
+awk '{ for (i = 1; i <= NF; i++) c[$i]++ } END { for (k in c) print c[k], k }' t | sort -rn | head -n 5
+# órdenes nuevas (2026-12-21): tac, rev y cat -n en la GPU; las demás, en el anfitrión
+tac t | md5sum
+rev t | md5sum
+cat -n t | md5sum
+sort -k2 t | md5sum
+grep -o ab t | wc -l
+grep -w ab t | wc -l
+nl t | md5sum
+awk -v k=1 '{n += k; s = s $1} END {print n, length(s)}' t
+# resúmenes, base64 y gzip (2026-12-21)
+sha1sum t
+sha512sum t
+cksum t
+base64 t | md5sum
+base64 t | base64 -d | md5sum
+zcat t.gz | md5sum
+gzip -nc t | gunzip | md5sum
+# guiones con lógica (2026-12-21): la shell y los ficheros, no solo las tuberías
+if grep -q ab t; then echo si; else echo no; fi
+c=$(grep -c ab t); if [ $c -gt 10 ]; then echo muchas; else echo pocas; fi
+for w in ab cd ef; do grep -c $w t; done
+head -n 100 t | while read a b; do echo ${#a}; done | sort -n | uniq -c | md5sum
+n=0; for x in $(head -n 50 t | cut -d ' ' -f 1); do n=$((n + ${#x})); done; echo $n
+mkdir -p d; cp t d/a; mv d/a d/b; ls d; rm -r d
+head -n 100 t > p; wc -l < p; rm p
+for i in 1 2 3; do head -n $i t | tail -n 1 > l$i; done; cat l1 l2 l3 | md5sum; rm l1 l2 l3

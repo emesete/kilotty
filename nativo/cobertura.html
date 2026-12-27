@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Cobertura y velocidad de las órdenes nativas</title>
+<style>
+  html { background: #0d1117; color: #c9d1d9; }
+  body { margin: 0 auto; max-width: 920px; padding: 24px; font: 14px/1.5 system-ui, "Segoe UI", sans-serif; }
+  h1 { font-size: 22px; font-weight: 500; color: #e6edf3; margin: 0 0 4px; }
+  h2 { font-size: 17px; font-weight: 500; color: #e6edf3; margin: 28px 0 8px; }
+  .sub, .nota { color: #8b949e; }
+  .nota { font-size: 13px; }
+  .grande { font-size: 44px; color: #e6edf3; font-variant-numeric: tabular-nums; }
+  .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 12px 0; }
+  .kpi { background: #161b22; border: 1px solid #30363d; border-radius: 8px; padding: 10px 14px; }
+  .kpi b { display: block; font-size: 22px; font-weight: 500; color: #e6edf3; }
+  .kpi span { font-size: 13px; color: #8b949e; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; }
+  td, th { padding: 4px 8px; border-bottom: 1px solid #21262d; text-align: left; vertical-align: top; }
+  th { color: #8b949e; font-weight: 400; }
+  .barra { display: flex; height: 12px; width: 260px; border-radius: 3px; overflow: hidden; background: #21262d; }
+  .barra i { display: block; height: 100%; }
+  .ok { color: #3fb950; } .falta { color: #d29922; } .mal { color: #ff7b72; }
+  code { font: 12.5px ui-monospace, Consolas, monospace; color: #a5d6ff; word-break: break-all; }
+  pre { white-space: pre-wrap; margin: 2px 0 8px; color: #8b949e; font: 12px ui-monospace, Consolas, monospace; }
+  details summary { cursor: pointer; color: #8b949e; margin: 6px 0; }
+</style>
+</head>
+<body>
+<h1>Cobertura y velocidad de las órdenes nativas</h1>
+<p class="sub">Líneas de uso real (<code>cobertura.txt</code>: logs, CSV, texto, ficheros, shell), cada una en su propia
+  sesión y todas a la vez, comparadas con lo que da bash de verdad (GNU, <code>cobertura.json</code>). La velocidad sale de
+  la última medida contra el PC (<code>medidas.json</code>, con <code>medir.html</code>).</p>
+<div id="out">Preparando…</div>
+<script type="module">
+import { Nativo } from './shell.js';
+const out = document.getElementById('out');
+const R = (window.cobertura = { listo: false });
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+const pct = (a, b) => (b ? Math.round((100 * a) / b) : 0);
+const SHELL = new Set(['if', 'then', 'fi', 'else', 'for', 'do', 'done', 'while', 'case', 'esac', 'export', 'test', '[', 'local', 'read']);
+
+// Por qué no lo hace: «grep -o», «falta tac», «shell: $(…)»…
+function motivo(l, err) {
+  let m = /^(?:[^:\n]+: )?([^\n]*?): not supported yet/m.exec(err);
+  if (m) return m[1];
+  m = /(\S+): command not found/.exec(err);
+  if (m) {
+    const n = m[1];
+    if (n.includes('=$(') || n.includes('$(')) return 'shell: $(…)';
+    if (n.includes('=')) return 'shell: A=valor';
+    if (n.startsWith('(')) return 'shell: ( … )';
+    if (SHELL.has(n)) return `shell: ${n === '[' ? 'test / [' : n}`;
+    return `falta la orden ${n}`;
+  }
+  if (/syntax error/.test(err)) return 'shell: sintaxis (case, <<<…)';
+  if (/\$\(\(/.test(l)) return 'shell: $((…))';
+  if (/\{\d+\.\.\d+\}/.test(l)) return 'shell: {1..5}';
+  if (/\$\{/.test(l)) return 'shell: ${…}';
+  return null;
+}
+
+async function velocidad() {
+  try {
+    const d = await (await fetch('medidas.json?' + Date.now())).json();
+    let h = `<table><tr><th>Configuración</th><th>Líneas</th><th>La peor</th><th>La mediana</th><th>≥ ×10</th><th>Más lentas que el PC</th></tr>`;
+    for (const [k, v] of Object.entries(d.casos)) {
+      const xs = v.map((c) => c.veces).sort((a, b) => a - b);
+      const med = xs[Math.floor(xs.length / 2)];
+      const peor = v.reduce((a, c) => (c.veces < a.veces ? c : a));
+      h += `<tr><td>${esc(k.replace('x', ' × '))}</td><td>${xs.length}</td><td>×${peor.veces} <span class="nota">${esc(peor.linea.slice(0, 50))}</span></td>` +
+        `<td>×${med}</td><td>${xs.filter((x) => x >= 10).length} de ${xs.length}</td><td class="${xs.some((x) => x < 1) ? 'mal' : 'ok'}">${xs.filter((x) => x < 1).length}</td></tr>`;
+    }
+    R.velocidad = d.casos;
+    return h + `</table><p class="nota">Objetivo: al menos ×10 con 2048 sesiones en todas las líneas, y ninguna más lenta que el PC. Medido el ${esc(d.fecha)} (${esc(d.gpu)}; PC: ${esc(d.pc)}).</p>`;
+  } catch (e) { return `<p class="mal">No se pudo leer medidas.json: ${esc(e.message)}</p>`; }
+}
+
+async function main() {
+  const C = await (await fetch('cobertura.json?' + Date.now())).json();
+  const L = C.lineas;
+  out.textContent = `Arrancando ${L.length} sesiones…`;
+  const nat = await Nativo.crear({ n: L.length, memBytes: 1024 * 2 ** 20 });
+  for (const s of nat.sesiones) s.tty = false;
+  for (const [n, b64] of Object.entries(C.ficheros)) {
+    const bin = atob(b64), b = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) b[i] = bin.charCodeAt(i);
+    await nat.subir(n, () => b);
+  }
+  for (const s of nat.sesiones) s.captura = { out: [], err: '' };
+  out.textContent = `Compilando awk (la primera vez, unos segundos)…`;
+  await nat.m.lentos;
+  out.textContent = `Ejecutando ${L.length} líneas a la vez…`;
+  const t0 = performance.now();
+  await nat.ejecutar((id) => L[id].l);
+  const ms = performance.now() - t0;
+  const res = L.map((c, i) => {
+    const s = nat.sesiones[i];
+    const got = String.fromCharCode(...s.captura.out.flatMap((b) => [...b]));
+    const err = s.captura.err;
+    const igual = got === c.out && s.status === c.st;
+    const mot = igual ? null : motivo(c.l, err);
+    return { ...c, got, gst: s.status, err, estado: igual ? 'ok' : mot ? 'falta' : 'mal', motivo: mot };
+  });
+  nat.m.device.destroy();
+  const ok = res.filter((r) => r.estado === 'ok').length, falta = res.filter((r) => r.estado === 'falta').length, mal = res.filter((r) => r.estado === 'mal').length;
+  Object.assign(R, { total: res.length, ok, falta, mal, ms, res });
+
+  let h = `<div class="grande">${pct(ok, res.length)} %</div><div class="sub">de ${res.length} líneas reales salen nativas e iguales a GNU (objetivo: 90 %)</div>`;
+  h += `<div class="kpis"><div class="kpi"><b class="ok">${ok}</b><span>nativas e iguales</span></div><div class="kpi"><b class="falta">${falta}</b><span>todavía no las hace</span></div>` +
+    `<div class="kpi"><b class="${mal ? 'mal' : ''}">${mal}</b><span>salen distinto (errores)</span></div><div class="kpi"><b>${(ms / 1000).toFixed(1)} s</b><span>las ${res.length} a la vez</span></div></div>`;
+
+  h += `<h2>Por grupos</h2><table><tr><th>Grupo</th><th></th><th>Nativas</th></tr>`;
+  const grupos = [...new Set(res.map((r) => r.g))];
+  for (const g of grupos) {
+    const rs = res.filter((r) => r.g === g), a = rs.filter((r) => r.estado === 'ok').length, b = rs.filter((r) => r.estado === 'mal').length;
+    h += `<tr><td>${esc(g)}</td><td><div class="barra"><i style="width:${(100 * a) / rs.length}%;background:#2ea043"></i><i style="width:${(100 * b) / rs.length}%;background:#da3633"></i></div></td><td>${a} de ${rs.length} (${pct(a, rs.length)} %)</td></tr>`;
+  }
+  h += `</table>`;
+
+  const motivos = new Map();
+  for (const r of res) if (r.estado === 'falta') { if (!motivos.has(r.motivo)) motivos.set(r.motivo, []); motivos.get(r.motivo).push(r.l); }
+  const orden = [...motivos].sort((a, b) => b[1].length - a[1].length);
+  R.motivos = orden.map(([m, ls]) => [m, ls.length]);
+  h += `<h2>Lo que falta, por cuántas líneas desbloquea</h2><table><tr><th>Líneas</th><th>Qué falta</th><th>Ejemplo</th></tr>`;
+  for (const [m, ls] of orden) h += `<tr><td>${ls.length}</td><td>${esc(m)}</td><td><code>${esc(ls[0])}</code></td></tr>`;
+  h += `</table>`;
+
+  if (mal) {
+    h += `<h2 class="mal">Salen distinto que GNU</h2>`;
+    for (const r of res.filter((x) => x.estado === 'mal'))
+      h += `<div><code>${esc(r.l)}</code></div><pre>esperado (${r.st}): ${esc(JSON.stringify(r.out.slice(0, 300)))}\nsale (${r.gst}): ${esc(JSON.stringify(r.got.slice(0, 300)))}${r.err ? '\nerror: ' + esc(r.err.slice(0, 300)) : ''}</pre>`;
+  }
+
+  h += `<h2>Velocidad contra el PC</h2>` + (await velocidad());
+  h += `<details><summary>Todas las líneas</summary><table>` + res.map((r) => `<tr><td class="${r.estado}">${r.estado === 'ok' ? '✓' : r.estado === 'falta' ? '·' : '✗'}</td><td><code>${esc(r.l)}</code></td><td class="nota">${esc(r.motivo ?? '')}</td></tr>`).join('') + `</table></details>`;
+  out.innerHTML = h;
+  R.listo = true;
+}
+main().catch((e) => { out.textContent = 'Error: ' + e.message; R.error = e.message; console.error(e); });
+</script>
+</body>
+</html>

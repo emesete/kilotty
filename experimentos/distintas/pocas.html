@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>EXPERIMENTO: con pocas sesiones</title></head><body><pre id="out">Midiendo…</pre>
+<script type="module">
+// EXPERIMENTO (ver LEEME.md). Las 24 líneas de texto en 1, 16, 64 y 256 sesiones, en la GPU; el PC, pocas-pc.py. La mejor de 3 → window.R
+const { Nativo } = await import('/nativo/shell.js'), { texto } = await import('/nativo/datos.js'), { rafaga } = await import('./rafaga.js');
+const R = (window.R = { listo: false, res: [], error: null });
+try {
+  const D = await (await fetch('lineas.json')).json(), L = D.casos.filter((c) => c.tipo === 'igual-T').map((c) => c.l[0]);
+  for (const n of [1, 16, 64, 256]) {
+    const nat = await Nativo.crear({ n, memBytes: 2 ** 30 });
+    for (const s of nat.sesiones) s.tty = false;
+    await nat.subir('t', (id) => texto(id, D.bytes)); await nat.m.listos; await nat.m.lentos; await nat.m.nat;
+    const calor = await rafaga(nat.m.device), ms = [];
+    for (const l of L) {
+      let m = 1e9;
+      for (let i = 0; i < 3; i++) {
+        for (const s of nat.sesiones) s.captura = { out: [], err: '' };
+        await calor(); const t = performance.now(); await nat.ejecutar(l); m = Math.min(m, performance.now() - t);
+      }
+      ms.push(+m.toFixed(1));
+    }
+    R.res.push({ n, media: +(ms.reduce((a, b) => a + b) / ms.length).toFixed(1), min: Math.min(...ms), max: Math.max(...ms), ms });
+    document.getElementById('out').textContent = JSON.stringify(R.res, null, 1); nat.m.device.destroy();
+  }
+} catch (e) { R.error = String(e.stack ?? e); }
+R.listo = true;
+</script></body></html>

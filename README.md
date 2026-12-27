@@ -1,0 +1,67 @@
+# Kilotty: thousands of Linux terminals at once, on your GPU
+
+A shell with the usual commands (`grep`, `sort`, `sed`, `awk`, pipes, scripts…) in thousands of sessions at once, each with its own
+files, inside the browser. The commands are rewritten for the GPU and give the same result as the GNU ones on 1515 of the 1517 lines in the
+test catalogue.
+
+**It is not a faster Linux: it is a bus.** To travel alone, take the car: your PC does everything, and with one session you will not notice
+the difference. But to carry two thousand people, nobody sends two thousand cars.
+
+| Where it wins | Where it loses |
+|---|---|
+| Many separate sessions: the more, the better | Heavy arithmetic: a fractal in `awk` runs 3 times faster on the PC |
+| Small files: a few KB per session | Large files: with 256 sessions of 1 MB, the PC wins on 14 of 41 command lines |
+| Short text and file commands | Compressing and decompressing: with 1 MB per session the PC wins by far; with 20 KB it is nearly a tie |
+
+**How much it wins by,** with 2048 sessions of 20 KB, against starting one shell per session on the PC with all its cores:
+
+| | The same command in every session | A different command in each |
+|---|---|---|
+| Text commands and pipes | ×135 | ×14 |
+| Scripts (`if`, loops, files) | ×34 | ×5.6 |
+| Everything mixed | not measured | ×10 |
+
+With fewer sessions, the same text command in all of them: ×11 with 16, ×31 with 64 and ×81 with 256. With just one, 1.2 ms against 5.2.
+
+**What it does not do:** python, git, gcc or arbitrary programs. Only the shell and its text and file commands. And all the sessions share
+1 GB for their files: with 2048, half a MB each.
+
+**How to read these numbers**
+
+- The PC spends nearly all its time starting processes, and most of the gain comes from there. A single command over all the files
+  (`md5sum *`) does not pay for that: that comparison has not been made.
+- The CPU can be a bus too. A purpose-built program, handling all the sessions in one go, beat the GPU in 17 of 20 cases; it only knows five
+  command lines ([the experiment](experimentos/cpu-en-bloque/LEEME.md), in Spanish).
+- Measured on 26 December 2026 with an RTX 3070 against a Ryzen 9 5950X running WSL, with identical output on both sides (with fewer than 2048 sessions,
+  outputs were not compared) ([different commands](experimentos/distintas/LEEME.md), [the fractal](experimentos/mural/LEEME.md), both in Spanish). Against
+  native Linux, which starts processes faster, the gain would be smaller. The figures for 1 MB files and for compression come from another computer, with an
+  RTX 3090 ([`nativo/medidas.json`](nativo/medidas.json)).
+- Not measured: each session going at its own pace, instead of all starting together.
+
+## Running it
+
+Double-click `arrancar.bat`: it starts the server (`python serve.py 8080`) and opens the terminal (`nativo/index.html`) in the browser. You need
+a recent Chrome or Edge, with WebGPU. How to use it, which commands there are and how to run the tests: see the [documentation](docs/README.md).
+
+## What is in each folder
+
+| Folder | What it is | Status |
+|---|---|---|
+| `nativo/` | The Linux commands written for the GPU, the shell, the terminal, and their tests and measurements. | active |
+| `docs/` | The [documentation](docs/README.md). | |
+| `experimentos/` | The one-off measurements and tests mentioned above. | |
+| `serve.py` | The local web server: no caching, and it reports the state of the graphics card to the panel. | |
+| `index.html` | Goes straight to the terminal. | |
+
+## How work is done in `nativo/`
+
+Every change has to meet three conditions, and all three are measured:
+
+- **Same as GNU**: `nativo/pruebas.html` compares output and exit status with GNU coreutils, sed and gawk (with 2, 8 and 256 sessions at once).
+- **Coverage**: `nativo/cobertura.html` runs a list of real-life command lines and counts how many the native version handles. What is missing,
+  in order of use, decides what comes next.
+- **Speed**: against the PC with all its cores (WSL, `xargs -P`). The goal: at least ×10 with 2048 sessions, and never slower than the PC.
+
+## Licence
+
+[GPL v3](LICENSE) or later. Some commands follow GNU and util-linux code: see the [credits](CREDITS.md).

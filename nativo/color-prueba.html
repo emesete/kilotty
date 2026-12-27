@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="es">
+<head><meta charset="utf-8"><title>Los colores solo salen por la pantalla</title>
+<style>body { margin: 16px; background: #0d1117; color: #c9d1d9; font: 13px/1.5 ui-monospace, Consolas, monospace; white-space: pre-wrap; }</style></head>
+<body><div id="out">Probando…</div>
+<script type="module">
+// En la terminal (tty), los colores y las columnas de grep y ls son solo para la pantalla: nada de eso puede acabar en
+// un fichero, una variable o una tubería. Cada línea deja su salida en f, en la terminal; tiene que ser, byte a byte, la
+// de una sesión sin terminal. Y las dos formas de pintar de grep (marcas de un byte con auto, escapes de GNU con
+// always) tienen que dejar la misma pantalla. color-prueba.html?n=3 → window.color
+const { Nativo } = await import('./shell.js?' + Date.now());
+const n = Number(new URLSearchParams(location.search).get('n') ?? 3);
+const R = (window.color = { listo: false, bien: 0, mal: [] });
+const REDIR = [
+  "ORDEN > f", "ORDEN >> f", "ORDEN | cat > f", "ORDEN | tee f", "x=$(ORDEN); echo \"$x\" > f", "echo \"$(ORDEN)\" > f", "x=`ORDEN`; printf '%s\\n' \"$x\" > f",
+  "for i in 1 2; do ORDEN; done > f", "for i in 1 2; do ORDEN; done | cat > f", "{ ORDEN; echo fin; } > f", "{ ORDEN; } | tee f", "(ORDEN) > f", "g() { ORDEN; }; g > f",
+  "g() { ORDEN; }; y=$(g); echo \"$y\" > f", "if true; then ORDEN; fi > f", "ORDEN | while read a; do echo \"$a\"; done > f", "while read a; do echo \"$a\"; done < <(ORDEN) > f",
+  "eval 'ORDEN' > f", "for w in $(ORDEN); do echo $w; done > f", "mapfile -t v < <(ORDEN); printf '%s\\n' \"${v[@]}\" > f", "ORDEN > f; ORDEN; ORDEN", "cat <<< \"$(ORDEN)\" > f", "ORDEN && true > f2; ORDEN 2>&1 | cat > f"];
+const ORDENES = ['grep ab t', 'grep -n ab t', 'grep -o ab t', 'grep -c ab t u', 'grep ab t u', 'grep -P ab t', 'ls', 'ls -l d', 'ls -d t u d', 'grep -A1 ab t'];
+// Pendiente en nativo, con terminal o sin ella: `2> f` de una orden de la GPU deja f vacío (el mensaje se pierde), y
+// `exec 3> f; orden >&3`, también. Aquí solo se mira que con terminal salga lo mismo que sin ella.
+const ERR = ['ORDEN > f 2>&1', 'ORDEN 2> f', 'ORDEN &> f', 'x=$(ORDEN 2>&1); echo "$x" > f', '{ ORDEN; } 2> f', 'ORDEN 2>&1 | cat > f', 'ORDEN |& cat > f', '(ORDEN) > f 2>&1', 'g() { ORDEN; }; g 2> f', 'for i in 1 2; do ORDEN; done 2> f', 'exec 2> f; ORDEN; exec 2>&1'];
+const MALAS = ['cat nada', 'ls nada', 'vim x', 'grep ab nada', 'cd nada'];
+// (con -c, -v o -A/-B/-C, auto no pinta todo lo que pinta GNU: aquí no van)
+const GREP = ['ab t', '-n ab t', '-H -n ab t', 'ab t u', '-o ab u', '-on ab t u', '-i AB t', '-w ab t', '-n "" t', '-E "a|b|[0-9]" u', '-m 3 ab t', '-r ab d', '"ab$" t', '-e ab -e xx u', 'zzz t', 'é u', '-l ab t u'];
+const datos = "mkdir d; for i in $(seq 1 60); do echo \"$i ab $((i * 7919 % 1000)) abab xx ab$i é ab\"; done > t; printf 'sin fin ab' >> t; tail -n 9 t > u; cp t d/uno; : > d/dos; touch -d 2026-01-02 t u d/uno d/dos";
+try {
+  const T = await Nativo.crear({ n, pantalla: 'gpu' }), S = await Nativo.crear({ n });
+  for (const s of S.sesiones) { s.tty = false; s.captura = { out: [], err: '' }; }
+  const D = new TextDecoder();
+  const cap = async (N, l) => {   // lo que da l, sin terminal
+    const antes = N.sesiones.map((s) => [s.tty, s.captura]);
+    for (const s of N.sesiones) { s.tty = false; s.captura = { out: [], err: '' }; }
+    await N.ejecutar(l);
+    const r = N.sesiones.map((s) => s.captura.out.map((x) => (typeof x === 'string' ? x : D.decode(x))).join(''));
+    N.sesiones.forEach((s, i) => { [s.tty, s.captura] = antes[i]; });
+    return r;
+  };
+  await T.ejecutar(datos); await S.ejecutar(datos);
+  for (const [os, rs] of [[ORDENES, REDIR], [MALAS, ERR]]) for (const o of os) for (const r of rs) {
+    const l = r.replaceAll('ORDEN', o);
+    await T.ejecutar('rm -f f f2'); await S.ejecutar('rm -f f f2');
+    await T.ejecutar(l); await S.ejecutar(l);
+    const a = await cap(T, 'cat f'), b = await cap(S, 'cat f');
+    const k = a.findIndex((x, i) => x !== b[i] || (!x && rs === REDIR));   // los errores: ver ERR
+    if (k < 0) R.bien++; else R.mal.push({ l, sale: a[k].slice(0, 160), sin: b[k].slice(0, 160) });
+  }
+  await T.ejecutar('rm -f f f2');
+  const ver = async (l) => { await T.ejecutar('clear'); await T.ejecutar(l); T.P.volcar(); const r = []; for (let s = 0; s < n; s++) r.push(await T.P.leer(s)); return r; };
+  for (const g of GREP) {
+    const a = await ver('grep --color=auto   ' + g), b = await ver('grep --color=always ' + g);
+    let mal = '';
+    a.forEach((x, s) => {
+      const y = b[s];
+      if (x.alto !== y.alto || x.fila !== y.fila || x.col !== y.col || x.attr !== y.attr) mal = 'el cursor';
+      const C = T.P.cols;   // la fila 0 es la orden, que no es igual
+      for (let k = C; k < x.celdas.length; k++) if (x.celdas[k] !== y.celdas[k]) { mal = `fila ${(k / C) | 0}, columna ${k % C}`; break; }
+    });
+    if (mal) R.mal.push({ l: 'grep --color=auto/always ' + g, mal }); else R.bien++;
+  }
+} catch (e) { R.error = String(e?.stack ?? e); }
+R.listo = true;
+document.getElementById('out').textContent = `${R.bien} bien, ${R.mal.length} mal${R.error ? '\n' + R.error : ''}\n${JSON.stringify(R.mal, null, 1)}`;
+</script></body></html>

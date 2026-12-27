@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>El panel: pruebas</title>
+<style>body { margin: 16px; background: #0d1117; color: #c9d1d9; font: 13px/1.5 ui-monospace, Consolas, monospace; } iframe { width: 1280px; height: 720px; border: 1px solid #30363d; }</style></head>
+<body><pre id="out">Probando…</pre>
+<script type="module">
+// El panel (panel.js, mapa.js, pagina.js) usado desde fuera, en la página de verdad: elegir sesiones, que lo escrito vaya
+// solo a ellas, grupos con nombre, errores, entrar y salir, parar y plegar. panel-prueba.html → window.prueba
+import { rangos, deRangos } from './mapa.js';
+import { ponerFicheros } from './traer.js';
+import { filasTexto } from './pantalla.js';
+const R = (window.prueba = { listo: false, bien: 0, mal: [] });
+const ver = (que, a, b) => { if (JSON.stringify(a) === JSON.stringify(b)) R.bien++; else R.mal.push({ que, sale: a, esperaba: b }); };
+const N = 64, pausa = (ms) => new Promise((f) => setTimeout(f, ms));
+const hasta = async (f, que, ms = 60000) => { const t = performance.now(); while (!f()) { if (performance.now() - t > ms) throw new Error('no llega: ' + que); await pausa(30); } };
+// lo del usuario (historial, grupos, cómo dejó el panel), como estaba al acabar
+const mias = () => Object.keys(localStorage).filter((k) => k.startsWith('kilotty.')), copia = mias().map((k) => [k, localStorage.getItem(k)]);
+const marco = document.createElement('iframe');
+try {
+  ver('rangos', rangos([0, 1, 2, 7, 9, 10]), '0-2, 7, 9-10');
+  ver('de rangos', deRangos('9-7 kilotty-3, 70', 64), [3, 7, 8, 9]);
+  ver('mal escrito', [deRangos('1-', 64), deRangos('web', 64), deRangos('99', 64)], [null, null, null]);
+
+  for (const k of mias()) localStorage.removeItem(k);
+  localStorage.setItem('kilotty.bienvenida', 'no');
+  marco.src = `index.html?n=${N}&guardar=no`; document.body.append(marco);
+  await hasta(() => marco.contentWindow?.muro && !marco.contentDocument.getElementById('subir').disabled, 'la página');
+  const w = marco.contentWindow, d = marco.contentDocument, $ = (id) => d.getElementById(id), { nat, muro } = w, T = $('teclado');
+  await nat.m.listos;
+  const tecla = (key, x = {}) => T.dispatchEvent(new w.KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...x }));
+  const escribir = (t) => { T.value = t; T.dispatchEvent(new w.Event('input', { bubbles: true })); };
+  const quieto = () => hasta(() => !d.body.classList.contains('corriendo') && !nat.enMarcha, 'acabar');
+  const orden = async (t) => { const u = nat.ultima; escribir(t); tecla('Enter'); await hasta(() => nat.ultima !== u, t); await pausa(50); };
+  const pantalla = async (s) => { nat.P.volcar(); const p = await nat.P.leer(s); return filasTexto(p, nat.P.filas, nat.P.cols, 0, p.alto).join('\n'); };
+  const lienzo = d.querySelector('#mapa canvas'); lienzo.setPointerCapture = () => {};
+  const raton = (tipo, s, x = {}) => {
+    const r = lienzo.getBoundingClientRect(), t = muro.tpr, f = Math.ceil(N / t);
+    lienzo.dispatchEvent(new w.PointerEvent(tipo, { clientX: r.left + (s % t + 0.5) * r.width / t, clientY: r.top + (Math.floor(s / t) + 0.5) * r.height / f, button: 0, pointerId: 1, bubbles: true, ...x }));
+  };
+  const clic = (s, x) => { raton('pointerdown', s, x); raton('pointerup', s, x); };
+  const arrastrar = (a, b, x) => { raton('pointerdown', a, x); raton('pointermove', b, x); raton('pointerup', b, x); };
+  const ficha = (t) => [...d.querySelectorAll('.fichas .ficha')].find((b) => b.textContent === t);
+  const caja = () => ($('linea').classList.contains('vacio') ? '' : $('linea').textContent);
+  const quien = () => $('quien').textContent, linea = () => ($('lineat').hidden ? null : [$('aquien').textContent, $('eco').textContent.trim()]);
+  const con = async (t) => { const r = []; for (let s = 0; s < N; s++) if ((await pantalla(s)).includes(t)) r.push(s); return rangos(r); };
+
+  ver('al empezar', quien(), 'Typing to all');
+  await orden('echo primera'); ver('a todas', await con('\nprimera'), '0-63');
+  ver('acabadas', /^64 done · [\d.]+ m?s$/.test($('estado').textContent), true);
+
+  // la tarjeta: cuál es y lo que reserva la página; si el servidor sabe cómo está, también
+  await pausa(500);
+  { const dev = nat.m.device, r = dev.reservado, b = dev.createBuffer({ size: 4096, usage: 8 }), mas = dev.reservado - r; b.destroy(); b.destroy();
+    ver('la tarjeta', [$('gpu').textContent.length > 2, /^[1-9]\d*\.\d GB$/.test($('gmemsis').textContent), mas, dev.reservado - r], [true, true, 4096, 0]);
+    const pc = [...d.querySelectorAll('#sistema .pc')].map((e) => !e.hidden), hay = pc[0];
+    ver('la tarjeta, según el PC', [pc, hay ? /^\d+\.\d of \d+\.\d GB$/.test($('gmem').textContent) : true], [[hay, hay, hay], true]); }
+
+  // un grupo, arrastrando
+  const t = muro.tpr, G = [0, 1, 2, t, t + 1, t + 2];
+  arrastrar(0, t + 2); ver('arrastrar', quien(), 'Typing to 6 sessions');
+  escribir('echo grupo'); ver('la línea, en la caja y no sobre el muro', [caja().trim(), linea()], ['echo grupo', null]);
+  tecla('F9'); ver('plegado, sobre el muro', linea(), ['to 6 sessions', 'echo grupo']); tecla('F9');
+  tecla('Enter'); await pausa(200); await quieto(); ver('solo al grupo', await con('\ngrupo'), rangos(G));
+  clic(5, { ctrlKey: true }); ver('Ctrl añade', quien(), 'Typing to 7 sessions');
+  clic(5, { ctrlKey: true }); ver('Ctrl quita', quien(), 'Typing to 6 sessions');
+  // la línea a medias cambia de sesiones con lo elegido
+  escribir('amedias'); arrastrar(t * 2, t * 2 + 1); ver('a medias, en las nuevas', await con('$ amedias'), rangos([t * 2, t * 2 + 1]));
+  tecla('u', { ctrlKey: true });
+
+  // con nombre
+  arrastrar(0, t + 2); ficha('+ Save group').click();
+  const nom = d.querySelector('.nombre'); nom.value = 'web'; nom.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+  tecla('Escape'); ver('Esc: a todas', quien(), 'Typing to all');
+  ficha('web').click(); ver('grupo guardado', [quien(), ficha('web').classList.contains('on')], ['Typing to 6 sessions', true]);
+  ver('apuntado', JSON.parse(localStorage.getItem(`kilotty.grupos.${N}`)), [{ nombre: 'web', ids: rangos(G) }]);
+
+  // escrito con números
+  const elegir = (x) => { $('cual').value = x; $('cual').dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); };
+  elegir('0-3, 60'); ver('con números', quien(), 'Typing to 5 sessions');
+  elegir('zz'); ver('mal escrito', [quien(), $('cualmal').textContent !== ''], ['Typing to 5 sessions', true]);
+  elegir('WEB'); ver('por su nombre', quien(), 'Typing to 6 sessions');
+
+  // entrar es elegirla; al salir, el grupo de antes
+  clic(9); ver('entrar', [quien(), muro.foco], ['Typing to kilotty-9', 9]);
+  await orden('echo sola'); ver('solo a ella', await con('\nsola'), '9');
+  escribir('x'); ver('dentro, también en la caja', caja().trim(), 'x');
+  tecla('F9'); ver('dentro y plegado, sin la línea grande', linea(), null); tecla('F9'); tecla('u', { ctrlKey: true }); ver('caja vacía', caja(), '');
+  // un clic en la caja mueve el cursor, y Lanzar es como Intro
+  escribir('echo ho@@la'); const nodo = $('linea').firstChild, g = d.createRange(); g.setStart(nodo, 9); g.setEnd(nodo, 9);
+  const b = g.getBoundingClientRect(); nodo.parentElement.dispatchEvent(new w.MouseEvent('click', { clientX: b.left + 1, clientY: b.top + b.height / 2, bubbles: true }));
+  tecla('Backspace'); tecla('Backspace'); ver('clic en la caja', [w.linea.txt, w.linea.cur], ['echo hola', 7]);
+  { const u = nat.ultima; $('lanzar').click(); await hasta(() => nat.ultima !== u, 'Lanzar'); await pausa(50); } ver('Lanzar', await con('\nhola'), '9');
+  escribir('ec'); tecla('Tab'); escribir('ls /'); tecla('u', { ctrlKey: true });
+  tecla('Escape'); ver('salir', [quien(), muro.foco], ['Typing to 6 sessions', null]);
+  // dentro de una, a todas
+  clic(9); ficha('All').click(); ver('dentro, a todas', [quien(), muro.foco], ['Typing to all', 9]);
+  await orden('echo desde dentro'); ver('llega a todas', await con('\ndesde dentro'), '0-63');
+  tecla('Escape'); ver('sigue en todas', quien(), 'Typing to all');
+  ficha('web').click(); ficha('Forget group').click(); ver('olvidar el nombre, no las elegidas', [quien(), !!ficha('web')], ['Typing to 6 sessions', false]);
+
+  // errores
+  elegir('3, 10-11'); await orden('ls nohay'); tecla('Escape');
+  ver('con error', [!!ficha('3 with errors'), $('tfallos').textContent], [true, '3']);
+  ficha('3 with errors').click(); ver('elegir las que fallan', quien(), 'Typing to 3 sessions');
+  tecla('F8'); ver('F8', muro.foco, 3); tecla('F8'); ver('F8 otra vez', muro.foco, 10); tecla('F8', { shiftKey: true }); ver('y atrás', muro.foco, 3);
+  tecla('Escape'); await orden('true'); ver('ya sin error', !!ficha('3 with errors'), false); tecla('Escape');
+
+  // en marcha: parar, y lo que se escribe mientras no acaba en otras sesiones
+  escribir('while :; do :; done'); tecla('Enter');
+  await hasta(() => d.body.classList.contains('corriendo'), 'en marcha');
+  escribir('echo perdida'); tecla('Enter'); clic(7);
+  $('parar').click(); await quieto(); await pausa(200);
+  ver('parada', $('estado').textContent.startsWith('stopped after'), true);
+  ver('lo que esperaba no va a otra', await con('\nperdida'), '');
+  tecla('Escape');
+
+  // ficheros: uno para cada una de las elegidas
+  const f = ['a', 'b', 'c'].map((x) => ({ ruta: x, b: new TextEncoder().encode(`fichero ${x}\n`) }));
+  await ponerFicheros(nat, f, { modo: 'reparto', nombre: 'suyo', sesiones: [5, 20, 40].map((i) => nat.sesiones[i]) });
+  await orden('cat suyo 2>/dev/null'); ver('reparto', [await con('\nfichero a'), await con('\nfichero b'), await con('\nfichero c')], ['5', '20', '40']);
+
+  // buscar en las pantallas: donde sale, encendidas; ir de una a otra, y elegirlas
+  const busco = async (t) => { $('buscar').value = t; $('buscar').dispatchEvent(new w.Event('input', { bubbles: true })); await pausa(400); return $('hallado').textContent.split(' · ')[0]; };
+  const enBuscar = (key, x = {}) => $('buscar').dispatchEvent(new w.KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...x }));
+  tecla('F', { ctrlKey: true, shiftKey: true }); ver('Ctrl+Mayús+F', d.activeElement.id, 'buscar');
+  ver('buscar', await busco('FICHERO B'), 'Not found in any'); ver('sin mayúsculas, da igual', await busco('fichero'), 'In 3 of 64 sessions, 3 times');
+  ver('las órdenes no cuentan', await busco('dev/null'), 'Not found in any'); await busco('fichero ');
+  enBuscar('Enter'); await pausa(100); ver('Intro, a la primera', [muro.foco, d.activeElement.id], [5, 'buscar']);
+  enBuscar('Enter'); await pausa(100); enBuscar('Enter'); await pausa(100); ver('a la tercera', muro.foco, 40); enBuscar('Enter'); await pausa(100); ver('y vuelta', muro.foco, 5);
+  tecla('F3', { shiftKey: true }); await pausa(100); ver('Mayús+F3, hacia atrás', muro.foco, 40); tecla('Escape');
+  ficha('Type to those 3').click(); ver('elegirlas', quien(), 'Typing to 3 sessions');
+  await orden('echo otro fichero más; seq 100'); await pausa(900); ver('se pone al día sola', $('hallado').textContent.split(' · ')[0], 'In 3 of 64 sessions, 6 times');
+  tecla('F3'); await pausa(300); ver('en la historia, a la vista', [muro.foco, muro.atras > 60], [5, true]); tecla('Escape');
+  await busco('otro fichero'); elegir('5'); await orden('for i in 1 2 3; do echo solo aquí; seq 60; done'); ver('en una', await busco('solo aquí'), 'In 1 of 64 sessions, 3 times');
+  const at = []; for (let k = 0; k < 4; k++) { tecla('F3'); await pausa(200); at.push(muro.atras); } ver('en una, hacia arriba y vuelta', [at[1] > at[0], at[2] > at[1], at[3] === at[0]], [true, true, true]);
+  tecla('Escape'); if (quien() !== 'Typing to all') tecla('Escape'); tecla('Escape'); await pausa(300); ver('Esc la quita', [$('buscar').value, $('hallado').textContent, muro.buscando], ['', '', false]);
+
+  // el muro acercado sigue en su sitio al plegar
+  tecla('F9'); ver('plegar', [$('panel').hidden, $('tira').hidden, $('tquien').textContent], [true, false, '64']);
+  tecla('F9'); await pausa(300);
+  const c0 = muro.camDe(30); muro.anim = null; muro.cam = { ...c0, z: c0.z * 0.6 }; const enMedio = () => muro.sesionEn(muro.w / muro.dpr / 2, muro.h / muro.dpr / 2), z0 = muro.cam.z, s0 = enMedio();
+  tecla('F9'); await pausa(300); ver('acercado, la misma en el centro', [enMedio(), muro.cam.z], [s0, z0]);
+  ver('se acuerda', JSON.parse(localStorage.getItem('kilotty.panel')).plegado, true); tecla('F9');
+} catch (e) { R.mal.push({ que: 'error', sale: String(e.stack ?? e) }); }
+marco.remove();
+for (const k of mias()) localStorage.removeItem(k);
+for (const [k, v] of copia) localStorage.setItem(k, v);
+R.listo = true;
+document.getElementById('out').textContent = `${R.bien} de ${R.bien + R.mal.length}\n` + R.mal.map((x) => JSON.stringify(x, null, 1)).join('\n');
+</script></body></html>

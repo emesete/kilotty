@@ -1,0 +1,3 @@
+__pycache__/
+# nativo/medir.py: las salidas de cada sesión en el PC (más de 100 MB)
+nativo/medidas-pc.json

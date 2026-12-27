@@ -1,0 +1,29 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><title>Errores redirigidos</title>
+<style>body{font:14px monospace;background:#111;color:#ddd;padding:16px}.mal{color:#f88}pre{margin:2px 0 8px 16px;color:#999;white-space:pre-wrap}</style>
+<h3 id="t">Errores redirigidos (2&gt;, 2&gt;&amp;1, &amp;&gt;…)</h3><div id="r"></div>
+<script type="module">
+// Los casos de errores.txt contra bash de verdad (errores.json, de errores.sh), cada uno en ?n=2 sesiones a la vez y
+// en una carpeta limpia. Compara la salida, el estado y si queda algo por la salida de errores. Resultado: window.errores.
+import { Nativo } from './shell.js';
+const n = Number(new URLSearchParams(location.search).get('n') ?? 2);
+const casos = await (await fetch('errores.json?' + Date.now())).json();
+const nat = await Nativo.crear({ n, memBytes: 2 ** 29 });
+await nat.m.lentos;
+const lat = new TextDecoder('latin1'), esc = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+const R = window.errores = { bien: 0, mal: [], n, total: casos.length };
+const nueva = () => { for (const s of nat.sesiones) { s.tty = false; s.captura = { out: [], err: '' }; } };
+for (const [i, c] of casos.entries()) {
+  for (const s of nat.sesiones) s.reiniciarShell();
+  nueva(); await nat.ejecutar(`mkdir ~/e${i}; cd ~/e${i}; printf 'uno\\ndos\\ntres\\n' > a; echo nada otra > l; mkdir dd`);
+  nueva(); await nat.ejecutar(c.l);
+  let f = null;
+  for (const s of nat.sesiones) {
+    const out = s.captura.out.map((b) => lat.decode(b)).join('');
+    if (out !== c.out || s.status !== c.st || !s.captura.err !== !c.err) { f = { l: c.l, out, st: s.status, err: s.captura.err, bien: c }; break; }
+  }
+  if (f) { R.mal.push(f); document.getElementById('r').insertAdjacentHTML('beforeend', `<div class="mal">✗ ${esc(f.l)}</div><pre>esperado (${c.st}): ${esc(JSON.stringify([c.out, c.err]))}\nsale (${f.st}): ${esc(JSON.stringify([f.out, f.err]))}</pre>`); } else R.bien++;
+  document.getElementById('t').textContent = `${R.bien} bien, ${R.mal.length} mal de ${casos.length} (en ${n} sesiones a la vez)`;
+}
+R.listo = true;
+nat.m.device.destroy();
+</script>

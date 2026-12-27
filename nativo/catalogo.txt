@@ -1,0 +1,1677 @@
+# El catálogo: las órdenes que tienen sentido aquí, cada una con líneas sacadas de sus opciones (no de «lo
+# más usado»). «## orden» abre la sección de una orden; las líneas van en orden en la misma carpeta (los
+# ficheros quedan para las siguientes). catalogo.sh las pasa por bash de verdad (GNU, LC_ALL=C) →
+# catalogo.json; marcador.html las ejecuta en la GPU y dice, por orden, si sale igual y dónde se hizo.
+# Fuera por no tener referencia en este equipo (2026-12-21): bc, dc, dos2unix, unix2dos, uuencode,
+# uudecode, mawk, sha3sum, hd, arch.
+## (preparar)
+printf 'uno\ndos\ntres\ncuatro\ncinco\n' > a
+printf 'b 2\na 1\nc 3\na 1\n' > b
+seq 1 100 > n
+printf 'x\ty\tz\n1\t2\t3\n' > tab
+printf 'hola mundo\nadi\303\263s mundo\n' > u8
+printf 'linea sin salto' > s
+printf 'k1 a\nk2 b\nk3 c\n' > j1
+printf 'k1 x\nk3 y\nk4 z\n' > j2
+printf 'a\nb\nc\n' > c1; printf 'b\nc\nd\n' > c2; printf 'a\nc\nd\n' > c3
+printf '\000\001\002ABCDEF\377hola\n' > bin
+mkdir -p dir/sub; printf 'f1\n' > dir/f1; printf 'f2\n' > dir/sub/f2; printf 'g\n' > dir/g.txt
+printf '1K\n10M\n2G\n512\n' > tam
+printf 'v1.10\nv1.2\nv1.1\n' > ver
+printf 'Mar\nJan\nFeb\n' > mes
+printf '1e3\n2.5\n-1\n' > gen
+## cat
+cat a
+cat a s
+cat -n a
+cat -b c1 c2
+printf 'a\n\n\n\nb\n' | cat -s
+cat -A tab
+cat -E a
+cat -T tab
+cat -v bin
+cat nada; echo $?
+cat -et tab
+cat -ns <<< $'a\n\n\nb'
+cat - c1 < c2
+cat -n s c1
+cat -vET bin
+## tac
+tac a
+tac a c1
+tac s
+printf 'a b c ' | tac -s ' '
+printf 'x\ny\n' | tac -b
+tac -r -s '[0-9]' <<< 'a1b2c3'
+printf 'axbxc' | tac -s x
+printf 'a,b,c' | tac -b -s ,
+tac a - < c1
+tac -s '' a 2>&1; echo $?
+tac nada; echo $?
+## rev
+rev a
+rev s
+echo hola | rev
+rev a c1
+printf 'abc' | rev
+## head
+head -n 2 a
+head -c 5 a
+head -n -2 a
+head -c -3 s
+head -q -n 1 a b
+head -v -n 1 a
+head -n 2 a b
+head -3 a
+printf 'a\0b\0c\0' | head -z -n 2 | tr '\0' '\n'
+head -c 2K n | wc -c
+head --lines=1 --verbose a c1
+head -n 0 a; echo $?
+head nada; echo $?
+head -c -0 s
+## tail
+tail -n 2 a
+tail -c 5 a
+tail -n +3 a
+tail -c +3 s
+tail -q -n 1 a b
+tail -v -n 1 a
+tail -n 1 a b
+tail -2 a
+printf 'a\0b\0c\0' | tail -z -n 1 | tr '\0' '\n'
+tail -c 3 s
+tail -n +0 c1
+tail --lines=1 --verbose a c1
+tail -n 0 a; echo $?
+tail -c +1 c1
+tail nada; echo $?
+## wc
+wc a
+wc -l a
+wc -w a b
+wc -c < a
+wc -m u8
+wc -L a
+cat a | wc
+wc -lc a c1
+wc -c a b
+wc -l < s
+wc -w <<< ' a  b '
+wc -L u8
+printf 'a\0b' | wc -c
+wc --total=never a c1
+wc --total=only a c1
+wc -lwmcL a
+wc nada; echo $?
+## grep
+grep o a
+grep -c o a
+grep -v o a
+grep -i UNO a
+grep -n tr a
+grep -E 'u(n|a)' a
+grep -o 'o.' a
+grep -w dos a
+grep -x uno a
+grep -l o a b
+grep -L o a b
+grep -h a b c1
+grep -r f dir | sort
+grep -e uno -e dos a
+grep -m 1 o a
+grep -A 1 dos a
+grep -B 1 tres a
+grep -C 1 tres a
+grep -q uno a; echo $?
+grep nada a; echo $?
+grep 'd\(o\)s' a
+grep -P '^\d{2}$' n | head -n 3
+grep -b uno a
+grep -F -x -f c1 c2
+grep -ov o a
+grep -c '' s
+grep -z o a | tr '\0' '\n'
+grep -n -o o a
+grep -c -v o a
+grep -i -w UNO a
+grep -x -n dos a
+grep -E '^(uno|dos)$' a
+grep -h o a c1
+grep -H o a
+grep -o -b o a
+grep -m 2 -n o a
+grep -A 1 -m 1 o a
+grep -nC 1 dos a
+grep --color=never o a
+grep -l o a c1 c2
+grep -s o nada; echo $?
+grep -q o nada a; echo $?
+grep -r --include='*.txt' g dir
+grep -rl f dir | sort
+grep -E 'o{2,}' <<< $'foo\nfo'
+grep 'a\|b' c1
+grep '[[:digit:]]\{2\}' n | head -n 2
+grep -P '(?<=u)no' a
+grep -P -o '\w+' b | head -n 3
+grep -z -c o a
+grep -F 'a.b' <<< $'a.b\naxb'
+grep -w -o 'a' b
+grep -x -v -c uno a
+grep -ivn D a
+grep -e '' c1 | wc -l
+grep -f c1 c2
+grep -L x a; echo $?
+grep -B 1 -A 1 -n tres a
+grep --label=X -H o < a
+grep -y UNO a
+grep -E '(a|b)\1' <<< $'aa\nab'
+grep '\<d' a
+grep 'o\b' a
+grep -c '^$' <<< $'a\n\nb'
+grep -v -e o -e e a
+grep -n '' s
+grep -o 'n.' u8
+grep -ob 'mundo' u8
+grep -E -w 'uno|tres' a
+grep -lv uno a c1
+grep -c o a c1
+grep --max-count=1 -c o a
+grep -A 1 -B 1 uno a
+grep -C 1 -m 2 o a
+grep -nA 1 -e uno -e cinco a
+grep -e '[' a; echo $?
+grep -E 'a{1' <<< 'a{1'; echo $?
+grep -Fx -e uno -e dos a
+grep -w 'un' a; echo $?
+grep -iF 'UNO' a
+grep -on '[aeiou]' c1
+grep -Pz '(?s)a\nb' c1 | tr '\0' '\n'
+grep -rh f dir | sort
+grep -r f --exclude='f*' dir
+grep -R f dir --exclude-dir=sub
+grep -c x /dev/null; echo $?
+grep -T o a
+grep -Z -l o a c1 | tr '\0' '\n'
+grep -o -i 'U.' a
+grep -b -o 'o' c1 a
+grep --null-data o a | tr '\0' '\n'
+grep -U o a
+grep -a o bin
+grep hola bin
+grep --binary-files=text hola bin
+grep -I hola bin; echo $?
+## egrep
+egrep 'u|d' a 2>/dev/null
+egrep -c 'o+' a 2>/dev/null
+egrep -v '^c' a 2>/dev/null
+## fgrep
+fgrep . a 2>/dev/null; echo $?
+fgrep -c o a 2>/dev/null
+printf 'a.b\nab\n' | fgrep a.b 2>/dev/null
+## sed
+sed -n 2p a
+sed 's/o/0/g' a
+sed 2d a
+sed -E 's/(u)(n)/\2\1/' a
+sed '1~2d' a
+sed '2,+1d' a
+sed 's/.*/\U&/' a
+sed '$!N;s/\n/ /' a
+sed -n '/dos/,/cuatro/p' a
+sed 'y/abc/xyz/' a
+sed '1i\cabecera' a
+sed = c1
+sed -s -n '$p' a c1
+sed 'r s' c1
+sed -z 's/\n/,/g' c1
+sed '2q' a
+sed -n '$=' a
+sed 's/o/O/2' a
+sed '0,/o/s//O/' a
+sed 's/n/N/w sedw' a > /dev/null; cat sedw
+sed -e '/dos/{n;d}' a
+sed 'a\despues' c1
+sed '2c\cambiado' c1
+sed '/^d/!d' a
+sed -n l bin
+sed -n 'l 5' a
+sed F c1
+sed '1R c2' c1
+sed 'R c2' c1
+sed '1e echo hola' c1
+sed 's/.*/echo x&/e' c1
+sed '2Q' a; echo $?
+sed '2q5' a; echo $?
+sed 's/x/y/;T;s/$/!/' <<< $'x\nz'
+sed 's/x/y/;t;s/$/!/' <<< $'x\nz'
+sed ':a;N;$!ba;s/\n/+/g' a
+sed -n 'h;n;G;p' a
+sed '1!G;h;$!d' a
+sed -n 'N;W sedW' a; cat sedW
+sed --posix -n 1p a
+sed -s 1F a c1
+cp c1 si; sed -i.bak 's/a/A/' si; cat si si.bak
+sed -E 's/(a|b)+/<&>/g' <<< 'aabxba'
+sed 's/a*/x/g' <<< baaac
+sed '$a\fin' a
+sed '2,3{s/^/> /}' a
+sed -n '2,~4p' n
+sed 'n;d' a
+sed '/dos/,+2d' a
+sed -n '/UNO/Ip' a
+sed 's/O/0/gi' a
+sed -z 's/^/>/' c1
+sed --quiet -e 1p --expression=3p a
+sed -n '/^$/!{p}' <<< $'a\n\nb'
+sed '0~3d' a
+sed 's/\(.\)\(.\)/\2\1/' a
+sed 's/[[:upper:]]/x/g;s/[[:digit:]]\+/N/' <<< 'Ab 12 cD 34'
+sed 'y/abc/\n\t-/' <<< 'abcd' | od -c | head -n 1
+sed '2i\  sangria' c1
+sed -e 'a\' -e 'uno' -e 'a dos' c1
+sed '/b/c\nuevo' c1
+sed '1~2s/^/#/' a
+sed -n '$!{h;d};x;G;p' a
+sed 's/./&\n/2' c1
+sed -E 's/^(.)(.*)$/\u\1\2 \U\2\E!/' a
+sed 'x' a
+sed 'G' c1
+sed -n '2{p;p}' a
+sed -n '/dos/{=;p}' a
+sed '3,1d' a
+sed -n '/a/,/a/p' <<< $'a\nb\na\nc\na'
+sed 's/b*/-/g' <<< abc
+sed 's/\</[/g' <<< 'uno dos'
+sed -n 'p' s
+sed '$!d' s
+sed -u 1d c1
+sed -l 5 -n l a
+sed 'w sedw2' c1 > /dev/null; cat sedw2
+sed --version | head -n 1
+sed; echo $?
+sed p nada; echo $?
+## awk
+awk '{print NR, $1}' a
+awk '{s += $2} END {print s}' b
+awk 'NR % 2' a
+awk '{print length($0)}' a
+awk 'BEGIN {printf "%05.2f\n", 3.14159}'
+awk '{gsub(/o/, "0"); print}' a
+awk '{n = split($0, x, ""); print n}' a
+awk -v OFS=- '{$1 = $1; print}' b
+awk 'BEGIN {while ((getline l < "a") > 0) n++; print n}'
+awk '{print toupper(substr($0, 1, 2))}' a
+awk 'function f(x) {return x * 2} {print f(NR)}' c1
+awk '/dos/,/cuatro/' a
+awk 'BEGIN {x["a"] = 1; delete x["a"]; print length(x)}'
+awk 'BEGIN {print index("hola", "la"), match("hola", /ol/), RSTART, RLENGTH}'
+awk 'BEGIN {printf "%x %o %e %c\n", 255, 8, 1234.5, 65}'
+awk -F: '{print $NF}' <<< 'a:b:c'
+awk 'BEGIN {RS = ""} {print NR ": " $1}' <<< $'a b\n\nc d'
+awk '{$2 = "X"; print}' b
+awk '{a[$1] += $2} END {for (k in a) print k, a[k]}' b | sort
+awk 'NR == FNR {x[$1]; next} $1 in x' j2 j1
+awk '{sub(/o/, "[&]"); print}' a
+awk 'BEGIN {print sprintf("%-5s|", "ab")}'
+awk '{print > "awkout"} END {close("awkout"); while ((getline l < "awkout") > 0) print "r", l}' c1
+awk '{print $NF}' b
+awk -F'\t' '{print $2}' tab
+awk 'BEGIN {FS = ","} {print $2}' <<< 'a,b,c'
+awk '{printf "%s%s", $0, (NR % 2 ? " " : "\n")}' a
+awk 'BEGIN {"echo hola" | getline x; print x}'
+awk 'BEGIN {while (("cat c1" | getline l) > 0) print "-" l}'
+awk '{print | "sort -r"}' c1
+awk 'BEGIN {print substr("hola", 2), substr("hola", 0, 2), substr("hola", -1, 3)}'
+awk 'BEGIN {n = split("a:b:c", x, ":"); print n, x[3]}'
+awk 'BEGIN {s = "aaa"; print gsub(/a/, "b", s), s}'
+awk 'BEGIN {printf "%c%c\n", "hola", 104}'
+awk 'BEGIN {print 1e6, 1e-3, 100000000000000000000, 0.1 + 0.2}'
+awk 'BEGIN {OFMT = "%.2f"; print 3.14159; x = 3.14159 ""; print x}'
+awk 'BEGIN {CONVFMT = "%.2g"; a = 3.14159; b = a ""; print b}'
+awk '{getline; print}' a
+awk 'NR == 2 {next} {print}' a
+awk 'END {print NR, $0}' a
+awk '{print NF}' b
+awk '{$5 = "x"; print; print NF}' <<< 'a b'
+awk '{NF = 1; print}' b
+awk 'BEGIN {x = "10"; y = 9; print (x > y), ("10" > "9")}'
+awk 'BEGIN {print index("abc", ""), 2 ^ 10, 7 % 3, -7 % 3, int(-3.7)}'
+awk 'BEGIN {printf "%d %i %5s %-5s| %.3s\n", "12abc", 3.9, "ab", "cd", "abcdef"}'
+awk -v 'x=a\tb' 'BEGIN {print x}'
+awk '{print FILENAME, FNR}' c1 c2
+echo 'a,b' | awk '{print $1}' FS=,
+awk 'BEGIN {while ((getline l < "nada") > 0) n++; print n + 0, (getline l < "nada")}'
+awk 'BEGIN {print ENVIRON["HOME"]}'
+awk 'BEGIN {exit 3} END {print "fin"}'; echo $?
+awk 'BEGIN {printf "a\n" > "/dev/stderr"}' 2>&1
+awk 'BEGIN {print -0, 1/3}'
+awk '{a[NR] = $0} END {for (i = NR; i > 0; i--) print a[i]}' a
+awk 'BEGIN {if (!("x" in a)) print "no"; print length(a)}'
+awk 'BEGIN {do {i++} while (i < 5); print i}'
+awk 'BEGIN {for (;;) {if (++i > 3) break}; print i}'
+awk 'BEGIN {RS = "o"} {print NR ":" $0}' <<< 'uno dos'
+awk 'BEGIN {RS = "[0-9]+"} {print $0, RT}' <<< 'a1b22c'
+echo '{print NR}' > p.awk; awk -f p.awk c1
+awk 'BEGIN {printf "%s %s\n", ARGC, ARGV[1]}' x y
+awk '{print $1 > ("out_" $2)} END {close("out_1"); while ((getline l < "out_1") > 0) print l}' b
+awk 'BEGIN {print system("exit 3")}'
+awk 'BEGIN {system("echo hola"); print "fin"}'
+awk 'BEGIN {printf "%*d|%-*d|\n", 5, 42, 4, 7}'
+awk 'BEGIN {print length(12345), length(1/4)}'
+awk '$2 ~ /^[12]$/' b
+awk '$1 !~ /a/' b
+awk 'BEGIN {getline; print "1:" $0; getline x; print "2:" x}' < a
+awk 'BEGIN {print substr("abc", 1.5, 1)}'
+awk 'BEGIN {print 1 == 1.0, "a" < "b", 2 < 10, "2" < "10"}'
+awk '{print ($1 < $2)}' <<< '10 9'
+awk 'BEGIN {printf "%.0f %.0f\n", 2.5, 3.5}'
+awk 'BEGIN {print 2 ** 3, 2 ^ 3 ^ 2, -2 ^ 2}'
+awk 'BEGIN {print 1 " " 2, 1 2}'
+awk 'BEGIN {$0 = "a b c"; $2 = ""; print; print NF}'
+awk 'BEGIN {$3 = "x"; print NF, $0}'
+awk '{print length}' a
+awk 'BEGIN {printf "%5.2s|\n", "abc"}'
+awk 'BEGIN {printf "%+d % d %05d %x %X %#o %#x\n", 5, 5, -42, 255, 255, 8, 255}'
+awk 'BEGIN {printf "%e %E %g %G\n", 0.000123, 123456789, 0.0001, 1e20}'
+awk 'BEGIN {getline l < "c1"; print l; close("c1"); getline l < "c1"; print l}'
+awk '!seen[$0]++' b
+awk 'length > 4' a
+awk '{$1 = ""; print}' b
+awk -F 'o' '{print NF}' a
+awk -F '[ac]' '{print $2}' <<< 'xaybz cq'
+awk -F '|' '{print $2}' <<< 'a|b|c'
+awk -F. '{print $2}' <<< 'a.b.c'
+awk 'NR == 1, NR == 2 {print NR}' a
+awk 'BEGIN {delete x; x[1]; delete x; print length(x)}'
+awk '{print $2, $1}' OFS=: b
+awk -e 'BEGIN {print "e"}'
+awk 'BEGIN {x["a"] = 1; x["b"] = 2; n = 0; for (k in x) n += x[k]; print n}'
+awk 'BEGIN {printf "%s\n"}'; echo $?
+awk 'BEGIN {print substr("hola", 3, -1) "|"}'
+awk 'BEGIN {print tolower("ABC") toupper("def")}'
+awk 'BEGIN {a = "A"; b = a++; print a, b}'
+awk 'BEGIN {print 10 % 3.5, int("3abc"), "3x" + 1}'
+awk 'BEGIN {x = 1; x += 2; x *= 3; x -= 1; x /= 2; x %= 3; x ^= 2; print x}'
+awk 'BEGIN {print (1, 2) in a}'
+awk 'BEGIN {a[1, 2] = 3; for (k in a) {split(k, p, SUBSEP); print p[1], p[2]}}'
+awk '{print; print "--"}' RS= <<< $'a\nb\n\n\nc'
+awk 'BEGIN {printf "[%s]\n", sprintf("%3d", 7)}'
+awk 'END {print $0}' < /dev/null
+awk 'BEGIN {print length("a\tb"), "a\\b", "c\"d"}'
+awk '/^c/ {c++} END {print c+0}' a
+awk 'BEGIN {n = split("", x); print n, length(x)}'
+awk 'BEGIN {print match("aaa", /b/), RSTART, RLENGTH}'
+awk '{ORS = NR % 2 ? "," : "\n"; print}' a; echo
+awk 'BEGIN {getline < "a"; print NR, $0}'
+awk 'BEGIN {print 100000 * 100000, 2^53 + 1}'
+awk 'BEGIN {print 0.1 * 3, 1e300 * 1e300, -1e300 * 1e300}'
+awk 'BEGIN {print sqrt(16), exp(0), log(1), sin(0), cos(0), atan2(0, -1)}'
+awk 'BEGIN {printf "%d\n", 2^31; printf "%d\n", -2^63}'
+awk 'BEGIN {print substr("abcdef", 2, 3); print index("abcdef", "cd")}'
+awk 'NF' <<< $'a\n\nb'
+awk '{print > "/dev/stdout"}' c1
+awk 'BEGIN {OFS = "-"; $0 = "a b c"; $1 = $1; print}'
+awk 'BEGIN { print length() }' < /dev/null
+awk 'BEGIN {x}' ; echo $?
+awk 'BEGIN {' 2>/dev/null; echo $?
+awk '{print $1}' nada 2>/dev/null; echo $?
+## gawk
+gawk 'BEGIN {print length("abc")}'
+gawk '{print tolower($0)}' <<< HOLA
+gawk 'BEGIN {print gensub(/o/, "0", "g", "foo")}'
+gawk 'BEGIN {split("c a b", x); n = asort(x); for (i = 1; i <= n; i++) print x[i]}'
+gawk 'BEGIN {print strftime("%Y", 0, 1)}'
+gawk 'BEGIN {print and(12, 10), or(12, 10), xor(12, 10), lshift(1, 4), rshift(16, 2)}'
+gawk 'BEGIN {print strtonum("0x1A"), strtonum("017"), strtonum("1e2")}'
+gawk 'BEGIN {print typeof(x), typeof(1), typeof("a"); a[1]; print typeof(a)}'
+gawk 'BEGIN {split("3 1 2", x); asort(x, y); print y[1] y[2] y[3]}'
+gawk 'BEGIN {x["b"]; x["a"]; n = asorti(x, y); print n, y[1], y[2]}'
+gawk 'BEGIN {PROCINFO["sorted_in"] = "@ind_str_asc"; x["b"]; x["a"]; x["c"]; for (k in x) printf "%s", k; print ""}'
+gawk 'BEGIN {PROCINFO["sorted_in"] = "@val_num_desc"; x["a"] = 2; x["b"] = 10; x["c"] = 1; for (k in x) printf "%s", k; print ""}'
+gawk 'BEGIN {print gensub(/(a)(b)/, "\\2\\1", "g", "abab")}'
+gawk 'BEGIN {print gensub(/o/, "0", 2, "foo boo")}'
+gawk 'BEGIN {if (match("foobar", /(o+)(b)/, m)) print m[1], m[2], m[1, "start"], m[0, "length"]}'
+gawk 'BEGIN {n = patsplit("a1b22c333", x, /[0-9]+/, s); print n, x[2], s[1]}'
+gawk 'BEGIN {FIELDWIDTHS = "2 3"} {print $2}' <<< 'abcdefg'
+gawk 'BEGIN {FPAT = "[0-9]+"} {print $2, NF}' <<< 'a1b22c333'
+gawk 'BEGIN {switch (2) {case 1: print "uno"; break; case 2: print "dos"; break; default: print "otro"}}'
+gawk 'BEGIN {switch ("abc") {case /^a/: print "re"; break; default: print "no"}}'
+gawk 'BEGINFILE {print "->", FILENAME} ENDFILE {print FNR}' c1 c2
+gawk '{print; nextfile}' c1 c2
+gawk 'BEGIN {print mktime("1970 01 02 00 00 00")}'
+gawk 'BEGIN {print strftime("%Y-%m-%d %H:%M:%S %a %b %j", 86400, 1)}'
+gawk 'BEGIN {IGNORECASE = 1} /UNO/' a
+gawk 'BEGIN {srand(1); x = rand(); srand(1); print (x == rand()), (x < 1)}'
+gawk 'BEGIN {print srand(5), srand()}'
+gawk 'BEGIN {print isarray(x), length(x); y[1]; print isarray(y)}'
+gawk 'BEGIN {print toupper(substr("abc", 2))}'
+gawk 'function f(a) {a["k"] = 1} BEGIN {f(x); print x["k"]}'
+gawk 'function g(n) {return n <= 1 ? 1 : n * g(n - 1)} BEGIN {print g(10)}'
+gawk 'BEGIN {print length("x" 1 2)}'
+gawk -v n=3 'BEGIN {while (i < n) printf "%d ", ++i; print ""}'
+gawk 'BEGIN {printf "%s\n", 0x10, 011}'
+gawk 'BEGIN {print 011, 0x11}'
+gawk '{sum += $NF} END {printf "%.2f\n", sum / NR}' b
+gawk 'BEGIN {print (systime() > 0)}'
+gawk 'BEGIN {"pwd" | getline d; close("pwd"); print (d != "")}'
+gawk 'BEGIN {print "b\na" | "sort"; close("sort"); print "fin"}'
+## sort
+sort a
+sort -r a
+sort -n n | tail -n 2
+sort -k2 b
+sort -k2,2n -k1,1r b
+sort -u b
+sort -t ' ' -k2 -n b
+sort -h tam
+sort -V ver
+sort -M mes
+sort -g gen
+sort -c a; echo $?
+sort -o so1 a; cat so1
+sort -s -k1,1 b
+sort -f <<< $'b\nA\na\nB'
+sort -b <<< $'  b\na'
+sort -z c2 | tr '\0' '\n'
+sort -R a | sort | md5sum
+sort -m c1 c2
+sort -n -r n | head -n 3
+sort -k 1.2,1.2 a
+sort -t : -k 2,2 <<< $'x:b\ny:a'
+sort -k2,2 -k1,1 b
+sort -nu <<< $'1\n01\n2'
+sort -c b; echo $?
+sort -C b; echo $?
+sort -d <<< $'b-c\nb a\nba'
+sort -k 2n,2 -t ' ' b
+sort -r -k1,1 -s b
+sort --sort=version ver
+sort -h -r tam
+sort -g -r gen
+sort -M -r mes
+sort -k1,1 -u b
+cp b bo; sort -o bo bo; cat bo
+sort -t ' ' -k 2,2nr -k 1,1 b
+sort -n <<< $'10\n9\n-1\n1.5\n.5\nabc'
+sort -u -f <<< $'a\nA\nb'
+sort -R a | wc -l
+sort -i <<< $'b\x01\na'
+sort -k 2 -n -r b
+sort -n -k 2 -k 1 b
+sort --reverse --numeric-sort n | head -n 1
+sort -z -r c1 | tr '\0' '\n'
+sort -V <<< $'a10\na2\na1.5\nb'
+sort -M <<< $'dec\nJAN\nx\n feb'
+sort -h <<< $'1G\n2M\n3\n1.5K\n-1K'
+sort -g <<< $'inf\n-inf\nnan\n1e1\n0x10'
+sort -t , -k 2 <<< $'a,2,x\nb,10,y\nc,1,z'
+sort -k 1,1 -k 2n b
+sort -m -r <(sort -r c1) <(sort -r c2)
+sort -c <<< $'b\na' 2>&1; echo $?
+sort nada; echo $?
+sort -k2,2 -u <<< $'x 1\na 1\nb 2'
+sort -f -u <<< $'b\nB\na'
+sort -t , -k 2,2 -u <<< $'z,1\na,1'
+## uniq
+sort b | uniq
+sort b | uniq -c
+sort b | uniq -d
+sort b | uniq -u
+printf 'a\nA\nb\n' | uniq -i
+printf 'x a\ny a\nz b\n' | uniq -f 1
+printf 'xa\nya\nzb\n' | uniq -s 1
+printf 'ab\nac\nbc\n' | uniq -w 1
+sort b | uniq -D
+sort b | uniq --group
+sort b | uniq -cd
+sort b | uniq --group=both
+sort b | uniq --all-repeated=separate
+sort b | uniq --all-repeated=prepend
+printf 'a\0a\0b\0' | uniq -z | tr '\0' '\n'
+sort b | uniq - uo; cat uo
+uniq -c c1
+printf 'a b\nc b\n' | uniq -f 1 -c
+printf 'aXb\naYb\n' | uniq -s 2 -c
+printf 'a\na\nb\n' | uniq -D -u
+printf 'a\nA\na\n' | uniq -i -c
+uniq --group -c a 2>&1; echo $?
+## cut
+cut -c 1-3 a
+cut -d ' ' -f 2 b
+cut -f 2 tab
+cut -b 2- a
+cut -s -d ' ' -f 1 a u8
+cut --complement -c 1 a
+cut -d ' ' -f 1,2 --output-delimiter=: b
+cut -f 1,3 tab
+cut -c -2,4- a
+cut -d ' ' -f 2- b
+cut -c 2 a
+cut -d : -f 1,3 <<< 'a:b:c:d'
+cut -b 1-2,4 a
+cut -d ' ' --complement -f 1 b
+cut -c 3- u8
+cut --output-delimiter=- -c 1,3 a
+cut -z -c 1 c1 | tr '\0' '\n'
+cut -d , -f 2 -s <<< $'a,b\nc'
+cut -f 1 <<< $'a\tb\nc'
+cut -d ' ' -f 3 b
+cut -c 1-2,2-3 a
+cut -f 2- tab
+## tr
+tr a-z A-Z < a
+tr -d o < a
+tr -s ' ' <<< 'a   b  c'
+tr -c 'a-z\n' '_' < b
+tr '[:lower:]' '[:upper:]' < a
+tr -cd '[:digit:]\n' < b
+tr -t abc xy <<< abcabc
+tr -s 'a-z' < <(echo aabbcc)
+tr '\n' ' ' < c1
+tr -s '\n' < <(printf 'a\n\n\nb\n')
+tr 'a-c' 'A-C' < c1
+echo aaa | tr 'a' '[x*]'
+tr -c '[:alnum:]' '-' <<< 'a b.c'
+tr '[=a=]' x <<< banana
+tr -ds 'a' 'n' <<< banana
+tr '\101-\103' 'x' <<< ABCD
+tr -C 'a\n' x <<< abc
+echo abcdef | tr a-f 'x[y*]z'
+tr -d 'a-' <<< 'a-b'
+tr '[:upper:][:lower:]' '[:lower:][:upper:]' <<< 'AbC'
+tr -d '\n' < c1; echo
+tr '[:space:]' '_' <<< 'a b	c'
+tr 'ab' 'x' <<< 'abc'
+tr -s '[:alpha:]' <<< 'aabbccdd  ee'
+tr a-z <<< x 2>&1; echo $?
+## nl
+nl a
+nl -b a c1
+nl -n ln a
+nl -w 2 -s : a
+nl -v 5 -i 2 a
+nl -b p'^c' a
+nl -n rz -w 3 c1
+nl -s ': ' -w 3 c1
+nl -b n a
+nl -h a -f a -b a a
+printf 'a\n\\:\\:\nb\n' | nl
+nl -l 2 -b a <<< $'a\n\n\n\nb'
+nl -p -v 3 c1 c2
+## fold
+fold -w 3 a
+fold -b -w 2 c1
+fold -s -w 6 <<< 'uno dos tres cuatro'
+fold -w 4 u8
+fold -w 5 s
+## paste
+paste a b
+paste -d , a b
+paste -s a
+paste -s -d ' ' a
+paste - - < a
+paste -d '\n' c1 c2
+paste c1 - < c2
+paste -s -d ',;' a
+paste -d '' c1 c2
+paste -z c1 c2 | tr '\0' '\n'
+paste a nada; echo $?
+paste -s c1 c2
+## column
+column -t b
+column -t -s ' ' -o '|' b
+column -c 20 a
+column -x -c 30 a
+column a
+column -t -N A,B b
+column -t -s , <<< $'a,,b\nc,d,e'
+column -t -R 1 <<< $'a bb\nccc d'
+column -t -N X,Y -H X b
+column -t -N X,Y -O Y,X b
+column -t -J -N x,y b
+column -t -l 2 <<< 'a b c d'
+column -t -d -N X,Y b
+seq 12 | column -c 30
+seq 12 | column -x -c 30
+printf 'x\n\ny\n' | column -t -L
+column -t -o ' | ' b
+column -t -n datos -J -N k,v b
+seq 15 | column -c 40 -x
+column -s : -t <<< $'a:b\n:c'
+## seq
+seq 5
+seq 2 4
+seq 1 2 9
+seq -s , 5
+seq -w 8 11
+seq -f '%03g' 3
+seq 0.5 0.5 2
+seq 5 -1 3
+seq -s '' 3
+seq 10 -3 1
+seq -w 0.5 1.5
+seq 1e2 1e2
+seq -f '%.2e' 2
+seq 3 1; echo $?
+seq -t '' 1 2>/dev/null; echo $?
+## expand
+expand tab
+expand -t 4 tab
+expand -t 2,6 tab
+printf '\ta\tb\n' | expand -i -t 4
+expand -t '4,+2' tab
+printf 'a\tb\tc\n' | expand -t 2,/5
+## unexpand
+printf '        x\n' | unexpand
+printf 'a       b       c\n' | unexpand -a
+printf '    x\n' | unexpand -t 4
+printf '        x       y\n' | unexpand --first-only
+expand tab | unexpand -a -t 4
+printf '   \t  x\n' | unexpand -a
+## fmt
+fmt -w 10 a
+fmt a
+printf 'uno   dos  tres\n' | fmt -u
+printf 'una linea larga de verdad para partir\n' | fmt -s -w 12
+fmt -w 9 <<< 'aaaa bbbb'
+printf '> uno dos tres\n> cuatro\n' | fmt -p '>' -w 12
+fmt -c -w 12 a
+## pr
+pr -t a
+pr -t -2 a
+pr -t -n a
+pr -t -d c1
+pr -m -t c1 c2
+pr -t -o 3 c1
+pr -t -3 -w 30 n | head -4
+pr -h T --date-format=X -l 12 c1
+pr -t -2 -s tab
+pr -t -e4 tab
+## csplit
+csplit -s a /tres/; cat xx01
+csplit a 3
+csplit -s -f cs -n 1 a 2 4; ls cs* | sort
+csplit -s -z -f cz a /dos/ '{*}'; ls cz* | sort
+csplit a 10; echo $?
+csplit --suppress-matched -s a /tres/; cat xx01
+## split
+split -l 2 a sp; ls sp* | sort; cat spab
+split -b 5 a sb; ls sb* | wc -l
+split -n 2 a sn; cat snab
+split -d -l 2 a sd; ls sd* | sort
+split -a 3 -l 3 a s3; ls s3* | sort
+split -C 10 a sc; wc -c sc* | tail -n 1
+split -n l/2 a sl; cat slaa
+split -n r/2 a sr; cat srab
+split -n 2/3 a
+split -n l/2/3 a
+split -l 2 -d a sd2; ls sd2*
+split -b 10 --additional-suffix=.txt a sb2; ls sb2*
+split -t , -l 1 - st <<< 'a,b,c'; cat stab
+split -e -n 30 a ze; ls ze* | wc -l
+split -n 30 a zf; ls zf* | wc -l
+split --verbose -l 3 a sv
+split -l 2 --filter='wc -l' a
+split -C 6 c1 sC; ls sC*
+split -l 2 --numeric-suffixes=3 a sN; ls sN*
+seq 30 | split -l 1 -a 1 - s1 2>&1; echo $?
+split -l 0 a 2>&1; echo $?
+## shuf
+shuf -n 2 a | wc -l
+shuf a | sort
+shuf -e x y z | sort
+shuf -i 1-4 | sort -n
+shuf -r -n 5 -e a | uniq
+shuf -i 1-5 --random-source=n
+shuf -n 2 -e a b c d --random-source=a
+shuf -r -i 1-3 | head -n 4 | wc -l
+## tsort
+printf 'a b\nb c\n' | tsort
+printf 'x y\ny x\n' | tsort 2>/dev/null; echo $?
+tsort <<< 'a c b c'
+printf 'x x\n' | tsort
+## look
+sort a > as; look c as
+look -f D as
+look zz as; echo $?
+look -t u cuatroz as
+## col
+printf 'a\bb\n' | col -b
+printf 'a\tb\n' | col -x
+printf 'x\n' | col
+printf 'abc\rxy\n' | col
+printf '        x\n' | col
+## colrm
+colrm 2 3 < a
+colrm 3 < a
+colrm < c1
+printf 'abcdef\n' | colrm 4 2
+printf 'a\tbc\n' | colrm 2 3
+## numfmt
+numfmt --to=iec 2048
+numfmt --from=iec 1K
+numfmt --to=si 1500000
+numfmt --padding=8 42
+echo 'x 2048' | numfmt --field=2 --to=iec
+numfmt --from=auto 2Ki
+numfmt --to=iec-i --suffix=B 1048576
+numfmt --to=si --round=down 1999
+numfmt --format='%08.2f' 3.14159
+printf 1000 | numfmt --to=si
+numfmt abc; echo $?
+## factor
+factor 12
+factor 97 100
+echo 360 | factor
+factor 18446744073709551615
+factor 1
+factor -h 360
+factor 18446744073709551617
+factor 41 82 1001220
+## expr
+expr 2 + 3
+expr 7 / 2
+expr length hola
+expr substr hola 2 2
+expr index hola l
+expr hola : 'h\(..\)'
+expr 3 \> 2
+expr 0; echo $?
+expr 5 % 3 \* 2
+expr abc : 'a\(.\)c'
+expr 1 +; echo $?
+expr \( 1 + 2 \) \* 3
+expr 99999999999999999999 + 1
+## yes
+yes | head -n 3
+yes hola | head -n 2
+yes a b | head -n 1
+yes | head -c 5
+yes | sed 3q
+## comm
+comm c1 c2
+comm -12 c1 c2
+comm -3 c1 c2
+comm -23 c1 c2
+comm --output-delimiter=: c1 c2
+comm -1 c1 c3
+comm -2 c1 c3
+comm --total c1 c2
+comm -z <(printf 'a\0b\0') <(printf 'b\0c\0') | tr '\0' '\n'
+comm --check-order c2 c1 2>&1; echo $?
+## join
+join j1 j2
+join -a 1 j1 j2
+join -v 2 j1 j2
+join -o 1.1,2.2 j1 j2
+join -e X -a 1 -o 1.1,2.2 j1 j2
+join -t ' ' -1 1 -2 1 j1 j2
+join -1 2 -2 2 <(printf 'x k1\ny k3\n') <(printf 'p k1\nq k3\n')
+join --header <(printf 'h a\nk1 x\n') <(printf 'h b\nk1 y\n')
+join -o auto -a 1 -e '-' j1 j2
+join -i <(printf 'K1 a\n') j2
+join -t , <(printf 'a,1\nb,2\n') <(printf 'a,x\nb,y\n')
+join -v 1 -v 2 j1 j2
+## diff
+diff c1 c2; echo $?
+diff -u c1 c2 | tail -n +3
+diff -q c1 c2
+diff c1 c1; echo $?
+diff -c c1 c2 | tail -n +4
+diff -y -W 20 c1 c2
+diff -r dir dir; echo $?
+diff --normal a c1
+diff -i <(echo A) <(echo a); echo $?
+diff -w <(echo 'a  b') <(echo 'a b'); echo $?
+diff -e c1 c2
+diff -n c1 c2
+diff -D X c1 c2
+diff --label x --label y -u c1 c2
+diff -y -W 20 --suppress-common-lines c1 c2
+diff -B c1 <(printf 'a\nb\n\nc\n'); echo $?
+diff --changed-group-format='[%<|%>]' --unchanged-group-format='%=' c1 c2
+## diff3
+diff3 c1 c2 c3
+diff3 -m c1 c3 c1
+diff3 -e c1 c2 c3
+diff3 -A c1 c2 c3; echo $?
+diff3 -m -L x -L y -L z c1 c2 c3
+diff3 -x c1 c2 c3
+## sdiff
+sdiff -w 20 c1 c2; echo $?
+sdiff -s -w 20 c1 c2
+sdiff -w 20 c1 c1; echo $?
+sdiff -l -w 20 c1 c2
+printf 'l\nr\n' | sdiff -o out -w 20 c1 c2; echo $?; cat out
+## cmp
+cmp a a; echo $?
+cmp a b; echo $?
+cmp -s a b; echo $?
+cmp -l c1 c2
+cmp -n 1 c1 c3; echo $?
+cmp -b c1 c2
+cmp a c1; echo $?
+cmp -lb c1 c2
+cmp -i 1 c1 c3; echo $?
+## ptx
+echo 'el gato come' | ptx
+ptx -A c1
+echo 'uno dos' | ptx -r -W '[a-z]+' 2>/dev/null; echo $?
+echo 'uno dos tres' | ptx -w 30
+echo 'el gato come' | ptx -O
+printf 'r1 el gato\nr2 la casa\n' | ptx -r -R -w 40
+## getopt
+getopt ab:c -a -b x y
+getopt -o a -l largo -- --largo -a z
+getopt -o a -- -z 2>/dev/null; echo $?
+getopt -o a: -l largo:: -- -a x --largo=v y
+getopt -u -o ab: -- -a -b 'x y'
+getopt -T; echo $?
+## pathchk
+pathchk a/b; echo $?
+pathchk -p 'a*b'; echo $?
+pathchk -P -- '-x'; echo $?
+pathchk -p dir/sub; echo $?
+pathchk -P a//b; echo $?
+## strings
+strings bin
+strings -n 2 bin
+strings a
+strings -t d bin
+strings -t x -n 3 bin
+strings -f bin
+## tee
+echo hola | tee te1; cat te1
+echo mas | tee -a te1 > /dev/null; cat te1
+echo x | tee te2 te3 > /dev/null; cat te2 te3
+echo y | tee
+echo hola | tee /dev/null
+echo z | tee -i te4 >/dev/null; cat te4
+## xargs
+echo a b c | xargs echo
+printf 'a\nb\n' | xargs -n 1 echo x
+echo a b c d | xargs -n 2
+printf 'a\0b\0' | xargs -0 echo
+echo a b | xargs -I {} echo '[{}]'
+ls dir | xargs -I % echo dir/%
+seq 3 | xargs -P 2 -n 1 echo | sort
+echo | xargs -r echo vacio; echo $?
+printf 'a b\nc\n' | xargs -L 1 echo
+echo 1 2 3 | xargs -t echo 2>&1
+printf 'a,b,c' | xargs -d , echo
+echo a b c | xargs -n 1 -I x echo '[x]'
+printf 'x y\nz\n' | xargs -L 1 -t echo 2>&1
+echo 'a "b c" d' | xargs -n 1
+seq 5 | xargs -s 12 echo
+echo a b | xargs -E b echo
+seq 3 | xargs -n 2 -x echo
+echo | xargs echo vacio
+## printf
+printf '%s-%d\n' a 5
+printf '%5.2f|%-4s|\n' 3.14159 ab
+printf '%x %o %c\n' 255 8 A
+printf '%b\n' 'a\tb'
+printf '%q\n' 'a b'
+printf '%s\n' uno dos tres
+printf '%03d %+d %e\n' 7 5 1234.5
+## echo
+echo hola
+echo -n hola; echo
+echo -e 'a\tb\nc'
+echo -E 'a\tb'
+echo a   b
+echo "$HOME"
+## test
+test 1 -lt 2; echo $?
+test -f a; echo $?
+[ -d dir ] && echo d
+test hola = hola; echo $?
+test -z ''; echo $?
+[ a \< b ]; echo $?
+test -s s; echo $?
+[ ! -e nada ]; echo $?
+[ 2 -ge 3 -o 1 -eq 1 ]; echo $?
+test -n x -a -r a; echo $?
+## md5sum
+md5sum a
+md5sum a b
+md5sum < a
+md5sum a > m5; md5sum -c m5
+md5sum --tag a
+md5sum -b a
+md5sum -z a | tr '\0' '\n'
+echo 'x  a' | md5sum -c 2>/dev/null; echo $?
+md5sum - < a
+md5sum a nada; echo $?
+md5sum -c --quiet m5; echo $?
+md5sum -c --status m5; echo $?
+md5sum --tag a | md5sum -c
+printf '%s  a\n%s  c1\n' 0123456789abcdef0123456789abcdef 0123456789abcdef0123456789abcdef | md5sum -c 2>&1; echo $?
+(md5sum a; echo basura) | md5sum -c --strict 2>&1; echo $?
+echo mal | md5sum -c -w 2>&1; echo $?
+echo 'd41d8cd98f00b204e9800998ecf8427e  nada' | md5sum --ignore-missing -c 2>&1; echo $?
+echo 'd41d8cd98f00b204e9800998ecf8427e  nada' | md5sum -c 2>&1; echo $?
+cp a 'x y'; md5sum 'x y' | md5sum -c
+md5sum --tag -c m5 2>&1; echo $?
+md5sum -b a | md5sum -c
+md5sum a b nada c1 2>/dev/null; echo $?
+md5sum dir 2>/dev/null; echo $?
+md5sum -c nada 2>&1; echo $?
+md5sum a | sed 's/^./0/' | md5sum -c 2>&1; echo $?
+printf 'MD5 (a) = %s\n' $(md5sum < a | cut -c1-32) | md5sum -c
+md5sum --check --warn m5
+## sha1sum
+sha1sum a
+sha1sum < s
+sha1sum a > h1; sha1sum -c h1
+sha1sum --tag c1
+sha1sum -b a
+sha1sum --tag a | sha1sum -c
+sha1sum -c --quiet h1; echo $?
+## sha224sum
+sha224sum a
+sha224sum < s
+sha224sum a > h224; sha224sum -c h224
+sha224sum --tag a
+sha224sum -z a | tr '\0' '\n'
+## sha256sum
+sha256sum a
+sha256sum a b
+sha256sum < s
+sha256sum a > h256; sha256sum --check h256
+sha256sum --tag a
+sha256sum -c --quiet h256; echo $?
+sha256sum --tag a | sha256sum -c
+sha256sum - < a
+sha256sum a c1 | sha256sum -c
+sha256sum -z a c1 | tr '\0' '\n'
+## sha384sum
+sha384sum a
+sha384sum < s
+sha384sum a > h384; sha384sum -c h384
+sha384sum --tag a | sha384sum -c
+## sha512sum
+sha512sum a
+sha512sum < s
+sha512sum a > h512; sha512sum -c h512
+sha512sum -b a
+sha512sum --tag a | sha512sum -c
+## b2sum
+b2sum a
+b2sum -l 128 a
+b2sum < s
+b2sum a > hb2; b2sum -c hb2
+b2sum --tag a
+b2sum -l 256 a | b2sum -c
+b2sum -l 13 a 2>&1; echo $?
+b2sum a b
+b2sum -l 160 a
+b2sum --tag -l 256 a | b2sum -c
+## cksum
+cksum a
+cksum a b
+cksum < s
+cksum -a md5 a
+cksum -a sha256 --untagged a
+cksum -a crc32b a
+cksum -a sha3 -l 256 a
+cksum -a blake2b -l 128 a
+cksum -a sm3 a
+cksum -a sysv a
+cksum -a bsd a
+cksum -a sha512 --base64 a
+cksum -a md5 a | cksum -c
+cksum -a sha2 -l 384 a
+cksum -a sha1 --untagged a b
+cksum --raw a | od -An -tx1
+cksum -a sha2 a 2>&1; echo $?
+cksum - < a
+cksum -a sha3 -l 512 a | cksum -c
+cksum a c1 | cat
+cksum -a blake2b a
+cksum -a sha256 a | cksum -c --quiet; echo $?
+cksum --untagged -a sha512 a
+cksum -a crc32b < a
+cksum -a sha2 -l 224 --base64 a | cksum -c
+## sum
+sum a
+sum -s a
+sum a b
+sum -r < a
+sum - < s
+sum -s a b
+## base64
+base64 a
+base64 -w 8 a
+base64 a | base64 -d
+printf 'aG9sY' | base64 -d; echo $?
+base64 -i -d <<< 'aG9s!YQ=='
+base64 -w 0 s; echo
+## base32
+base32 a
+base32 a | base32 -d
+base32 -w 10 s
+printf 'NBXWY' | base32 -d 2>/dev/null; echo $?
+base32 -d <<< 'NBXWY==='; echo
+printf 'NB XW' | base32 -d; echo $?
+base32 -w 0 a; echo
+base32 -i -d <<< 'NBX!WY==='; echo
+## basenc
+basenc --base64url bin
+basenc --base16 s
+basenc --base2msbf s | head -c 16; echo
+basenc --base32hex s
+printf 'abcd' | basenc --z85
+basenc --base16 -d <<< 686F6C61; echo
+basenc --base58 <<< hola
+basenc --base58 -d <<< 3yZe7d; echo
+basenc --base2lsbf s | head -c 16; echo
+basenc --base64 -w 0 a; echo
+basenc --base32 -d <<< NBXWYYI=; echo
+basenc --z85 -d <<< 'wrx.P'; echo
+basenc --base16 -d <<< 686; echo $?
+basenc a 2>&1; echo $?
+## od
+od -c s
+od -An -tx1 s
+od -t x2 s
+od -A d -t u1 -N 4 s
+od -b s
+od -j 2 -N 3 -c s
+od -An -t d4 bin
+od -v -An -c c1
+od -A x -t x1z a
+od -t c -w4 s
+od -An -t f8 -N 16 n
+od -t fF -N 8 n
+od -S 3 bin
+od --endian=big -t x2 s
+od -t x1z -w8 a
+od -t o1 -t c s
+od -A n -t a bin
+od -t u2 -N 6 a
+od -t d2 bin
+od -x s
+od -w s | head -n 2
+od -c -j 0x3 -N 4 s
+od -t x8 n | head -n 2
+od -t d1 bin
+od -a s
+od -c bin
+od -t x4 -N 10 n
+od -i -N 8 n
+od -l -N 16 n
+od -f -N 8 n
+od -A n -t x1 --width=5 s
+od -t c -A x n | tail -n 2
+od n | head -n 3
+## hexdump
+hexdump -C s
+hexdump s
+hexdump -n 4 -C s
+hexdump -e '16/1 "%02x" "\n"' s
+hexdump -C bin
+hexdump -c s
+hexdump -b s
+hexdump -d s
+hexdump -x s
+hexdump -o s
+hexdump -s 4 -n 6 -C s
+hexdump -e '"%_ad: " 4/1 "%02X " "\n"' s
+hexdump -C /dev/null; echo $?
+hexdump -v -C n | tail -n 3
+hexdump -C n | head -n 4
+hexdump -e '4/1 "%3d" "\n"' bin
+hexdump -C n | tail -n 3
+hexdump -e '"%07.7_ax " 8/2 "%04x " "\n"' s
+hexdump -e '1/1 "%c"' s; echo
+hexdump -n 3 s
+hexdump -e '8/1 "%02x"' -e '"\n"' a
+## xxd
+xxd s
+xxd -p s
+xxd -l 4 s
+xxd s | xxd -r
+xxd -i s
+xxd -c 4 -g 2 s
+xxd -u s
+xxd -b s
+xxd -e s
+xxd -s 4 -l 6 s
+xxd -p s | xxd -r -p; echo
+xxd -c 8 a
+xxd -i < s
+head -c 64 /dev/zero | xxd -a
+xxd -o 16 s
+xxd -g 1 bin
+xxd -C -i s
+xxd -r <<< '00000000: 6869 0a'
+xxd -l 3 -p a
+xxd -c 3 -g 3 s
+xxd -b -c 2 s
+xxd -s -4 s
+xxd -p -c 4 a
+xxd -i -n datos a
+xxd -r -s 2 <<< '00000000: 6869 0a' | od -c
+## gzip
+gzip -c a | gzip -dc
+gzip -c a > a.gz; gzip -t a.gz; echo $?
+cp a gz1; gzip gz1; ls gz1*; gunzip gz1.gz; cat gz1
+gzip -9 -c n | zcat | md5sum
+gzip -k -f c1; ls c1*; zcat c1.gz
+gzip -c s | gzip -d | od -c
+gzip -dcf a
+gzip -9 -c a > a9.gz; gzip -l a9.gz
+gzip -1 -c n | gzip -dc | wc -l
+gzip -c -n -9 a | od -An -tx1 | head -n 1
+gzip -c -n -9 n | md5sum
+gzip -c -n -1 n | md5sum
+gzip -c -n -3 n | md5sum
+cp a gz3; gzip -9 -v gz3 2>&1; ls gz3*
+gzip nada; echo $?
+cp a.gz gz4.gz; gzip gz4.gz 2>&1; echo $?
+printf 'x' | gzip -c | gzip -t; echo $?
+gzip -d -c a.gz | head -n 2
+echo hola | gzip | gzip -d
+gzip -c a b | zcat
+cp a gz5; gzip -k gz5; gzip gz5 2>&1; echo $?
+cp a gz6; gzip -S .zz gz6; ls gz6*; gzip -d -S .zz gz6.zz; cat gz6
+cp a gz7; gzip -n gz7; od -An -tx1 -N 4 gz7.gz
+printf 'basura' | gzip -dc 2>/dev/null; echo $?
+gzip -c a c1 > ac.gz; zcat ac.gz
+gzip -cd a.gz
+gzip -q nada; echo $?
+gzip -t nada.gz 2>&1; echo $?
+mkdir -p gzd/s; cp a gzd; cp c1 gzd/s; gzip -r gzd; find gzd | sort; gunzip -r gzd; find gzd | sort
+gzip -c -n --best a | gzip -l
+gzip -l a9.gz a9.gz
+gzip -c < /dev/null | gzip -dc | wc -c
+## gunzip
+gunzip -c a.gz
+gunzip < a.gz
+cp a.gz ag2.gz; gunzip ag2.gz; cat ag2
+gunzip -c nada.gz; echo $?
+gunzip -cf a.gz a
+printf 'basura' > bad2.gz; gunzip -c bad2.gz 2>/dev/null; echo $?
+gunzip -c a.gz - < a.gz | wc -l
+cp a.gz gq.gz; printf 'xyz' >> gq.gz; gunzip gq.gz 2>&1; echo $?; cat gq
+gunzip -t a.gz; echo $?
+cp a.gz gt.gz; gunzip -k gt.gz; ls gt*
+cp a gu1; gzip gu1; gunzip gu1; cat gu1
+printf 'basura' > bad.gz; gunzip -c bad.gz; echo $?
+gunzip -l a9.gz
+cp a gu2; gzip -1 gu2; gunzip -v gu2.gz 2>&1; cat gu2
+## zcat
+zcat a.gz
+zcat a.gz a.gz | wc -l
+zcat < a.gz | head -n 1
+## zgrep
+zgrep dos a.gz
+zgrep -c o a.gz
+zgrep -v o a.gz
+zgrep -n cinco a.gz a
+zgrep -h o a.gz a.gz | wc -l
+zgrep -l dos a.gz a
+zgrep -i DOS a.gz
+zgrep -e uno -e dos a.gz
+zgrep nada a.gz; echo $?
+zgrep -c o a.gz c1.gz
+## zdiff
+gzip -c c1 > c1z.gz; zdiff c1z.gz c2; echo $?
+zdiff c1z.gz c1; echo $?
+zdiff -u c1z.gz c2 | tail -n +3
+cp c1 cz; gzip -k cz; zdiff cz.gz; echo $?
+zdiff c1z.gz c3.gz 2>/dev/null; echo $?
+## zcmp
+zcmp a.gz a; echo $?
+zcmp c1z.gz c2; echo $?
+zcmp -l c1z.gz c3; echo $?
+zcmp c1z.gz c1; echo $?
+## bzip2
+bzip2 -c a | bzip2 -d
+cp a bz1; bzip2 bz1; ls bz1*; bunzip2 bz1.bz2; cat bz1
+bzip2 -c n | bzcat | md5sum
+bzip2 -c a > a.bz2; bzip2 -t a.bz2; echo $?
+bzip2 -k c1; ls c1*
+bzip2 nada; echo $?
+bzip2 -dc a.bz2 a.bz2 | wc -l
+cat a.bz2 a.bz2 | bzip2 -d | wc -l
+bzip2 -1 -c n | bzip2 -d | tail -n 1
+printf x | bzip2 -d; echo $?
+bzip2 -c a | bzip2 -tv 2>&1
+bzip2 -c s | wc -c
+bzip2 -c < /dev/null | bzip2 -d | wc -c
+bzip2 -c -k a | bzip2 -dc
+bzip2 -z -c a | bzcat
+cp a bz2; bzip2 -v bz2 2>&1 | sed 's/:.*//'; ls bz2*
+bzip2 -d nada.bz2; echo $?
+cp a.bz2 bz3.bz2; bzip2 -dk bz3.bz2; ls bz3*
+bzip2 -t a 2>/dev/null; echo $?
+## bunzip2
+bunzip2 -c a.bz2
+bunzip2 < a.bz2 | wc -l
+cp a.bz2 bb.bz2; bunzip2 bb.bz2; cat bb
+bunzip2 -t a.bz2; echo $?
+## bzcat
+bzcat a.bz2
+bzcat a.bz2 a.bz2 | wc -l
+bzcat - < a.bz2 | head -n 1
+## xz
+xz -c a | xz -d
+cp a xz1; xz xz1; ls xz1*; unxz xz1.xz; cat xz1
+xz -c n | xzcat | md5sum
+xz -c a > a.xz; xz -t a.xz; echo $?
+xz -c --format=lzma a | xz -dc --format=lzma
+xz -l a.xz
+xz -k c1; ls c1*
+xz -dc a.xz a.xz | wc -l
+xz -c -0 n | xz -d | tail -n 1
+xz -9 -c n | xz -t; echo $?
+xz -c -C crc32 a | xz -d
+xz -c -C sha256 a | xz -dc
+xz -c --check=none a | xz -d
+printf x | xz -d; echo $?
+xz -c s | wc -c
+xz -dc --format=lzma < /dev/null; echo $?
+xz -l a.xz a.xz
+xz -lv a.xz | head -n 3
+xz -dc --format=auto a.xz
+xz -c --format=lzma a > a.lzma; xz -dc a.lzma
+xz -c -T0 a | xz -d
+xz -c -e -9 a | xz -d
+xz -c --threads=2 a | xz -dc
+cp a xz2; xz -S .zz xz2; ls xz2*; xz -d -S .zz xz2.zz; cat xz2
+xz -d nada.xz; echo $?
+xz -t a 2>/dev/null; echo $?
+cat a.xz a.xz | xz -dc | wc -l
+## unxz
+unxz -c a.xz
+unxz < a.xz | wc -l
+cp a.xz ux.xz; unxz ux.xz; cat ux
+unxz -t a.xz; echo $?
+## xzcat
+xzcat a.xz
+xzcat a.xz a.xz | wc -l
+xzcat a.xz - < a.xz | wc -l
+## tar
+tar cf t1.tar dir; tar tf t1.tar | sort
+mkdir tx; tar xf t1.tar -C tx; cat tx/dir/f1
+tar czf t2.tgz dir; tar tzf t2.tgz | sort
+tar cjf t3.tbz dir; tar tjf t3.tbz | sort
+tar cJf t4.txz dir; tar tJf t4.txz | sort
+tar cf - dir | tar tf - | sort
+tar xOf t1.tar dir/f1
+tar tvf t1.tar | awk '{print $1, $3, $6}' | sort
+tar cf t5.tar a c1; tar rf t5.tar c2; tar tf t5.tar
+tar tvf t5.tar | awk '{print $1, $3, $6}'
+tar cf t6.tar -C dir f1 sub; tar tf t6.tar
+tar xOf t5.tar c2
+tar --list -f t5.tar
+tar -cf t7.tar --exclude='*.txt' dir; tar -tf t7.tar | sort
+tar tf t1.tar dir/sub
+tar tf nada.tar; echo $?
+mkdir tx2; tar -xzf t2.tgz -C tx2 dir/g.txt; find tx2 | sort
+tar cf - a | wc -c
+tar cvf t8.tar c1 c2
+tar --delete -f t5.tar c1; tar tf t5.tar
+tar cf t9.tar dir/f1; mkdir tx3; tar xf t9.tar --strip-components=1 -C tx3; cat tx3/f1
+tar czf - a | tar xzOf -
+tar cf t10.tar a; tar xf t10.tar nada; echo $?
+tar -C dir -cf - . | tar -tf - | sort
+tar czvf t11.tgz c1 c2
+tar xvzf t11.tgz -C tx
+tar -tzvf t11.tgz | awk '{print $1, $3, $6}'
+tar cf t12.tar dir/f1 dir/g.txt; tar tf t12.tar --wildcards '*.txt'
+tar cf - "$PWD/a" 2>&1 >/dev/null | head -n 1
+tar tf t12.tar 'dir/*.txt' 2>/dev/null; echo $?
+tar xf t12.tar -C nada 2>/dev/null; echo $?
+tar -xf t1.tar -O dir/sub/f2
+tar cjf - a | tar tjf -
+tar -cJf - a c1 | tar -xJOf - c1
+tar -c -f t13.tar -T /dev/null 2>&1; echo $?
+tar --create --file=t14.tar a; tar --list --file=t14.tar
+tar -rf t14.tar c3; tar -tf t14.tar
+## ls
+ls dir
+ls -1 dir
+ls -a dir
+ls -A dir
+ls -R dir
+ls -d dir
+ls -F dir
+ls -p dir
+ls -r dir
+ls -S c1 a n
+ls dir/nada; echo $?
+ls -l dir | tail -n +2 | awk '{print $1, $NF}'
+ls -m dir
+ls -Q dir
+ls -w 10 -C dir
+ls -lh n | awk '{print $1, $5}'
+ls --hide='f*' dir
+## dir
+dir dir
+dir -a dir
+## vdir
+vdir dir | tail -n +2 | awk '{print $1, $NF}'
+## cp
+cp a a2; cat a2
+cp -r dir dir2; ls -R dir2
+cp -n a b; cat b
+cp nada x; echo $?
+cp -p a a3; stat -c %a a3
+cp a c1 dir2; ls dir2
+cp -v a a4
+cp dir x 2>/dev/null; echo $?
+cp a cb1; cp -b c1 cb1; head -n 1 cb1~
+## mv
+cp a m1; mv m1 m2; cat m2; ls m1 2>/dev/null; echo $?
+mkdir md; mv m2 md; ls md
+cp a m3; mv -n m3 a; cat m3
+mv -v md md2
+mv nada x 2>/dev/null; echo $?
+cp a mb1; cp b mb2; mv -b mb1 mb2; head -n 1 mb2~
+## rm
+touch r1; rm r1; ls r1 2>/dev/null; echo $?
+rm -f nada; echo $?
+rm nada 2>/dev/null; echo $?
+mkdir -p rd/x; rm -r rd; ls rd 2>/dev/null; echo $?
+mkdir rv; rm -d rv; ls rv 2>/dev/null; echo $?
+touch r2; rm -v r2
+rm dir 2>/dev/null; echo $?
+mkdir -p rr/s; touch rr/s/f; rm -rv rr
+## mkdir
+mkdir m; ls -d m
+mkdir -p x/y/z; ls -R x
+mkdir m 2>/dev/null; echo $?
+mkdir -m 700 mm; stat -c %a mm
+mkdir -v mv1
+mkdir -pv p1/p2
+## rmdir
+rmdir mv1; ls -d mv1 2>/dev/null; echo $?
+rmdir -p x/y/z; ls x 2>/dev/null; echo $?
+rmdir dir 2>/dev/null; echo $?
+rmdir -v p1/p2
+## touch
+touch t1; ls t1
+touch -d '2020-01-01 00:00 UTC' t1; stat -c %Y t1
+touch -c nada; ls nada 2>/dev/null; echo $?
+touch -r t1 t2; stat -c %Y t2
+touch -m -d @1000 t3; stat -c %Y t3
+## ln
+ln -s a la; readlink la; cat la
+ln a lh; stat -c %h a
+ln -sf b la; readlink la; cat la
+ln -s dir ld; ls ld
+ln nada x 2>/dev/null; echo $?
+ln -sv a lv
+## link
+link c1 lk; cat lk
+link nada x 2>/dev/null; echo $?
+## unlink
+unlink lk; ls lk 2>/dev/null; echo $?
+unlink nada 2>/dev/null; echo $?
+## readlink
+readlink la
+readlink -f la | sed 's,.*/,,'
+readlink a; echo $?
+readlink -n la; echo
+## realpath
+realpath --relative-to=. dir/sub/../f1
+realpath -e nada 2>/dev/null; echo $?
+realpath -m --relative-to=. x/../y
+realpath --relative-to=dir/sub dir/f1
+realpath -s --relative-to=. la
+## basename
+basename /a/b/c.txt
+basename /a/b/c.txt .txt
+basename -a x/y z/w
+basename -s .c a.c b.c
+basename /
+## dirname
+dirname /a/b/c
+dirname c
+dirname a/b/ /x
+dirname /
+## find
+find dir | sort
+find dir -type f | sort
+find dir -name 'f*' | sort
+find dir -maxdepth 1 | sort
+find dir -type d | sort
+find dir -mindepth 2
+find . -name f2 -exec cat {} \;
+find dir -size -1k -type f | sort
+find dir -print0 | tr '\0' '\n' | sort
+find dir -iname 'G*'
+find dir -path '*sub*' | sort
+find dir -type f -name '*.txt' -o -name f2 | sort
+find dir -empty
+find nada 2>/dev/null; echo $?
+find dir -type f -printf '%f %s %d\n' | sort
+find dir -path dir/sub -prune -o -type f -print | sort
+## stat
+stat -c '%s %n' a
+stat -c %F dir
+stat -c %F a
+stat -c %a a
+stat nada 2>/dev/null; echo $?
+stat -c '%s' a b
+stat -L -c %F la
+stat -c %N la
+stat -c %h lh
+## du
+du -b a
+du -ab dir/f1
+du -b --apparent-size c1 c2
+du -h --apparent-size n
+du -c -b a b | tail -n 1
+du -b a lh
+## df
+df --output=target / | tail -n 1
+df -h / | head -n 1 | awk '{print $1}'
+df nada 2>/dev/null; echo $?
+## mktemp
+f=$(mktemp); test -f "$f" && echo si; rm "$f"
+d=$(mktemp -d); test -d "$d" && echo si; rmdir "$d"
+mktemp -u XXXX | wc -c
+mktemp -u tmp.XXXXXX | cut -c 1-4
+## install
+install -m 600 a ins; stat -c %a ins; cat ins
+install -d id1/id2; ls -d id1/id2
+install -D a id3/id4/f; cat id3/id4/f
+## truncate
+cp a tr1; truncate -s 5 tr1; cat tr1; echo
+truncate -s +3 tr1; wc -c < tr1
+truncate -s 0 tr1; wc -c < tr1
+truncate -c -s 10 nada; ls nada 2>/dev/null; echo $?
+printf 'hola' > tr2; truncate -s %8 tr2; wc -c < tr2
+## dd
+dd if=a bs=1 skip=2 count=5 status=none; echo
+dd if=a of=dd1 bs=4 count=2 status=none; cat dd1; echo
+dd if=a conv=ucase status=none
+dd if=/dev/zero bs=1 count=4 status=none | od -An -tx1
+dd if=a ibs=3 obs=5 count=2 status=none; echo
+printf 'Ab\n' | dd conv=lcase status=none
+## file
+file -b a
+file -b bin
+file -b dir
+file -b s
+file --mime-type -b a
+file a c1
+file -b la
+## chmod
+chmod 600 a3; stat -c %a a3
+chmod u+x a3; stat -c %A a3
+chmod -R 755 dir2; stat -c %a dir2/f1
+chmod g=r,o= a3; stat -c %a a3
+chmod --reference=a a3; stat -c %a a3
+chmod 644 nada 2>/dev/null; echo $?
+cp a ch1; chmod -v 600 ch1
+chmod u=rw,g=u ch1; stat -c %A ch1
+## chown
+chown "$(id -u)" a3; echo $?
+chown -R "$(id -u):$(id -g)" dir2; echo $?
+## chgrp
+chgrp "$(id -g)" a3; echo $?
+## mkfifo
+mkfifo ff; stat -c %F ff
+test -p ff && echo si
+mkfifo -m 600 ff2; stat -c %a ff2
+ls -l ff | cut -c1
+## shred
+cp a sh1; shred -u sh1; ls sh1 2>/dev/null; echo $?
+cp a sh2; shred -n 0 -z -x sh2; od -An -tx1 sh2
+cp a sh3; shred -x -n 1 sh3; wc -c < sh3
+cp a sh9; shred -vu -n 0 sh9 2>&1
+## pwd
+cd dir; pwd | sed 's,.*/,,'
+cd dir/sub; pwd -P | sed 's,.*/,,'
+pwd | wc -l
+## cd
+cd dir/sub && ls
+cd nada 2>/dev/null; echo $?
+cd dir; cd - > /dev/null; ls -d dir
+## date
+date -u -d @0
+date -u -d '2026-12-21 10:00' +%s
+date -u -d @1000000000 +%Y
+date -u -d @86400 +'%F %T'
+date -u -d @0 +'%a %b %e %j %u %V'
+date -u -d '2026-12-21 + 3 days' +%F
+date -u -R -d @0
+date -u -d @1234567890 +'%-d %_d %0e %^a %#a %^B %#Z %10A %-10A %_10s %010s %3N %N %6N %9N %q'
+date -u -d '2026-12-21T10:20:30+02:00' +%T
+date -u -d '2026-01-31 + 1 month' +%F
+date -u -d '25 Dec 2026 5pm' +'%F %T'
+date -u -d '2026-12-21 EST' +'%F %T'
+date -u -d '2026-12-21 3 days ago' +%F
+date -u -d '2026-12-21 10:00 +1 hour' +%T
+date -u -d @0 -Iseconds
+date -u -d @0 --rfc-3339=ns
+TZ=Europe/Madrid date -d @0
+TZ=America/New_York date -d @0 +'%F %T %Z %z'
+date -u -d '2027-01-01' +'%G-%V %g %U %W'
+date -u -d 'garbage' 2>/dev/null; echo $?
+printf '@0\n@86400\n' | date -u -f - +%F
+## sleep
+sleep 0.01; echo $?
+sleep 0.01s; echo $?
+sleep x 2>/dev/null; echo $?
+sleep 0.1 0.1s; echo $?
+sleep 1x 2>/dev/null; echo $?
+## env
+env -i A=1 env
+env -u HOME printenv HOME; echo $?
+env A=1 bash -c 'echo $A'
+env - B=2 env
+env -i A=1 B=2 env -u A env
+env -0 -i A=1 | od -c | head -1
+env -C dir pwd | sed 's,.*/,,'
+env -S 'echo a  b' c
+env nosuchcmd 2>/dev/null; echo $?
+X=5 env | grep -c '^X=5$'
+## printenv
+printenv HOME
+printenv NOEXISTE; echo $?
+X=5 printenv X
+printenv NOEXISTE HOME; echo $?
+X=5 bash -c 'echo $X'
+## whoami
+whoami | wc -l
+## id
+id -u | tr -d '0-9'
+id -un | wc -l
+id -g | grep -c '^[0-9][0-9]*$'
+## groups
+groups | wc -l
+## hostname
+hostname | wc -l
+## uname
+uname -s
+uname -o
+uname | wc -l
+uname -m
+uname -sm
+uname x 2>/dev/null; echo $?
+## nproc
+nproc | grep -c '^[0-9][0-9]*$'
+nproc --all | grep -c '^[0-9][0-9]*$'
+OMP_NUM_THREADS=4 nproc
+## true
+true; echo $?
+true --help > /dev/null; echo $?
+## false
+false; echo $?
+false && echo no || echo si
+## tty
+tty; echo $?
+tty -s; echo $?
+tty x 2>/dev/null; echo $?
+## logname
+logname > /dev/null 2>&1; echo $? | wc -l
+## uptime
+uptime | grep -c 'load average'
+uptime -p | grep -c '^up '
+uptime -s | grep -cE '^[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9:]{8}$'
+## users
+users > /dev/null; echo $?
+## who
+who -q | tail -n 1 | grep -c '# users='
+who -b | grep -c 'system boot'
+## hostid
+hostid | grep -cE '^[0-9a-f]{8}$'
+## kill
+kill -l 9
+kill -l TERM
+kill -0 $$; echo $?
+sleep 5 & kill $!; wait $!; echo $?
+kill 999999 2>/dev/null; echo $?
+kill -l SIGHUP
+kill -l 130
+sleep 5 & kill -9 $!; wait $!; echo $?
+sleep 5 & kill %1; wait; echo $?
+(sleep 1; echo a) & echo b; wait; echo c
+(exit 3) & wait $!; echo $?
+kill abc 2>/dev/null; echo $?
+## ps
+ps -p $$ > /dev/null; echo $?
+ps -o pid= -p $$ | grep -c $$
+sleep 3 & ps -o comm= -p $!
+ps -p 999999 > /dev/null; echo $?
+ps -o pid,comm | head -1
+## timeout
+timeout 0.1 sleep 2; echo $?
+timeout 2 true; echo $?
+timeout -s KILL 0.1 sleep 2; echo $?
+timeout 2 false; echo $?
+timeout --preserve-status 0.1 sleep 2; echo $?
+timeout -s INT 0.1 sleep 2; echo $?
+timeout 0.2 bash -c 'echo a; sleep 1; echo b'; echo $?
+timeout 1 nosuch 2>/dev/null; echo $?
+timeout 1 cd 2>/dev/null; echo $?
+## nohup
+nohup echo hola 2>/dev/null
+nohup false 2>/dev/null; echo $?
+nohup nosuch 2>/dev/null; echo $?
+## nice
+nice -n 5 echo hola
+a=$(nice); b=$(nice -n 3 nice); echo $((b - a))
+nice -n 30 nice
+nice nosuch 2>/dev/null; echo $?
+## pgrep
+pgrep -x proceso-que-no-existe; echo $?
+sleep 3 & pgrep -x sleep > /dev/null; echo $?
+pgrep -c proceso-que-no-existe; echo $?
+## pkill
+pkill -x proceso-que-no-existe; echo $?
+## less
+less a
+echo hola | less
+less nada 2>/dev/null; echo $?
+## more
+more c1
+echo hola | more
+more c1 c2
+more nada 2>/dev/null; echo $?

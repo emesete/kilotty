@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>El marcador de Kilotty</title>
+<style>
+  html { background: #0d1117; color: #c9d1d9; }
+  body { margin: 0 auto; max-width: 980px; padding: 24px; font: 14px/1.5 system-ui, "Segoe UI", sans-serif; }
+  h1 { font-size: 22px; font-weight: 500; color: #e6edf3; margin: 0 0 4px; }
+  h2 { font-size: 17px; font-weight: 500; color: #e6edf3; margin: 28px 0 8px; }
+  .sub, .nota { color: #8b949e; } .nota { font-size: 13px; }
+  .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 12px 0; }
+  .kpi { background: #161b22; border: 1px solid #30363d; border-radius: 8px; padding: 10px 14px; }
+  .kpi b { display: block; font-size: 24px; font-weight: 500; color: #e6edf3; font-variant-numeric: tabular-nums; }
+  .kpi span { font-size: 13px; color: #8b949e; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; }
+  td, th { padding: 4px 8px; border-bottom: 1px solid #21262d; text-align: left; vertical-align: top; }
+  th { color: #8b949e; font-weight: 400; }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .gpu { color: #3fb950; } .anf { color: #d29922; } .shell { color: #58a6ff; } .mal { color: #ff7b72; }
+  code { font: 12.5px ui-monospace, Consolas, monospace; color: #a5d6ff; word-break: break-all; }
+  pre { white-space: pre-wrap; margin: 2px 0 8px; color: #8b949e; font: 12px ui-monospace, Consolas, monospace; }
+  details summary { cursor: pointer; color: #8b949e; margin: 6px 0; }
+  .chips span { display: inline-block; margin: 2px 4px 2px 0; padding: 0 6px; border-radius: 4px; background: #161b22; border: 1px solid #30363d; font: 12px ui-monospace, monospace; }
+</style>
+</head>
+<body>
+<h1>El marcador</h1>
+<p class="sub">Una sola vara de medir: el catálogo de órdenes contra GNU, dónde se hace cada
+  una, y la velocidad y el trabajo de la CPU de cada configuración contra el PC (<code>medidas.json</code>).</p>
+<div id="out">Preparando…</div>
+<script type="module">
+// Resultado en window.marcador: { listo, catalogo: {ordenes, iguales, gpu, anfitrion, shell, parciales, faltan, porOrden},
+// velocidad: {config: {lineas, mediana, peor, peorLinea, alMenos10, masLentas, cpuMediana}} }
+import { Nativo } from './shell.js';
+import { USOS } from './comun.js';
+const out = document.getElementById('out');
+const R = (window.marcador = { listo: false });
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+const mediana = (xs) => { const a = [...xs].sort((x, y) => x - y); return a.length ? a[Math.floor(a.length / 2)] : null; };
+const q = new URLSearchParams(location.search);
+const N = Number(q.get('n') ?? 2);
+const SOLO = (q.get('solo') ?? '').split(',').filter(Boolean);   // solo estas órdenes (y lo de preparar)
+
+// Nombres con los que una orden se apunta dentro (egrep es grep…)
+const ALIAS = { egrep: ['grep'], fgrep: ['grep'], gawk: ['awk'], dir: ['ls'], vdir: ['ls'], gunzip: ['gzip'], zcat: ['gunzip', 'gzip'], bunzip2: ['bzip2'], bzcat: ['bzip2'], unxz: ['xz'], xzcat: ['xz'] };
+
+async function catalogo() {
+  const casos = (await (await fetch('catalogo.json?' + Date.now())).json()).filter((c) => !SOLO.length || !c.orden || SOLO.includes(c.orden));
+  const nat = await Nativo.crear({ n: N, memBytes: 512 * 2 ** 20 });
+  for (const s of nat.sesiones) s.tty = false;
+  await nat.m.lentos;
+  const por = new Map();
+  let k = 0;
+  for (const c of casos) {
+    k++;
+    if (k % 20 === 0) out.textContent = `Catálogo: ${k} de ${casos.length} líneas…`;
+    for (const s of nat.sesiones) { s.captura = { out: [], err: '' }; s.reiniciarShell(); }
+    USOS.lista = [];
+    try { await nat.ejecutar(c.l); } catch (e) { for (const s of nat.sesiones) { s.captura.err += 'excepción: ' + e.message; s.status = -1; } }
+    const usos = USOS.lista;
+    USOS.lista = null;
+    if (!c.orden) continue;
+    let fallo = null;
+    for (const s of nat.sesiones) {
+      const got = String.fromCharCode(...s.captura.out.flatMap((b) => [...b]));
+      if (got !== c.out || s.status !== c.st) { fallo = { got, st2: s.status, err: s.captura.err }; break; }
+    }
+    if (!por.has(c.orden)) por.set(c.orden, { orden: c.orden, lineas: 0, iguales: 0, donde: new Set(), mal: [] });
+    const o = por.get(c.orden);
+    o.lineas++;
+    if (!fallo) o.iguales++;
+    else o.mal.push({ l: c.l, esperado: c.out, st: c.st, ...fallo });
+    const nombres = [c.orden, ...(ALIAS[c.orden] ?? [])];
+    for (const [n, d] of usos) if (nombres.includes(n)) o.donde.add(d);
+  }
+  nat.m.device.destroy();
+  const ordenes = [...por.values()].map((o) => {
+    const igual = o.iguales === o.lineas;
+    const donde = o.donde.has('anf') ? 'anf' : o.donde.has('gpu') ? 'gpu' : o.donde.has('shell') ? 'shell' : null;
+    const estado = igual ? donde ?? 'shell' : o.iguales === 0 ? 'falta' : 'parcial';
+    return { orden: o.orden, lineas: o.lineas, iguales: o.iguales, donde: [...o.donde], estado, mal: o.mal };
+  });
+  const cuenta = (e) => ordenes.filter((o) => o.estado === e).length;
+  return {
+    ordenes: ordenes.length, lineas: casos.filter((c) => c.orden).length, lineasIguales: ordenes.reduce((s, o) => s + o.iguales, 0),
+    iguales: ordenes.filter((o) => o.lineas === o.iguales).length, gpu: cuenta('gpu'), anfitrion: cuenta('anf'), shell: cuenta('shell'),
+    parciales: cuenta('parcial'), faltan: cuenta('falta'), porOrden: ordenes,
+  };
+}
+
+async function velocidad() {
+  try {
+    const d = await (await fetch('medidas.json?' + Date.now())).json();
+    const res = {};
+    for (const [k, v] of Object.entries(d.casos)) {
+      const xs = v.map((c) => c.veces);
+      const peor = v.reduce((a, c) => (c.veces < a.veces ? c : a));
+      const cpu = v.filter((c) => c.cpu_ms != null).map((c) => c.cpu_ms);
+      res[k] = { lineas: v.length, mediana: mediana(xs), peor: peor.veces, peorLinea: peor.linea, alMenos10: xs.filter((x) => x >= 10).length,
+        masLentas: xs.filter((x) => x < 1).length, cpuMediana: cpu.length ? mediana(cpu) : null, distintas: v.filter((c) => c.malas).length };
+    }
+    return { fecha: d.fecha, gpu: d.gpu, pc: d.pc, casos: res };
+  } catch (e) { return { error: e.message }; }
+}
+
+function pintar() {
+  const C = R.catalogo, V = R.velocidad;
+  let h = '';
+  if (C) {
+    h += `<h2>El catálogo contra GNU</h2><div class="kpis">` +
+      `<div class="kpi"><b>${C.iguales} de ${C.ordenes}</b><span>órdenes iguales a GNU en todas sus líneas (${C.lineasIguales} de ${C.lineas} líneas)</span></div>` +
+      `<div class="kpi"><b class="gpu">${C.gpu}</b><span>enteras por la GPU</span></div>` +
+      `<div class="kpi"><b class="anf">${C.anfitrion}</b><span>iguales, con parte en el anfitrión</span></div>` +
+      `<div class="kpi"><b class="shell">${C.shell}</b><span>iguales, de la propia shell</span></div></div>` +
+      `<p class="nota">A medias (alguna línea distinta o sin hacer): <b class="mal">${C.parciales}</b>; sin hacer: <b>${C.faltan}</b>. En ${N} sesiones a la vez.</p>`;
+    const grupo = (e, titulo) => {
+      const os = C.porOrden.filter((o) => o.estado === e);
+      return os.length ? `<p><span class="${e === 'falta' || e === 'parcial' ? 'mal' : e}">${titulo} (${os.length})</span></p><div class="chips">` +
+        os.map((o) => `<span title="${o.iguales} de ${o.lineas}">${esc(o.orden)}${e === 'parcial' ? ` ${o.iguales}/${o.lineas}` : ''}</span>`).join('') + '</div>' : '';
+    };
+    h += grupo('gpu', 'En la GPU') + grupo('anf', 'Con parte en el anfitrión') + grupo('shell', 'De la shell') + grupo('parcial', 'A medias: alguna línea distinta o sin hacer') + grupo('falta', 'Sin hacer');
+    const malas = C.porOrden.filter((o) => o.mal.length);
+    if (malas.length) {
+      h += `<details><summary>Las líneas que no salen como GNU (${malas.reduce((s, o) => s + o.mal.length, 0)})</summary>`;
+      for (const o of malas) for (const m of o.mal)
+        h += `<div><code>${esc(m.l)}</code></div><pre>esperado (${m.st}): ${esc(JSON.stringify(m.esperado.slice(0, 300)))}\nsale (${m.st2 ?? m.st}): ${esc(JSON.stringify(m.got.slice(0, 300)))}${m.err ? '\nerror: ' + esc(m.err.slice(0, 300)) : ''}</pre>`;
+      h += '</details>';
+    }
+  }
+  if (V) {
+    h += `<h2>Velocidad contra el PC</h2>`;
+    if (V.error) h += `<p class="mal">No se pudo leer medidas.json: ${esc(V.error)}</p>`;
+    else {
+      h += `<table><tr><th>Configuración</th><th>Líneas</th><th>Mediana</th><th>La peor</th><th>≥ ×10</th><th>Más lentas que el PC</th><th>CPU por línea (mediana)</th></tr>`;
+      for (const [k, v] of Object.entries(V.casos))
+        h += `<tr><td>${esc(k.replace('x', ' × '))}</td><td class="num">${v.lineas}</td><td class="num"><b>×${v.mediana}</b></td><td class="num">×${v.peor} <span class="nota">${esc(v.peorLinea.slice(0, 40))}</span></td>` +
+          `<td class="num">${v.alMenos10} de ${v.lineas}</td><td class="num ${v.masLentas ? 'mal' : 'gpu'}">${v.masLentas}</td><td class="num">${v.cpuMediana == null ? '—' : v.cpuMediana.toFixed(1) + ' ms'}</td></tr>`;
+      h += `</table><p class="nota">Requisito: igual que GNU, al menos ×10 con 2048 sesiones y ninguna línea más lenta que el PC. Aspiración: ×1000 con 32768 sesiones. ` +
+        `La CPU por línea es el tiempo de la línea menos la espera a la GPU: si la CPU solo dirige, no crece con las sesiones. Medido el ${esc(V.fecha)} (${esc(V.gpu)}; PC: ${esc(V.pc)}).</p>`;
+    }
+  }
+  out.innerHTML = h || 'Preparando…';
+}
+
+async function main() {
+  if (!SOLO.length) { R.velocidad = await velocidad(); pintar(); }
+  R.catalogo = await catalogo();
+  pintar();
+  R.listo = true;
+}
+main().catch((e) => { out.textContent = 'Error: ' + e.message; R.error = e.message; console.error(e); });
+</script>
+</body>
+</html>

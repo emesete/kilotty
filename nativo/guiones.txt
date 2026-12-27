@@ -1,0 +1,262 @@
+# Guiones de shell (el lenguaje: variables, bucles, if, case, funciones…) para pruebas.html.
+# Cada guion acaba en una línea con %% sola. pruebas.sh los pasa por bash de verdad → pruebas.json.
+printf 'uno dos\ntres\ncuatro cinco seis\n' > g1; printf 'a,1\nb,2\nc,3\n' > g2.csv; mkdir -p gd; touch gd/x.txt gd/y.txt gd/z.log
+%%
+x=5; echo $x; echo "$x"; echo '$x'; echo ${x}
+%%
+x=hola; y="$x mundo"; echo "$y"; echo ${#y}
+%%
+a=1 b=2; echo $a$b
+%%
+x=$(wc -l < g1); echo $x
+%%
+x=`cat g1 | wc -l`; echo "líneas: $x"
+%%
+echo $(echo $(echo anidado))
+%%
+echo "$(printf 'a\nb\n')"; echo $(printf 'a\nb\n')
+%%
+echo $((3 + 4)) $((10 / 3)) $((10 % 3)) $((2 ** 10)) $((-7 / 2)) $((1 << 4))
+%%
+i=5; echo $((i * 2)) $((i++)) $i $((++i)) $((i += 10)) $i
+%%
+echo $(( (1 + 2) * 3 )) $(( 5 > 3 && 2 > 1 )) $(( 0 ? 7 : 9 )) $(( 0x1f )) $(( 010 )) $(( 2#101 ))
+%%
+n=7; (( n > 5 )) && echo grande; (( n < 5 )) || echo no-pequeño
+%%
+let a=3*4 b=a+1; echo $a $b
+%%
+if [ -f g1 ]; then echo si; else echo no; fi
+%%
+if [ -d nada ]; then echo uno; elif [ -d gd ]; then echo dos; else echo tres; fi
+%%
+for i in 1 2 3; do echo "n=$i"; done
+%%
+for f in gd/*.txt; do echo "fichero $f"; done
+%%
+for w in $(cat g1); do echo "[$w]"; done
+%%
+for ((i = 0; i < 5; i++)); do printf '%d ' $i; done; echo
+%%
+n=0; while [ $n -lt 4 ]; do n=$((n + 1)); echo $n; done
+%%
+n=3; until [ $n -eq 0 ]; do echo $n; n=$((n - 1)); done
+%%
+while read l; do echo "línea: $l"; done < g1
+%%
+while IFS=, read k v; do echo "$v-$k"; done < g2.csv
+%%
+cat g1 | while read a b; do echo "$b|$a"; done
+%%
+for i in 1 2 3 4 5 6; do if [ $i -eq 2 ]; then continue; fi; if [ $i -eq 5 ]; then break; fi; echo $i; done
+%%
+for i in 1 2; do for j in a b c; do [ $j = b ] && continue 2; echo $i$j; done; done
+%%
+case ventas.csv in *.csv) echo csv;; *.txt) echo txt;; *) echo otro;; esac
+%%
+for x in a1 B2 c 42 -h; do case $x in [a-z][0-9]) echo "minúscula $x";; [A-Z]*) echo "mayúscula $x";; *[0-9]) echo "número $x";; -h|--help) echo ayuda;; *) echo "otro $x";; esac; done
+%%
+saluda() { echo "hola $1, tienes $# argumentos"; }; saluda ana b c
+%%
+function suma { echo $(( $1 + $2 )); }; suma 3 4; r=$(suma 10 20); echo "r=$r"
+%%
+f() { local x=dentro; echo $x; return 3; }; x=fuera; f; echo $? $x
+%%
+fact() { if [ $1 -le 1 ]; then echo 1; else echo $(( $1 * $(fact $(( $1 - 1 ))) )); fi; }; fact 10
+%%
+args() { for a in "$@"; do echo "<$a>"; done; }; args "a b" c "" d
+%%
+args() { echo $#; echo "$*"; }; args 1 "2 3" 4
+%%
+set -- x y z; echo $1 $3 $#; shift; echo $@; shift 2; echo $#
+%%
+x=; echo "${x:-vacío}" "${y-sin}" "${x:=puesto}" $x
+%%
+z=valor; echo "${z:+hay}" "${nada:+no}" ${#z}
+%%
+f=/ruta/a/fichero.tar.gz; echo ${f##*/} ${f#*/} ${f%.gz} ${f%%.*} ${f%/*}
+%%
+s="hola mundo hola"; echo ${s/hola/adiós} ${s//hola/adiós} ${s/#hola/X} ${s/%hola/Y}
+%%
+s=Hola; echo ${s^^} ${s,,} ${s:1} ${s:1:2} ${s: -2}
+%%
+a=(uno dos tres); echo ${a[0]} ${a[2]} ${#a[@]}; echo "${a[@]}"
+%%
+a=(x y); a+=(z); a[5]=w; echo ${#a[@]} ${!a[@]} ${a[@]}
+%%
+a=(1 2 3 4); s=0; for v in "${a[@]}"; do s=$((s + v)); done; echo $s
+%%
+declare -A c; c[rojo]=1; c[azul]=2; c[rojo]=$((c[rojo] + 5)); echo ${c[rojo]} ${c[azul]} ${#c[@]}
+%%
+echo {1..5}; echo {a..e}; echo x{a,b,c}y; echo {01..03}; echo {1..10..3}
+%%
+echo a{b,c{d,e}}f
+%%
+[ abc = abc ] && echo igual; [ abc != abd ] && echo distinto; [ -z "" ] && echo vacío; [ -n x ] && echo lleno
+%%
+[ 3 -gt 2 -a 1 -lt 2 ] && echo ambos; [ ! -f nada ] && echo no-existe; test -e g1 && echo existe
+%%
+[[ hola == h* ]] && echo empieza; [[ $x == "" ]] && echo vacía; [[ abc < abd ]] && echo menor
+%%
+[[ "fecha 2026-12-21" =~ ([0-9]+)-([0-9]+)-([0-9]+) ]] && echo ${BASH_REMATCH[1]} ${BASH_REMATCH[3]}
+%%
+[[ -f g1 && ! -d g1 ]] && echo fichero; [[ 10 -gt 9 || 1 -eq 2 ]] && echo vale
+%%
+x=3; [[ $x -eq 3 ]] && echo tres
+%%
+echo uno; false; echo $?; true; echo $?
+%%
+false || echo falló && echo luego; true && false || echo otro
+%%
+! false && echo negado
+%%
+{ echo a; echo b; } | wc -l
+%%
+(echo sub; exit 3); echo $?
+%%
+x=1; (x=2; echo $x); echo $x
+%%
+for i in 3 1 2; do echo $i; done | sort
+%%
+for i in 1 2 3; do echo l$i; done > g3; cat g3; wc -l < g3
+%%
+{ echo uno; echo dos; } > g4; echo tres >> g4; cat g4
+%%
+cat <<EOF
+hola $USER
+suma: $((1 + 1))
+EOF
+%%
+cat <<'EOF'
+sin $expandir
+EOF
+%%
+wc -w <<< "uno dos tres"
+%%
+read a b <<< "x y z"; echo "$a / $b"
+%%
+tr a-z A-Z <<EOF
+minúsculas
+EOF
+%%
+IFS=: read -r u x id resto <<< "root:x:0:0:root:/root:/bin/bash"; echo $u $id
+%%
+s="a:b:c"; IFS=:; set -- $s; echo $# $2; IFS=' '
+%%
+x="  espacios   por   medio  "; echo $x; echo "$x"
+%%
+printf '%s=%d\n' a 1 b 2
+%%
+printf '%05.1f|%x|%o|%X|%e\n' 3.14159 255 8 255 12345.678
+%%
+printf '%-5s|%5s|%.2s|%c\n' ab cd efgh xyz
+%%
+printf '%3d%%\n' 7; printf 'sin args\n'; printf '%s\n'
+%%
+printf -v v '%03d' 5; echo $v
+%%
+echo -e 'a\tb\nc'; echo -n sin-salto; echo
+%%
+echo "a" 'b' c\ d "e\"f"
+%%
+x=dentro; echo "comillas $x" 'simples $x' "\$x" "\\"
+%%
+echo $HOME ~ ~/algo
+%%
+echo gd/*.txt; echo gd/*.nada; echo "gd/*"
+%%
+v=$(ls gd | wc -l); echo "$v ficheros"
+%%
+export V=1; bash -c 'echo "V=$V"'
+%%
+bash -c 'echo $0 $1 $2' cero uno dos
+%%
+printf 'echo desde el guion $1\nexit 4\n' > g5.sh; bash g5.sh arg; echo $?
+%%
+printf 'x=fuente\n' > g6.sh; . ./g6.sh; echo $x
+%%
+type cd | head -n 1; type -t echo
+%%
+basename /a/b/c.txt; basename /a/b/c.txt .txt; dirname /a/b/c.txt; dirname c.txt
+%%
+x=5; eval 'y=$((x * 2))'; echo $y
+%%
+f() { echo "func $FUNCNAME"; }; unset -f f; f 2>/dev/null || echo borrada
+%%
+x=1; unset x; echo "[${x-no}]"
+%%
+set -e; false; echo no-sale
+%%
+set -u; echo ${nada:-ok}
+%%
+i=0; while true; do i=$((i + 1)); [ $i -ge 1000 ] && break; done; echo $i
+%%
+s=0; for i in $(seq 1 100); do s=$((s + i)); done; echo $s
+%%
+for f in g1 g2.csv; do echo "$f: $(wc -l < $f)"; done
+%%
+n=$(grep -c o g1); if [ "$n" -gt 1 ]; then echo "muchas: $n"; fi
+%%
+cuenta=0; while read l; do case "$l" in *o*) cuenta=$((cuenta + 1));; esac; done < g1; echo $cuenta
+%%
+total=0; while IFS=, read k v; do total=$((total + v)); done < g2.csv; echo total=$total
+%%
+mayor() { [ $1 -gt $2 ] && echo $1 || echo $2; }; mayor 3 9; mayor 9 3
+%%
+x=$(false); echo $?; x=$(true); echo $?
+%%
+echo "a b" | { read x y; echo "$y $x"; }
+%%
+echo antes; ls nada 2>/dev/null; echo después $?
+%%
+echo error >&2; echo bien
+%%
+cat g1 | head -n 1 | tr a-z A-Z
+%%
+x="uno"; x+=" dos"; echo $x
+%%
+declare -i n=3; n+=4; echo $n
+%%
+readonly R=1; R=2 2>/dev/null; echo $R
+%%
+a=(z b a); for i in "${!a[@]}"; do echo "$i ${a[$i]}"; done
+%%
+str="a,b,,c"; IFS=, read -ra partes <<< "$str"; echo ${#partes[@]} "${partes[3]}"
+%%
+mapfile -t ls < g1; echo ${#ls[@]} "${ls[2]}"
+%%
+x=10; while (( x > 0 )); do (( x -= 3 )); done; echo $x
+%%
+getopts_prueba() { while getopts "ab:" o; do case $o in a) echo opción-a;; b) echo "b=$OPTARG";; esac; done; }; getopts_prueba -a -b valor
+%%
+echo $(( $(echo 6) * 7 ))
+%%
+v=( $(echo "1 2 3") ); echo ${#v[@]}
+%%
+case "hola" in h?la) echo patrón;; esac; case x in [!a-c]) echo fuera;; esac
+%%
+if grep -q dos g1; then echo encontrado; fi
+%%
+if ! grep -q nada g1; then echo no-está; fi
+%%
+grep -c . g1 > /dev/null && echo silencio
+%%
+cd gd && ls && cd ..
+%%
+(cd gd; echo *.txt)
+%%
+pushd gd > /dev/null; ls | wc -l; popd > /dev/null; ls -d gd
+%%
+echo $(( 7 > 3 ? 100 : 200 ))
+%%
+a=5; b=3; echo "$a + $b = $((a + b))"
+%%
+for i in {1..3}; do echo -n "$i "; done; echo
+%%
+x=abc; echo "${x:0:1}${x: -1}"
+%%
+x=  echo "[$x]"
+%%
+t=$(printf 'a\n\n\n'); echo "[$t]"
+%%
+printf '#!/bin/bash\necho "soy $0 con $#: $*"\n' > g7.sh; ./g7.sh 2>/dev/null; echo $?; chmod +x g7.sh; ./g7.sh a b

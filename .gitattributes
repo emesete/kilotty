@@ -1,0 +1,3 @@
+# Los guiones y las pruebas necesitan los saltos de línea de Linux
+* text=auto eol=lf
+*.bat text eol=crlf

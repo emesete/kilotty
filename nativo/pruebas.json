@@ -1,0 +1,3862 @@
+[
+ {
+  "l": "seq 1 20000 > n",
+  "out": "",
+  "st": 0
+ },
+ {
+  "l": "seq 1 3000 | tr 0-9 a-j > w",
+  "out": "",
+  "st": 0
+ },
+ {
+  "l": "seq 5 7 50000 | tr 13579 ' ,:a\\n' > t",
+  "out": "",
+  "st": 0
+ },
+ {
+  "l": "printf 'b\\na\\nb\\nb\\nc\\n\\nc' > u",
+  "out": "",
+  "st": 0
+ },
+ {
+  "l": "echo -n sin-salto > s",
+  "out": "",
+  "st": 0
+ },
+ {
+  "l": "cat n | wc -l",
+  "out": "20000\n",
+  "st": 0
+ },
+ {
+  "l": "wc n",
+  "out": " 20000  20000 108894 n\n",
+  "st": 0
+ },
+ {
+  "l": "wc -l n",
+  "out": "20000 n\n",
+  "st": 0
+ },
+ {
+  "l": "wc -w w",
+  "out": "3000 w\n",
+  "st": 0
+ },
+ {
+  "l": "wc -c < n",
+  "out": "108894\n",
+  "st": 0
+ },
+ {
+  "l": "wc < t",
+  "out": "10001  9968 41272\n",
+  "st": 0
+ },
+ {
+  "l": "cat n w | wc",
+  "out": "  23000   23000  122787\n",
+  "st": 0
+ },
+ {
+  "l": "cat s",
+  "out": "sin-salto",
+  "st": 0
+ },
+ {
+  "l": "cat s s n | tail -n 2",
+  "out": "19999\n20000\n",
+  "st": 0
+ },
+ {
+  "l": "cat nada; echo $?",
+  "out": "1\n",
+  "st": 0
+ },
+ {
+  "l": "head n",
+  "out": "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n",
+  "st": 0
+ },
+ {
+  "l": "head -n 3 n",
+  "out": "1\n2\n3\n",
+  "st": 0
+ },
+ {
+  "l": "head -3 w",
+  "out": "b\nc\nd\n",
+  "st": 0
+ },
+ {
+  "l": "head -c 100 n",
+  "out": "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n15\n16\n17\n18\n19\n20\n21\n22\n23\n24\n25\n26\n27\n28\n29\n30\n31\n32\n33\n34\n35\n36\n3",
+  "st": 0
+ },
+ {
+  "l": "head -n -19995 n",
+  "out": "1\n2\n3\n4\n5\n",
+  "st": 0
+ },
+ {
+  "l": "head -c -5 s",
+  "out": "sin-",
+  "st": 0
+ },
+ {
+  "l": "tail -n 5 n",
+  "out": "19996\n19997\n19998\n19999\n20000\n",
+  "st": 0
+ },
+ {
+  "l": "tail -c 20 n",
+  "out": "7\n19998\n19999\n20000\n",
+  "st": 0
+ },
+ {
+  "l": "tail -n +19995 n",
+  "out": "19995\n19996\n19997\n19998\n19999\n20000\n",
+  "st": 0
+ },
+ {
+  "l": "tail -c +3 s",
+  "out": "n-salto",
+  "st": 0
+ },
+ {
+  "l": "tail -n 1 s",
+  "out": "sin-salto",
+  "st": 0
+ },
+ {
+  "l": "grep 7 n | wc -l",
+  "out": "6878\n",
+  "st": 0
+ },
+ {
+  "l": "grep -c 77 n",
+  "out": "560\n",
+  "st": 0
+ },
+ {
+  "l": "grep -v 1 n | head",
+  "out": "2\n3\n4\n5\n6\n7\n8\n9\n20\n22\n",
+  "st": 0
+ },
+ {
+  "l": "grep -n 999 n | tail -n 3",
+  "out": "19997:19997\n19998:19998\n19999:19999\n",
+  "st": 0
+ },
+ {
+  "l": "grep '^1.*9$' n | wc -l",
+  "out": "1111\n",
+  "st": 0
+ },
+ {
+  "l": "grep -i ABC w | head",
+  "out": "babc\ncabc\n",
+  "st": 0
+ },
+ {
+  "l": "grep 'a[bc]*d' w | head -n 3",
+  "out": "bad\ncad\ndad\n",
+  "st": 0
+ },
+ {
+  "l": "grep -c x n; echo $?",
+  "out": "0\n1\n",
+  "st": 0
+ },
+ {
+  "l": "grep -E 'a+b' w | head -n 3",
+  "out": "bab\ncab\ndab\n",
+  "st": 0
+ },
+ {
+  "l": "grep 'j\\?a$' w | wc -l",
+  "out": "300\n",
+  "st": 0
+ },
+ {
+  "l": "grep -F '.' t | head -n 2",
+  "out": "",
+  "st": 0
+ },
+ {
+  "l": "grep '[[:digit:]][[:digit:]]' t | wc -l",
+  "out": "4104\n",
+  "st": 0
+ },
+ {
+  "l": "grep '^$' u | wc -l",
+  "out": "1\n",
+  "st": 0
+ },
+ {
+  "l": "grep -c '' s",
+  "out": "1\n",
+  "st": 0
+ },
+ {
+  "l": "grep -q 5 n && echo si",
+  "out": "si\n",
+  "st": 0
+ },
+ {
+  "l": "sort w | head",
+  "out": "b\nba\nbaa\nbaaa\nbaab\nbaac\nbaad\nbaae\nbaaf\nbaag\n",
+  "st": 0
+ },
+ {
+  "l": "sort -r n | head -n 3",
+  "out": "9999\n9998\n9997\n",
+  "st": 0
+ },
+ {
+  "l": "sort -n t | head -n 5",
+  "out": "\n\n\n\n\n",
+  "st": 0
+ },
+ {
+  "l": "sort -u w | wc -l",
+  "out": "3000\n",
+  "st": 0
+ },
+ {
+  "l": "sort n | tail -n 2",
+  "out": "9998\n9999\n",
+  "st": 0
+ },
+ {
+  "l": "sort -rn n | head -n 3",
+  "out": "20000\n19999\n19998\n",
+  "st": 0
+ },
+ {
+  "l": "sort u",
+  "out": "\na\nb\nb\nb\nc\nc\n",
+  "st": 0
+ },
+ {
+  "l": "sort -n n | md5sum",
+  "out": "e071f707df7bbeee2a6a1eb48011ddd0  -\n",
+  "st": 0
+ },
+ {
+  "l": "sort -u u",
+  "out": "\na\nb\nc\n",
+  "st": 0
+ },
+ {
+  "l": "sort s u",
+  "out": "\na\nb\nb\nb\nc\nc\nsin-salto\n",
+  "st": 0
+ },
+ {
+  "l": "sort w | uniq | wc -l",
+  "out": "3000\n",
+  "st": 0
+ },
+ {
+  "l": "sort w | uniq -c | sort -rn | head",
+  "out": "      1 jjj\n      1 jji\n      1 jjh\n      1 jjg\n      1 jjf\n      1 jje\n      1 jjd\n      1 jjc\n      1 jjb\n      1 jja\n",
+  "st": 0
+ },
+ {
+  "l": "uniq u",
+  "out": "b\na\nb\nc\n\nc\n",
+  "st": 0
+ },
+ {
+  "l": "uniq -c u",
+  "out": "      1 b\n      1 a\n      2 b\n      1 c\n      1 \n      1 c\n",
+  "st": 0
+ },
+ {
+  "l": "uniq -d u",
+  "out": "b\n",
+  "st": 0
+ },
+ {
+  "l": "uniq -u u",
+  "out": "b\na\nc\n\nc\n",
+  "st": 0
+ },
+ {
+  "l": "cut -c 1-3 w | head",
+  "out": "b\nc\nd\ne\nf\ng\nh\ni\nj\nba\n",
+  "st": 0
+ },
+ {
+  "l": "cut -d a -f 2 w | head",
+  "out": "b\nc\nd\ne\nf\ng\nh\ni\nj\n\n",
+  "st": 0
+ },
+ {
+  "l": "cut -d ' ' -f 1,3 t | head",
+  "out": ":\n\n\n\n26\n,,\n40\n4a\n:4\n6\n",
+  "st": 0
+ },
+ {
+  "l": "cut -d , -f 2- t | head -n 4",
+  "out": ":\n 2\n \n\n",
+  "st": 0
+ },
+ {
+  "l": "cut -d : -s -f 1 t | head -n 3",
+  "out": "\n\na\n",
+  "st": 0
+ },
+ {
+  "l": "cut -b 2,4-5 n | tail -n 3",
+  "out": "998\n999\n000\n",
+  "st": 0
+ },
+ {
+  "l": "tr a-z A-Z < w | head -n 3",
+  "out": "B\nC\nD\n",
+  "st": 0
+ },
+ {
+  "l": "tr -d 0 < n | tail -n 2",
+  "out": "19999\n2\n",
+  "st": 0
+ },
+ {
+  "l": "tr -s 0 < n | tail -n 3",
+  "out": "19998\n19999\n20\n",
+  "st": 0
+ },
+ {
+  "l": "tr -dc 'a-c\\n' < w | head",
+  "out": "b\nc\n\n\n\n\n\n\n\nba\n",
+  "st": 0
+ },
+ {
+  "l": "tr -s '\\n' < u",
+  "out": "b\na\nb\nb\nc\nc",
+  "st": 0
+ },
+ {
+  "l": "tr '[:lower:]' '[:upper:]' < w | tail -n 2",
+  "out": "CJJJ\nDAAA\n",
+  "st": 0
+ },
+ {
+  "l": "echo hola mundo | tr -d ' ' | wc -c",
+  "out": "10\n",
+  "st": 0
+ },
+ {
+  "l": "md5sum n w",
+  "out": "e071f707df7bbeee2a6a1eb48011ddd0  n\n46af84f8a88afe036186f1b015e6ecba  w\n",
+  "st": 0
+ },
+ {
+  "l": "sha256sum n",
+  "out": "f6351f5ead9a700e34275480b3856ea738122a7c57bdeb744a631251c069587a  n\n",
+  "st": 0
+ },
+ {
+  "l": "cat n | md5sum",
+  "out": "e071f707df7bbeee2a6a1eb48011ddd0  -\n",
+  "st": 0
+ },
+ {
+  "l": "md5sum < w",
+  "out": "46af84f8a88afe036186f1b015e6ecba  -\n",
+  "st": 0
+ },
+ {
+  "l": "md5sum nada; echo $?",
+  "out": "1\n",
+  "st": 0
+ },
+ {
+  "l": "seq 3",
+  "out": "1\n2\n3\n",
+  "st": 0
+ },
+ {
+  "l": "seq 2 5",
+  "out": "2\n3\n4\n5\n",
+  "st": 0
+ },
+ {
+  "l": "seq 10 -3 -20",
+  "out": "10\n7\n4\n1\n-2\n-5\n-8\n-11\n-14\n-17\n-20\n",
+  "st": 0
+ },
+ {
+  "l": "seq -5 5 | tr '\\n' ' '",
+  "out": "-5 -4 -3 -2 -1 0 1 2 3 4 5 ",
+  "st": 0
+ },
+ {
+  "l": "seq 98 103",
+  "out": "98\n99\n100\n101\n102\n103\n",
+  "st": 0
+ },
+ {
+  "l": "seq 5 1",
+  "out": "",
+  "st": 0
+ },
+ {
+  "l": "seq 0 25 1000 | tail -n 3",
+  "out": "950\n975\n1000\n",
+  "st": 0
+ },
+ {
+  "l": "echo hola | tr a-z A-Z",
+  "out": "HOLA\n",
+  "st": 0
+ },
+ {
+  "l": "echo -n abc | wc -c",
+  "out": "3\n",
+  "st": 0
+ },
+ {
+  "l": "echo -e 'a\\tb' | cut -f 2",
+  "out": "b\n",
+  "st": 0
+ },
+ {
+  "l": "mkdir d; cd d; pwd | tr / '\\n' | tail -n 1; touch x y; ls; cd ..; ls",
+  "out": "d\nx\ny\nd\nn\ns\nt\nu\nw\n",
+  "st": 0
+ },
+ {
+  "l": "cp n d/m; md5sum d/m",
+  "out": "e071f707df7bbeee2a6a1eb48011ddd0  d/m\n",
+  "st": 0
+ },
+ {
+  "l": "mv d/m k; ls d; md5sum k",
+  "out": "x\ny\ne071f707df7bbeee2a6a1eb48011ddd0  k\n",
+  "st": 0
+ },
+ {
+  "l": "rm -r d; ls",
+  "out": "k\nn\ns\nt\nu\nw\n",
+  "st": 0
+ },
+ {
+  "l": "cat n w | sort | uniq -c | wc -l",
+  "out": "23000\n",
+  "st": 0
+ },
+ {
+  "l": "head -c 1000 /dev/zero | wc -c",
+  "out": "1000\n",
+  "st": 0
+ },
+ {
+  "l": "head -c 5000 /dev/urandom | wc -c",
+  "out": "5000\n",
+  "st": 0
+ },
+ {
+  "l": "echo uno > f; echo dos >> f; cat f",
+  "out": "uno\ndos\n",
+  "st": 0
+ },
+ {
+  "l": "cat f n > g; wc -l g",
+  "out": "20002 g\n",
+  "st": 0
+ },
+ {
+  "l": "sort f > f; wc -c f",
+  "out": "0 f\n",
+  "st": 0
+ },
+ {
+  "l": "ls nada; echo $?",
+  "out": "2\n",
+  "st": 0
+ },
+ {
+  "l": "false || echo fallo",
+  "out": "fallo\n",
+  "st": 0
+ },
+ {
+  "l": "true && echo bien",
+  "out": "bien\n",
+  "st": 0
+ },
+ {
+  "l": "cd nada; echo $?",
+  "out": "1\n",
+  "st": 0
+ },
+ {
+  "l": "grep 1 nada; echo $?",
+  "out": "2\n",
+  "st": 0
+ },
+ {
+  "l": "sed -n 5p n",
+  "out": "5\n",
+  "st": 0
+ },
+ {
+  "l": "sed 3q n",
+  "out": "1\n2\n3\n",
+  "st": 0
+ },
+ {
+  "l": "sed -n '$=' n",
+  "out": "20000\n",
+  "st": 0
+ },
+ {
+  "l": "sed 1d u",
+  "out": "a\nb\nb\nc\n\nc",
+  "st": 0
+ },
+ {
+  "l": "sed '$d' u",
+  "out": "b\na\nb\nb\nc\n\n",
+  "st": 0
+ },
+ {
+  "l": "sed -n '10,15p' n",
+  "out": "10\n11\n12\n13\n14\n15\n",
+  "st": 0
+ },
+ {
+  "l": "sed '2,19998d' n",
+  "out": "1\n19999\n20000\n",
+  "st": 0
+ },
+ {
+  "l": "sed -n '/^12/p' n | wc -l",
+  "out": "1111\n",
+  "st": 0
+ },
+ {
+  "l": "sed '/^$/d' u",
+  "out": "b\na\nb\nb\nc\nc",
+  "st": 0
+ },
+ {
+  "l": "sed 's/a/X/' w | head -n 3",
+  "out": "b\nc\nd\n",
+  "st": 0
+ },
+ {
+  "l": "sed 's/a/X/g' w | tail -n 3",
+  "out": "cjji\ncjjj\ndXXX\n",
+  "st": 0
+ },
+ {
+  "l": "sed 's/b/[&]/2' w | sed -n '100,103p'",
+  "out": "baa\nba[b]\nbac\nbad\n",
+  "st": 0
+ },
+ {
+  "l": "sed -E 's/([a-c])([d-f])/\\2\\1/g' w | md5sum",
+  "out": "268e1f1a3ea7682375a5fb812f114d3e  -\n",
+  "st": 0
+ },
+ {
+  "l": "sed 's/\\(.\\)\\(.\\)/\\2\\1/' w | head",
+  "out": "b\nc\nd\ne\nf\ng\nh\ni\nj\nab\n",
+  "st": 0
+ },
+ {
+  "l": "sed 's/^/> /' u",
+  "out": "> b\n> a\n> b\n> b\n> c\n> \n> c",
+  "st": 0
+ },
+ {
+  "l": "sed 's/$/;/' u",
+  "out": "b;\na;\nb;\nb;\nc;\n;\nc;",
+  "st": 0
+ },
+ {
+  "l": "sed -n 's/9$/nueve/p' n | head -n 3",
+  "out": "nueve\n1nueve\n2nueve\n",
+  "st": 0
+ },
+ {
+  "l": "sed 's/x*/-/g' u",
+  "out": "-b-\n-a-\n-b-\n-b-\n-c-\n-\n-c-",
+  "st": 0
+ },
+ {
+  "l": "sed 'y/abc/ABC/' w | head -n 4",
+  "out": "B\nC\nd\ne\n",
+  "st": 0
+ },
+ {
+  "l": "sed '2i\\insertada' u",
+  "out": "b\ninsertada\na\nb\nb\nc\n\nc",
+  "st": 0
+ },
+ {
+  "l": "sed '$a fin' u",
+  "out": "b\na\nb\nb\nc\n\nc\nfin\n",
+  "st": 0
+ },
+ {
+  "l": "sed '1~3d' n | head",
+  "out": "2\n3\n5\n6\n8\n9\n11\n12\n14\n15\n",
+  "st": 0
+ },
+ {
+  "l": "sed -n '0~5p' n | head -n 3",
+  "out": "5\n10\n15\n",
+  "st": 0
+ },
+ {
+  "l": "sed -n '/^19/,/^2$/p' n | wc -l",
+  "out": "19982\n",
+  "st": 0
+ },
+ {
+  "l": "sed -n '/7$/,/0$/p' n | head",
+  "out": "7\n8\n9\n10\n17\n18\n19\n20\n27\n28\n",
+  "st": 0
+ },
+ {
+  "l": "sed '/^1/,/5$/d' n | head",
+  "out": "6\n7\n8\n9\n26\n27\n28\n29\n30\n31\n",
+  "st": 0
+ },
+ {
+  "l": "sed -n '/a/!p' w | wc -l",
+  "out": "2277\n",
+  "st": 0
+ },
+ {
+  "l": "sed '/c/{s/c/C/;s/d/D/}' w | md5sum",
+  "out": "a0f691e8d179f0fc967292a49dbefaf4  -\n",
+  "st": 0
+ },
+ {
+  "l": "sed = u",
+  "out": "1\nb\n2\na\n3\nb\n4\nb\n5\nc\n6\n\n7\nc",
+  "st": 0
+ },
+ {
+  "l": "sed -n '$p' s",
+  "out": "sin-salto",
+  "st": 0
+ },
+ {
+  "l": "sed p s",
+  "out": "sin-salto\nsin-salto",
+  "st": 0
+ },
+ {
+  "l": "sed 's/a/b/' s",
+  "out": "sin-sblto",
+  "st": 0
+ },
+ {
+  "l": "sed -e 's/1/one/' -e 's/2/two/' n | head -n 3",
+  "out": "one\ntwo\n3\n",
+  "st": 0
+ },
+ {
+  "l": "sed ':a;s/^a//;ta' w | head -n 3",
+  "out": "b\nc\nd\n",
+  "st": 0
+ },
+ {
+  "l": "sed 's/[0-9]\\{3\\}/<&>/' n | tail -n 2",
+  "out": "<199>99\n<200>00\n",
+  "st": 0
+ },
+ {
+  "l": "sed -E 's/(1|2)+/#/g' n | tail -n 4",
+  "out": "#9997\n#9998\n#9999\n#0000\n",
+  "st": 0
+ },
+ {
+  "l": "sed 's/1\\|3/@/g' n | head -n 4",
+  "out": "@\n2\n@\n4\n",
+  "st": 0
+ },
+ {
+  "l": "echo /a/b/c | sed 's|/|:|g'",
+  "out": ":a:b:c\n",
+  "st": 0
+ },
+ {
+  "l": "echo hola mundo | sed 's/\\w\\+/[&]/g'",
+  "out": "[hola] [mundo]\n",
+  "st": 0
+ },
+ {
+  "l": "echo 'a.b.c' | sed 's/\\./-/2'",
+  "out": "a.b-c\n",
+  "st": 0
+ },
+ {
+  "l": "echo aaa | sed 's/a/b/2g'",
+  "out": "abb\n",
+  "st": 0
+ },
+ {
+  "l": "echo abc | sed 's/b*/x/g'",
+  "out": "xaxcx\n",
+  "st": 0
+ },
+ {
+  "l": "echo hello | sed 's/l*/X/g'",
+  "out": "XhXeXoX\n",
+  "st": 0
+ },
+ {
+  "l": "echo 'one two' | sed -E 's/(\\w+) (\\w+)/\\2 \\1/'",
+  "out": "two one\n",
+  "st": 0
+ },
+ {
+  "l": "sed -n '2{p;q}' n",
+  "out": "2\n",
+  "st": 0
+ },
+ {
+  "l": "sed 'c\\cambiada' u",
+  "out": "cambiada\ncambiada\ncambiada\ncambiada\ncambiada\ncambiada\ncambiada\n",
+  "st": 0
+ },
+ {
+  "l": "sed '/b/c otra' u",
+  "out": "otra\na\notra\notra\nc\n\nc",
+  "st": 0
+ },
+ {
+  "l": "sed '2,4c bloque' n | head -n 3",
+  "out": "1\nbloque\n5\n",
+  "st": 0
+ },
+ {
+  "l": "printf 'x\\ny\\n' > z; sed -i 's/^/#/' z; cat z",
+  "out": "#x\n#y\n",
+  "st": 0
+ },
+ {
+  "l": "sed '5!d' n",
+  "out": "5\n",
+  "st": 0
+ },
+ {
+  "l": "sed -n '/^5/{/0$/p}' n | head -n 3",
+  "out": "50\n500\n510\n",
+  "st": 0
+ },
+ {
+  "l": "sed 's/[aeiou]//g;s/b/B/' w | tail -n 2",
+  "out": "cjjj\nd\n",
+  "st": 0
+ },
+ {
+  "l": "sed -n p nada; echo $?",
+  "out": "2\n",
+  "st": 0
+ },
+ {
+  "l": "sed k n; echo $?",
+  "out": "1\n",
+  "st": 0
+ },
+ {
+  "l": "seq 5 | sed -n '2,4!p'",
+  "out": "1\n5\n",
+  "st": 0
+ },
+ {
+  "l": "seq 10 | sed '0,/3/d'",
+  "out": "4\n5\n6\n7\n8\n9\n10\n",
+  "st": 0
+ },
+ {
+  "l": "seq 10 | sed -n '/2/,4p'",
+  "out": "2\n3\n4\n",
+  "st": 0
+ },
+ {
+  "l": "seq 10 | sed -n '3,/[0-9]/p'",
+  "out": "3\n4\n",
+  "st": 0
+ },
+ {
+  "l": "seq 10 | sed -n '$!{$!p}' | wc -l",
+  "out": "9\n",
+  "st": 0
+ },
+ {
+  "l": "seq 20 | sed -n '/1/,/3/{/2/p}'",
+  "out": "2\n12\n20\n",
+  "st": 0
+ },
+ {
+  "l": "seq 12 | sed -E 's/^(1)?([0-9])$/[\\1|\\2]/'",
+  "out": "[|1]\n[|2]\n[|3]\n[|4]\n[|5]\n[|6]\n[|7]\n[|8]\n[|9]\n[1|0]\n[1|1]\n[1|2]\n",
+  "st": 0
+ },
+ {
+  "l": "seq 3 | sed 's/2/dos\\nlinea/'",
+  "out": "1\ndos\nlinea\n3\n",
+  "st": 0
+ },
+ {
+  "l": "sed -n '/a\\{2,\\}/p' w | head -n 3",
+  "out": "baa\ncaa\ndaa\n",
+  "st": 0
+ },
+ {
+  "l": "sed 's/\\(a\\|b\\)\\{2\\}/<\\1>/g' w | head -n 40 | tail -n 3",
+  "out": "di\ndj\nea\n",
+  "st": 0
+ },
+ {
+  "l": "cat n | sed -n '/^\\(1\\)\\(2\\)$/p'",
+  "out": "12\n",
+  "st": 0
+ },
+ {
+  "l": "sed -E 's/^.{3}$/tres/' n | sed -n '99,101p'",
+  "out": "99\ntres\ntres\n",
+  "st": 0
+ },
+ {
+  "l": "seq 1 7 20000 | sed 's/\\(.\\)$/ \\1.5 x\\1/' > d",
+  "out": "",
+  "st": 0
+ },
+ {
+  "l": "seq 1 3 9000 | sed 's/\\(.\\)\\(.\\)/\\1,\\2,/' > c",
+  "out": "",
+  "st": 0
+ },
+ {
+  "l": "seq 1 2000 | sed 's/\\(.\\)$/.\\1/' > f",
+  "out": "",
+  "st": 0
+ },
+ {
+  "l": "awk '{print $1}' t | tail -n 5",
+  "out": "4\n\n\n\n\n",
+  "st": 0
+ },
+ {
+  "l": "awk '{print $2, $1}' d | tail -n 5",
+  "out": "2.5 1997\n9.5 1997\n6.5 1998\n3.5 1999\n0.5 2000\n",
+  "st": 0
+ },
+ {
+  "l": "awk -F, '{print $2}' c | tail -n 5",
+  "out": "9\n9\n9\n9\n9\n",
+  "st": 0
+ },
+ {
+  "l": "awk -F, '$3 != \"\"' c | head -n 20",
+  "out": "1,0,0\n1,0,3\n1,0,6\n1,0,9\n1,1,2\n1,1,5\n1,1,8\n1,2,1\n1,2,4\n1,2,7\n1,3,0\n1,3,3\n1,3,6\n1,3,9\n1,4,2\n1,4,5\n1,4,8\n1,5,1\n1,5,4\n1,5,7\n",
+  "st": 0
+ },
+ {
+  "l": "awk 'NR % 1000 == 0' n",
+  "out": "1000\n2000\n3000\n4000\n5000\n6000\n7000\n8000\n9000\n10000\n11000\n12000\n13000\n14000\n15000\n16000\n17000\n18000\n19000\n20000\n",
+  "st": 0
+ },
+ {
+  "l": "awk 'NR==5, NR==8' n",
+  "out": "5\n6\n7\n8\n",
+  "st": 0
+ },
+ {
+  "l": "awk '/77/' n | head -n 5",
+  "out": "77\n177\n277\n377\n477\n",
+  "st": 0
+ },
+ {
+  "l": "awk '$1 > 19990' n",
+  "out": "19991\n19992\n19993\n19994\n19995\n19996\n19997\n19998\n19999\n20000\n",
+  "st": 0
+ },
+ {
+  "l": "awk '{s += $1} END {print s}' n",
+  "out": "200010000\n",
+  "st": 0
+ },
+ {
+  "l": "awk '{s += $1} END {print s, NR, s/NR}' f",
+  "out": "200100 2000 100.05\n",
+  "st": 0
+ },
+ {
+  "l": "awk 'END {print NR}' w",
+  "out": "3000\n",
+  "st": 0
+ },
+ {
+  "l": "awk '{print length($0)}' w | tail -n 3",
+  "out": "4\n4\n4\n",
+  "st": 0
+ },
+ {
+  "l": "awk '{printf \"%5.2f|%-6s|%d\\n\", $1/7, $1, $1 * 3}' n | tail -n 4",
+  "out": "2856.71|19997 |59991\n2856.86|19998 |59994\n2857.00|19999 |59997\n2857.14|20000 |60000\n",
+  "st": 0
+ },
+ {
+  "l": "awk '{print toupper($0)}' w | head -n 3",
+  "out": "B\nC\nD\n",
+  "st": 0
+ },
+ {
+  "l": "awk '{print substr($0, 2, 3)}' w | tail -n 3",
+  "out": "jji\njjj\naaa\n",
+  "st": 0
+ },
+ {
+  "l": "awk '{print index($0, \"c\")}' w | sort | uniq -c",
+  "out": "   1458 0\n   1111 1\n    188 2\n    162 3\n     81 4\n",
+  "st": 0
+ },
+ {
+  "l": "awk 'BEGIN {print \"hola\"} {n++} END {print n \" lineas\"}' w",
+  "out": "hola\n3000 lineas\n",
+  "st": 0
+ },
+ {
+  "l": "awk -v x=10 '$1 < x' n",
+  "out": "1\n2\n3\n4\n5\n6\n7\n8\n9\n",
+  "st": 0
+ },
+ {
+  "l": "awk 'BEGIN {FS=\":\"} {print NF}' t | sort | uniq -c",
+  "out": "   1089 0\n   6429 1\n   2133 2\n    326 3\n     23 4\n      1 5\n",
+  "st": 0
+ },
+ {
+  "l": "awk '{print NF}' d | sort | uniq -c",
+  "out": "      2 2\n   2856 3\n",
+  "st": 0
+ },
+ {
+  "l": "awk '{print $NF}' d | tail -n 3",
+  "out": "x6\nx3\nx0\n",
+  "st": 0
+ },
+ {
+  "l": "awk '$1 ~ /^1.*1$/ {c++} END {print c}' n",
+  "out": "1111\n",
+  "st": 0
+ },
+ {
+  "l": "awk '!/a/' w | wc -l",
+  "out": "2277\n",
+  "st": 0
+ },
+ {
+  "l": "awk 'length > 3 && /b/ || NR < 3' w | head",
+  "out": "b\nc\nbaaa\nbaab\nbaac\nbaad\nbaae\nbaaf\nbaag\nbaah\n",
+  "st": 0
+ },
+ {
+  "l": "awk '{ x = $1 * 2; if (x > 39990) print x; else if (x == 4) print \"cuatro\" }' n",
+  "out": "cuatro\n39992\n39994\n39996\n39998\n40000\n",
+  "st": 0
+ },
+ {
+  "l": "awk '{ for (i = NF; i > 0; i--) printf \"%s%s\", $i, (i > 1 ? OFS : ORS) }' d | head -n 5",
+  "out": "x1 1.5\nx8 8.5\nx5 5.5 1\nx2 2.5 2\nx9 9.5 2\n",
+  "st": 0
+ },
+ {
+  "l": "awk 'NR > 3 {exit} {print}' n",
+  "out": "1\n2\n3\n",
+  "st": 0
+ },
+ {
+  "l": "awk '{print} NR == 3 {exit} END {print \"fin\", NR}' n",
+  "out": "1\n2\n3\nfin 3\n",
+  "st": 0
+ },
+ {
+  "l": "awk '{print $1 + 0.1}' f | tail -n 3",
+  "out": "199.9\n200\n200.1\n",
+  "st": 0
+ },
+ {
+  "l": "awk '{printf \"%e %g %G %.3s %c\\n\", $1, $1 / 3, $1 * 1e10, \"abcdef\", 65 + NR % 26}' f | tail -n 5",
+  "out": "1.996000e+02 66.5333 1.996E+12 abc U\n1.997000e+02 66.5667 1.997E+12 abc V\n1.998000e+02 66.6 1.998E+12 abc W\n1.999000e+02 66.6333 1.999E+12 abc X\n2.000000e+02 66.6667 2E+12 abc Y\n",
+  "st": 0
+ },
+ {
+  "l": "awk 'BEGIN {OFS=\"-\"} {print $1, $2}' d | head -n 3",
+  "out": "1.5-x1\n8.5-x8\n1-5.5\n",
+  "st": 0
+ },
+ {
+  "l": "awk '{s += $1 * $1} END {printf \"%.10g\\n\", s}' f",
+  "out": "26686670\n",
+  "st": 0
+ },
+ {
+  "l": "awk '/^1/,/^2/' f | head -n 30 | tail -n 3",
+  "out": "11.6\n11.7\n11.8\n",
+  "st": 0
+ },
+ {
+  "l": "awk 'NR==2,/9$/ {print NR\": \"$0}' n | head -n 12",
+  "out": "2: 2\n3: 3\n4: 4\n5: 5\n6: 6\n7: 7\n8: 8\n9: 9\n",
+  "st": 0
+ },
+ {
+  "l": "awk '{print $1 % 7, int($1 / 7), -$1}' n | tail -n 2",
+  "out": "0 2857 -19999\n1 2857 -20000\n",
+  "st": 0
+ },
+ {
+  "l": "awk '{ print 2^10, 3^-1, 10 % 3 }' u",
+  "out": "1024 0.333333 1\n1024 0.333333 1\n1024 0.333333 1\n1024 0.333333 1\n1024 0.333333 1\n1024 0.333333 1\n1024 0.333333 1\n",
+  "st": 0
+ },
+ {
+  "l": "echo '3 4' | awk '{print $1 * $2, $1 / $2, $1 - $2 * 2}'",
+  "out": "12 0.75 -5\n",
+  "st": 0
+ },
+ {
+  "l": "awk '$0 == \"c\"' u",
+  "out": "c\nc\n",
+  "st": 0
+ },
+ {
+  "l": "awk 'BEGIN {x = 5; y = \"abc\"} {print x, y, $0}' u",
+  "out": "5 abc b\n5 abc a\n5 abc b\n5 abc b\n5 abc c\n5 abc \n5 abc c\n",
+  "st": 0
+ },
+ {
+  "l": "awk 'BEGIN { printf \"%d %s\\n\", 42, \"fijo\" }'",
+  "out": "42 fijo\n",
+  "st": 0
+ },
+ {
+  "l": "awk 'BEGIN { print 1/3, 100000 * 100000, 0.1 + 0.2, 1e300 * 10, -0, index(\"abc\", \"\") }'",
+  "out": "0.333333 10000000000 0.3 10000000000000000525047602552044202487044685811081591549158541155118024579889081957863713750804478640437044438328838781769425232353604305756447921847867069828483872009265758037378302337947880900593689532349707999450811190389676408800746527427801424945792587888200568428381156694721963868654594005401600 0 1\n",
+  "st": 0
+ },
+ {
+  "l": "awk '{ print $3 }' u",
+  "out": "\n\n\n\n\n\n\n",
+  "st": 0
+ },
+ {
+  "l": "awk '$5 == 0' u | wc -l",
+  "out": "0\n",
+  "st": 0
+ },
+ {
+  "l": "awk -F 'b+' '{print NF \":\" $1 \",\" $2}' w | head -n 5",
+  "out": "2:,\n1:c,\n1:d,\n1:e,\n1:f,\n",
+  "st": 0
+ },
+ {
+  "l": "awk -F '\\t' '{print $1}' n | head -n 2",
+  "out": "1\n2\n",
+  "st": 0
+ },
+ {
+  "l": "awk '{print $1}' s",
+  "out": "sin-salto\n",
+  "st": 0
+ },
+ {
+  "l": "printf '' | awk '{print} END {print NR}'",
+  "out": "0\n",
+  "st": 0
+ },
+ {
+  "l": "awk '{n += length} END {print n}' n w",
+  "out": "99787\n",
+  "st": 0
+ },
+ {
+  "l": "awk 'NR == 1 {print FILENAME}' n",
+  "out": "n\n",
+  "st": 0
+ },
+ {
+  "l": "awk '{ print ($1 > 5 ? \"g\" : \"p\") }' n | sort | uniq -c",
+  "out": "  19995 g\n      5 p\n",
+  "st": 0
+ },
+ {
+  "l": "awk '{ i = 0; while (i < 2) { print i; i++ } }' u | head -n 4",
+  "out": "0\n1\n0\n1\n",
+  "st": 0
+ },
+ {
+  "l": "awk '{ printf \"%s %5s %-5s| %05d %+d %x %o %X %u %%\\n\", NR, $1, $1, $1, $1, $1, $1, $1, $1 }' n | tail -n 3",
+  "out": "19998 19998 19998| 19998 +19998 4e1e 47036 4E1E 19998 %\n19999 19999 19999| 19999 +19999 4e1f 47037 4E1F 19999 %\n20000 20000 20000| 20000 +20000 4e20 47040 4E20 20000 %\n",
+  "st": 0
+ },
+ {
+  "l": "awk '{ printf(\"%.0f %.1f %.2e\\n\", $1 / 8, $1 / 8, $1 / 8) }' n | head -n 12",
+  "out": "0 0.1 1.25e-01\n0 0.2 2.50e-01\n0 0.4 3.75e-01\n0 0.5 5.00e-01\n1 0.6 6.25e-01\n1 0.8 7.50e-01\n1 0.9 8.75e-01\n1 1.0 1.00e+00\n1 1.1 1.12e+00\n1 1.2 1.25e+00\n1 1.4 1.38e+00\n2 1.5 1.50e+00\n",
+  "st": 0
+ },
+ {
+  "l": "awk 'BEGIN { CONVFMT = \"%.2g\" } { x = $1 / 3; y = x \"\"; print y }' f | head -n 5",
+  "out": "0.033\n0.067\n0.1\n0.13\n0.17\n",
+  "st": 0
+ },
+ {
+  "l": "awk 'BEGIN { OFMT = \"%.2f\" } { print $1 / 3 }' f | head -n 5",
+  "out": "0.03\n0.07\n0.10\n0.13\n0.17\n",
+  "st": 0
+ },
+ {
+  "l": "seq 5 | awk '{ print NR / 2 }' -",
+  "out": "0.5\n1\n1.5\n2\n2.5\n",
+  "st": 0
+ },
+ {
+  "l": "awk '{ sum += $1; cnt++ } END { printf \"%.3f\\n\", sum / cnt }' f",
+  "out": "100.050\n",
+  "st": 0
+ },
+ {
+  "l": "awk '{print $(NF-1)}' d | head -n 3",
+  "out": "1.5\n8.5\n5.5\n",
+  "st": 0
+ },
+ {
+  "l": "awk '/x1/ && !/x11/ {print NR}' d | head",
+  "out": "1\n11\n21\n31\n41\n51\n61\n71\n81\n91\n",
+  "st": 0
+ },
+ {
+  "l": "awk '{ printf \"%s\\n\", $1 == $1 + 0 ? \"num\" : \"txt\" }' t | sort | uniq -c",
+  "out": "   2864 num\n   7137 txt\n",
+  "st": 0
+ },
+ {
+  "l": "awk '$1 == \"1\"' n",
+  "out": "1\n",
+  "st": 0
+ },
+ {
+  "l": "awk '$1 == 1.0' n",
+  "out": "1\n",
+  "st": 0
+ },
+ {
+  "l": "awk '{ print ($1 < $2) }' d | sort | uniq -c",
+  "out": "   2849 0\n      9 1\n",
+  "st": 0
+ },
+ {
+  "l": "awk -F: '{ print $1 $2 }' t | head -n 3",
+  "out": "\n 2\n \n",
+  "st": 0
+ },
+ {
+  "l": "awk '{ print -$1 \"\" }' f | head -n 3",
+  "out": "-0.1\n-0.2\n-0.3\n",
+  "st": 0
+ },
+ {
+  "l": "awk '{print 1e6 * $1}' n | tail -n 1",
+  "out": "20000000000\n",
+  "st": 0
+ },
+ {
+  "l": "awk '{print $1 * 1.1}' n | tail -n 3",
+  "out": "21997.8\n21998.9\n22000\n",
+  "st": 0
+ },
+ {
+  "l": "awk '{print $1}' d | head -n 50 > k; awk 'NR == FNR {a[$1]; next} $1 in a' k d | wc -l",
+  "out": "50\n",
+  "st": 0
+ },
+ {
+  "l": "awk 'NR==FNR{a[$1]; next} !($1 in a)' k d | head -n 3",
+  "out": "35 1.5 x1\n35 8.5 x8\n36 5.5 x5\n",
+  "st": 0
+ },
+ {
+  "l": "awk 'NR == FNR {a[$1] = $3; next} $1 in a {print $0, a[$1]}' d n | head -n 5",
+  "out": "1 x5\n2 x9\n3 x6\n4 x3\n5 x7\n",
+  "st": 0
+ },
+ {
+  "l": "awk 'NR == FNR {a[$1] = $3; next} {print $1, ($1 in a ? a[$1] : \"NA\")}' d n | head -n 10",
+  "out": "1 x5\n2 x9\n3 x6\n4 x3\n5 x7\n6 x4\n7 x8\n8 x5\n9 x9\n10 x6\n",
+  "st": 0
+ },
+ {
+  "l": "awk 'FNR == NR {c[$1 % 10]++; next} {print $1, c[$1 % 10]}' n n | tail -n 3",
+  "out": "19998 2000\n19999 2000\n20000 2000\n",
+  "st": 0
+ },
+ {
+  "l": "awk 'NR == FNR {s += $1; next} {printf \"%.6f\\n\", $1 / s}' n n | tail -n 2",
+  "out": "0.000100\n0.000100\n",
+  "st": 0
+ },
+ {
+  "l": "awk 'NR == FNR {a[$0]; next} $0 in a {print NR, FNR, $0}' u u",
+  "out": "8 1 b\n9 2 a\n10 3 b\n11 4 b\n12 5 c\n13 6 \n14 7 c\n",
+  "st": 0
+ },
+ {
+  "l": "printf '5\\n7' > p; awk 'NR == FNR {a[$1]; next} $1 in a {print FNR, NR}' p n",
+  "out": "5 7\n7 9\n",
+  "st": 0
+ },
+ {
+  "l": ": > e0; awk 'NR == FNR {a[$1]; next} {print}' e0 n | wc -l",
+  "out": "0\n",
+  "st": 0
+ },
+ {
+  "l": "awk 'NR == FNR {a[$1]; next} END {print NR}' e0 n",
+  "out": "20000\n",
+  "st": 0
+ },
+ {
+  "l": "awk 'NR == FNR {a[$1]; next} $1 in a' nada n; echo $?",
+  "out": "2\n",
+  "st": 0
+ },
+ {
+  "l": "printf 'a 1\\nb 2\\na 3\\n' > q; printf 'a\\nb\\nc\\n' | awk 'NR == FNR {v[$1] = $2; next} {print $1, v[$1] + 0, length(v[$1])}' q -",
+  "out": "a 3 1\nb 2 1\nc 0 0\n",
+  "st": 0
+ },
+ {
+  "l": "awk 'NR == FNR {t[$3] += $2; next} $3 in t {print $3, t[$3]}' d d | head -n 4",
+  "out": " 0\n 0\nx5 1573\nx2 715\n",
+  "st": 0
+ },
+ {
+  "l": "awk 'NR == FNR {a[$1, $3]; next} ($1, $3) in a' d d | wc -l",
+  "out": "2858\n",
+  "st": 0
+ },
+ {
+  "l": "awk 'NR == FNR {a[$1]; next} $1 in a {n++} END {print n + 0}' k n",
+  "out": "34\n",
+  "st": 0
+ },
+ {
+  "l": "awk 'NR == FNR {a[$1]; next} {x = a[$1]} $1 in a' k n | wc -l",
+  "out": "20000\n",
+  "st": 0
+ },
+ {
+  "l": "awk '{print 2 ^ 53 + $1}' n | tail -n 1",
+  "out": "9007199254760992\n",
+  "st": 0
+ },
+ {
+  "l": "awk '{ print 0.1 * $1 }' n | head -n 5",
+  "out": "0.1\n0.2\n0.3\n0.4\n0.5\n",
+  "st": 0
+ },
+ {
+  "l": "awk '{ print 1 / $1 }' n | head -n 4",
+  "out": "1\n0.5\n0.333333\n0.25\n",
+  "st": 0
+ },
+ {
+  "l": "awk '{ print $1 / 0 }' n",
+  "out": "",
+  "st": 2
+ },
+ {
+  "l": "awk 'NR == 3 { print 1 / ($1 - 3) } { print }' n | head -n 5",
+  "out": "1\n2\n",
+  "st": 0
+ },
+ {
+  "l": "awk -v v=010 '$1 == v' n",
+  "out": "10\n",
+  "st": 0
+ },
+ {
+  "l": "awk 'BEGIN { printf \"%5.1f%%\\n\", 99.95 }'",
+  "out": "100.0%\n",
+  "st": 0
+ },
+ {
+  "l": "awk '{ c = $1; d = c * 2; print d }' u",
+  "out": "0\n0\n0\n0\n0\n0\n0\n",
+  "st": 0
+ },
+ {
+  "l": "awk '{ print length() }' u",
+  "out": "1\n1\n1\n1\n1\n0\n1\n",
+  "st": 0
+ },
+ {
+  "l": "awk 'NR == 2 { print; next } NR < 5 { print \"x\" }' u",
+  "out": "x\na\nx\nx\n",
+  "st": 0
+ },
+ {
+  "l": "awk '{ printf \"[%3s][%-3s][%.1s]\\n\", $1, $1, $1 }' u",
+  "out": "[  b][b  ][b]\n[  a][a  ][a]\n[  b][b  ][b]\n[  b][b  ][b]\n[  c][c  ][c]\n[   ][   ][]\n[  c][c  ][c]\n",
+  "st": 0
+ },
+ {
+  "l": "awk '$1 > \"b\"' u",
+  "out": "c\nc\n",
+  "st": 0
+ },
+ {
+  "l": "awk '{ print }' n w | wc -l",
+  "out": "23000\n",
+  "st": 0
+ },
+ {
+  "l": "awk '{c[$1]++} END {for (k in c) print k, c[k]}' u | sort",
+  "out": " 1\na 1\nb 3\nc 2\n",
+  "st": 0
+ },
+ {
+  "l": "awk '{s[$3] += $2} END {for (k in s) print k, s[k]}' d | sort",
+  "out": " 0\nx0 143\nx1 427.5\nx2 715\nx3 1001\nx4 1282.5\nx5 1573\nx6 1859\nx7 2137.5\nx8 2422.5\nx9 2717\n",
+  "st": 0
+ },
+ {
+  "l": "awk '!visto[$0]++' u",
+  "out": "b\na\nc\n\n",
+  "st": 0
+ },
+ {
+  "l": "awk 'visto[$0]++' u",
+  "out": "b\nb\nc\n",
+  "st": 0
+ },
+ {
+  "l": "awk '{ for (i = 1; i <= NF; i++) if (!s[$i]++) print $i }' t | head -n 20",
+  "out": ":\n2\n26\n,,\n40\n4a\n:4\n6\n68\na:\n82\n8\n0,\n0\na\n24\n,\n,8\n4:\n:2\n",
+  "st": 0
+ },
+ {
+  "l": "awk '{ for (i = 1; i <= NF; i++) c[$i]++ } END { for (k in c) print c[k], k }' t | sort -rn | head -n 5",
+  "out": "547 4\n546 2\n546 ,\n261 6\n260 a\n",
+  "st": 0
+ },
+ {
+  "l": "awk '{n[length($0)]++} END {for (k in n) print k, n[k]}' w | sort -n",
+  "out": "1 9\n2 90\n3 900\n4 2001\n",
+  "st": 0
+ },
+ {
+  "l": "awk -F, '{a[$1,$2] += $3} END {for (k in a) {split(k, p, SUBSEP); print p[1], p[2], a[k]}}' c | sort | head -n 8",
+  "out": "1  0\n1 0 1701\n1 1 1665\n1 2 1629\n1 3 1701\n1 4 1665\n1 5 1629\n1 6 1701\n",
+  "st": 0
+ },
+ {
+  "l": "awk '{c[$1 % 10]++} END {for (k in c) print k, c[k]}' n | sort -n",
+  "out": "0 2000\n1 2000\n2 2000\n3 2000\n4 2000\n5 2000\n6 2000\n7 2000\n8 2000\n9 2000\n",
+  "st": 0
+ },
+ {
+  "l": "awk '{t[$1 % 3] += 0.1} END {for (k in t) printf \"%s %.4f\\n\", k, t[k]}' n | sort",
+  "out": "0 666.6000\n1 666.7000\n2 666.7000\n",
+  "st": 0
+ },
+ {
+  "l": "awk '{c[$1]--} END {for (k in c) print k, c[k]}' u | sort",
+  "out": " -1\na -1\nb -3\nc -2\n",
+  "st": 0
+ },
+ {
+  "l": "awk 'NR > 3 {exit} {c[$0]++} END {for (k in c) print k, c[k]}' u | sort",
+  "out": "a 1\nb 2\n",
+  "st": 0
+ },
+ {
+  "l": "awk '{c[$1]++} END {print length(c)}' n",
+  "out": "20000\n",
+  "st": 0
+ },
+ {
+  "l": "awk 'BEGIN {c[\"b\"] = 10} {c[$1]++} END {print c[\"b\"], c[\"a\"], c[\"z\"] + 0}' u",
+  "out": "13 1 0\n",
+  "st": 0
+ },
+ {
+  "l": "awk '!a[$1]++ {n++} END {print n}' n",
+  "out": "20000\n",
+  "st": 0
+ },
+ {
+  "l": "awk '!v[$1 % 100]++' n | tail -n 3",
+  "out": "98\n99\n100\n",
+  "st": 0
+ },
+ {
+  "l": "awk '!s[$0]++ {print NR \": \" $0} {c[$0]++} END {for (k in c) print k, c[k]}' u | sort",
+  "out": " 1\n1: b\n2: a\n5: c\n6: \na 1\nb 3\nc 2\n",
+  "st": 0
+ },
+ {
+  "l": "awk '{ if (!s[substr($0, 1, 2)]++) print }' w | wc -l",
+  "out": "99\n",
+  "st": 0
+ },
+ {
+  "l": "awk '{ m[$1 % 7] += $1 * 1.5; m[$1 % 7] -= 1 } END { for (k in m) print k, m[k] }' n | sort",
+  "out": "0 4.2865e+07\n1 4.28693e+07\n2 42843572\n3 4.28479e+07\n4 42852143\n5 4.28564e+07\n6 42860714\n",
+  "st": 0
+ },
+ {
+  "l": "awk '{c[$1 % 13]++} END {for (k in c) if (c[k] > 1538) print k, c[k]}' n | sort -n",
+  "out": "1 1539\n2 1539\n3 1539\n4 1539\n5 1539\n6 1539\n",
+  "st": 0
+ },
+ {
+  "l": "awk '{c[$1 % 13]++} END {for (k in c) if (k < 5) print \"menor\", k; else print \"resto\", k}' n | sort",
+  "out": "menor 0\nmenor 1\nmenor 10\nmenor 11\nmenor 12\nmenor 2\nmenor 3\nmenor 4\nresto 5\nresto 6\nresto 7\nresto 8\nresto 9\n",
+  "st": 0
+ },
+ {
+  "l": "awk 'BEGIN {print \"inicio\"} {s[length($0)] += 1} END {for (k in s) printf \"%-3s|%5.1f|%s\\n\", k, s[k] / 2, toupper(k \"x\")}' w | sort",
+  "out": "1  |  4.5|1X\n2  | 45.0|2X\n3  |450.0|3X\n4  |1000.5|4X\ninicio\n",
+  "st": 0
+ },
+ {
+  "l": "awk -v p=pre '{c[substr($0, 1, 1)]++} END {for (k in c) print p \"-\" k, c[k] * 2, length(k), (c[k] % 2 ? \"impar\" : \"par\")}' w | sort",
+  "out": "pre-b 2222 1 impar\npre-c 2222 1 impar\npre-d 224 1 par\npre-e 222 1 impar\npre-f 222 1 impar\npre-g 222 1 impar\npre-h 222 1 impar\npre-i 222 1 impar\npre-j 222 1 impar\n",
+  "st": 0
+ },
+ {
+  "l": "awk '{c[$1]++} END {for (k in c) {n++}} END {print n}' u",
+  "out": "4\n",
+  "st": 0
+ },
+ {
+  "l": "awk '{c[$1]++} END {for (k in c) if (c[k] != 1) print k}' n",
+  "out": "",
+  "st": 0
+ },
+ {
+  "l": "awk '{c[$1 % 5000] += $1} END {for (k in c) print k, c[k]}' n | sort -n | tail -n 3",
+  "out": "4997 49988\n4998 49992\n4999 49996\n",
+  "st": 0
+ },
+ {
+  "l": "awk '!s[$1 % 7000]++ {c[$1 % 3]++} END {for (k in c) print k, c[k]}' n | sort",
+  "out": "0 2333\n1 2334\n2 2333\n",
+  "st": 0
+ },
+ {
+  "l": "printf 'b 3 x\\na 10 y\\nc 2 z\\na 1 w\\nB 7 v\\n' > k",
+  "out": "",
+  "st": 0
+ },
+ {
+  "l": "sort k > ks; seq 5 > s5; seq 2 6 > s6",
+  "out": "",
+  "st": 0
+ },
+ {
+  "l": "tac u",
+  "out": "c\nc\nb\nb\na\nb\n",
+  "st": 0
+ },
+ {
+  "l": "tac s",
+  "out": "sin-salto",
+  "st": 0
+ },
+ {
+  "l": "tac n | head -n 3",
+  "out": "20000\n19999\n19998\n",
+  "st": 0
+ },
+ {
+  "l": "tac s u",
+  "out": "sin-saltoc\nc\nb\nb\na\nb\n",
+  "st": 0
+ },
+ {
+  "l": "rev u",
+  "out": "b\na\nb\nb\nc\n\nc",
+  "st": 0
+ },
+ {
+  "l": "rev s",
+  "out": "otlas-nis",
+  "st": 0
+ },
+ {
+  "l": "rev w | tail -n 2",
+  "out": "jjjc\naaad\n",
+  "st": 0
+ },
+ {
+  "l": "cat -n u",
+  "out": "     1\tb\n     2\ta\n     3\tb\n     4\tb\n     5\tc\n     6\t\n     7\tc",
+  "st": 0
+ },
+ {
+  "l": "cat -n s",
+  "out": "     1\tsin-salto",
+  "st": 0
+ },
+ {
+  "l": "cat -n u s | tail -n 3",
+  "out": "     5\tc\n     6\t\n     7\tcsin-salto",
+  "st": 0
+ },
+ {
+  "l": "cat n | cat -n | tail -n 2",
+  "out": " 19999\t19999\n 20000\t20000\n",
+  "st": 0
+ },
+ {
+  "l": "cat -A u",
+  "out": "b$\na$\nb$\nb$\nc$\n$\nc",
+  "st": 0
+ },
+ {
+  "l": "cat -b u",
+  "out": "     1\tb\n     2\ta\n     3\tb\n     4\tb\n     5\tc\n\n     6\tc",
+  "st": 0
+ },
+ {
+  "l": "cat -s u",
+  "out": "b\na\nb\nb\nc\n\nc",
+  "st": 0
+ },
+ {
+  "l": "cat -E s",
+  "out": "sin-salto",
+  "st": 0
+ },
+ {
+  "l": "sort -k2 -n k",
+  "out": "a 1 w\nc 2 z\nb 3 x\nB 7 v\na 10 y\n",
+  "st": 0
+ },
+ {
+  "l": "sort -k2,2n -r k",
+  "out": "a 1 w\nc 2 z\nb 3 x\nB 7 v\na 10 y\n",
+  "st": 0
+ },
+ {
+  "l": "sort -t ' ' -k3 k",
+  "out": "B 7 v\na 1 w\nb 3 x\na 10 y\nc 2 z\n",
+  "st": 0
+ },
+ {
+  "l": "sort -f k",
+  "out": "a 1 w\na 10 y\nb 3 x\nB 7 v\nc 2 z\n",
+  "st": 0
+ },
+ {
+  "l": "sort -k1,1 -k2,2n k",
+  "out": "B 7 v\na 1 w\na 10 y\nb 3 x\nc 2 z\n",
+  "st": 0
+ },
+ {
+  "l": "sort -u -k1,1 k",
+  "out": "B 7 v\na 10 y\nb 3 x\nc 2 z\n",
+  "st": 0
+ },
+ {
+  "l": "sort -c k; echo $?",
+  "out": "1\n",
+  "st": 0
+ },
+ {
+  "l": "sort -n -r n | head -n 3",
+  "out": "20000\n19999\n19998\n",
+  "st": 0
+ },
+ {
+  "l": "sort -h <<< $'2K\\n1M\\n3'",
+  "out": "3\n2K\n1M\n",
+  "st": 0
+ },
+ {
+  "l": "sort -V <<< $'a10\\na2\\na1'",
+  "out": "a1\na2\na10\n",
+  "st": 0
+ },
+ {
+  "l": "grep -E '1|2' u; echo $?",
+  "out": "1\n",
+  "st": 0
+ },
+ {
+  "l": "grep -E '^(1|5)0+$' n",
+  "out": "10\n50\n100\n500\n1000\n5000\n10000\n",
+  "st": 0
+ },
+ {
+  "l": "grep -o 'b' u",
+  "out": "b\nb\nb\n",
+  "st": 0
+ },
+ {
+  "l": "grep -w 'a' k",
+  "out": "a 10 y\na 1 w\n",
+  "st": 0
+ },
+ {
+  "l": "grep -l a k u n",
+  "out": "k\nu\n",
+  "st": 0
+ },
+ {
+  "l": "grep -c b u k",
+  "out": "u:3\nk:1\n",
+  "st": 0
+ },
+ {
+  "l": "grep -m 2 b u",
+  "out": "b\nb\n",
+  "st": 0
+ },
+ {
+  "l": "grep -h a k u",
+  "out": "a 10 y\na 1 w\na\n",
+  "st": 0
+ },
+ {
+  "l": "grep -A 1 -n a k",
+  "out": "2:a 10 y\n3-c 2 z\n4:a 1 w\n5-B 7 v\n",
+  "st": 0
+ },
+ {
+  "l": "grep -B 1 c u",
+  "out": "b\nc\n\nc\n",
+  "st": 0
+ },
+ {
+  "l": "grep -C 1 20 n | head",
+  "out": "19\n20\n21\n--\n119\n120\n121\n--\n199\n200\n",
+  "st": 0
+ },
+ {
+  "l": "grep -x '1000' n",
+  "out": "1000\n",
+  "st": 0
+ },
+ {
+  "l": "grep -i 'b' k",
+  "out": "b 3 x\nB 7 v\n",
+  "st": 0
+ },
+ {
+  "l": "grep -r 'a 1' . | sort",
+  "out": "./k:a 1 w\n./k:a 10 y\n./ks:a 1 w\n./ks:a 10 y\n./q:a 1\n",
+  "st": 0
+ },
+ {
+  "l": "grep -n -e b -e c u",
+  "out": "1:b\n3:b\n4:b\n5:c\n7:c\n",
+  "st": 0
+ },
+ {
+  "l": "grep -E 'x{2}' u; echo $?",
+  "out": "1\n",
+  "st": 0
+ },
+ {
+  "l": "grep -v -c '^$' u",
+  "out": "6\n",
+  "st": 0
+ },
+ {
+  "l": "nl u",
+  "out": "     1\tb\n     2\ta\n     3\tb\n     4\tb\n     5\tc\n       \n     6\tc\n",
+  "st": 0
+ },
+ {
+  "l": "nl s",
+  "out": "     1\tsin-salto\n",
+  "st": 0
+ },
+ {
+  "l": "nl -ba u",
+  "out": "     1\tb\n     2\ta\n     3\tb\n     4\tb\n     5\tc\n     6\t\n     7\tc\n",
+  "st": 0
+ },
+ {
+  "l": "nl -w3 -s: u",
+  "out": "  1:b\n  2:a\n  3:b\n  4:b\n  5:c\n    \n  6:c\n",
+  "st": 0
+ },
+ {
+  "l": "fold -w 3 w | head -n 4",
+  "out": "b\nc\nd\ne\n",
+  "st": 0
+ },
+ {
+  "l": "fold -w 4 -s <<< 'aa bb cc dddddd e'",
+  "out": "aa \nbb \ncc \ndddd\ndd e\n",
+  "st": 0
+ },
+ {
+  "l": "paste u k",
+  "out": "b\tb 3 x\na\ta 10 y\nb\tc 2 z\nb\ta 1 w\nc\tB 7 v\n\t\nc\t\n",
+  "st": 0
+ },
+ {
+  "l": "paste -d, u u",
+  "out": "b,b\na,a\nb,b\nb,b\nc,c\n,\nc,c\n",
+  "st": 0
+ },
+ {
+  "l": "paste -s u",
+  "out": "b\ta\tb\tb\tc\t\tc\n",
+  "st": 0
+ },
+ {
+  "l": "paste -s -d: w | head -c 30",
+  "out": "b:c:d:e:f:g:h:i:j:ba:bb:bc:bd:",
+  "st": 0
+ },
+ {
+  "l": "column -t k",
+  "out": "b  3   x\na  10  y\nc  2   z\na  1   w\nB  7   v\n",
+  "st": 0
+ },
+ {
+  "l": "seq 5 | xargs",
+  "out": "1 2 3 4 5\n",
+  "st": 0
+ },
+ {
+  "l": "seq 10 | xargs -n 3",
+  "out": "1 2 3\n4 5 6\n7 8 9\n10\n",
+  "st": 0
+ },
+ {
+  "l": "echo a b c | xargs -n 1 echo x",
+  "out": "x a\nx b\nx c\n",
+  "st": 0
+ },
+ {
+  "l": "printf 'u\\nk\\n' | xargs wc -l",
+  "out": " 6 u\n 5 k\n11 total\n",
+  "st": 0
+ },
+ {
+  "l": "seq 3 | xargs -I{} echo n{}",
+  "out": "n1\nn2\nn3\n",
+  "st": 0
+ },
+ {
+  "l": "echo hola | tee t1 t2; cat t1 t2",
+  "out": "hola\nhola\nhola\n",
+  "st": 0
+ },
+ {
+  "l": "seq 3 | tee -a t1 > /dev/null; cat t1",
+  "out": "hola\n1\n2\n3\n",
+  "st": 0
+ },
+ {
+  "l": "mkdir -p d/e; touch d/f d/e/g; find d | sort",
+  "out": "d\n",
+  "st": 0
+ },
+ {
+  "l": "find d -type f | sort",
+  "out": "d\n",
+  "st": 0
+ },
+ {
+  "l": "find d -name 'g'",
+  "out": "",
+  "st": 0
+ },
+ {
+  "l": "find . -maxdepth 1 -type d | sort",
+  "out": ".\n",
+  "st": 0
+ },
+ {
+  "l": "find d -type f -exec wc -c {} \\; | sort",
+  "out": "32707 d\n",
+  "st": 0
+ },
+ {
+  "l": "stat -c '%n %s' u k",
+  "out": "u 12\nk 31\n",
+  "st": 0
+ },
+ {
+  "l": "stat -c %F d",
+  "out": "regular file\n",
+  "st": 0
+ },
+ {
+  "l": "cmp u k; echo $?",
+  "out": "u k differ: char 2, line 1\n1\n",
+  "st": 0
+ },
+ {
+  "l": "cmp u u; echo $?",
+  "out": "0\n",
+  "st": 0
+ },
+ {
+  "l": "cmp -s n w; echo $?",
+  "out": "1\n",
+  "st": 0
+ },
+ {
+  "l": "diff u k; echo $?",
+  "out": "1,7c1,5\n< b\n< a\n< b\n< b\n< c\n< \n< c\n\\ No newline at end of file\n---\n> b 3 x\n> a 10 y\n> c 2 z\n> a 1 w\n> B 7 v\n1\n",
+  "st": 0
+ },
+ {
+  "l": "diff -q u k; echo $?",
+  "out": "Files u and k differ\n1\n",
+  "st": 0
+ },
+ {
+  "l": "diff u u; echo $?",
+  "out": "0\n",
+  "st": 0
+ },
+ {
+  "l": "diff s5 s6",
+  "out": "1d0\n< 1\n5a5\n> 6\n",
+  "st": 1
+ },
+ {
+  "l": "diff -u s5 s6 | tail -n +3",
+  "out": "@@ -1,5 +1,5 @@\n-1\n 2\n 3\n 4\n 5\n+6\n",
+  "st": 0
+ },
+ {
+  "l": "comm s5 s6",
+  "out": "1\n\t\t2\n\t\t3\n\t\t4\n\t\t5\n\t6\n",
+  "st": 0
+ },
+ {
+  "l": "comm -12 s5 s6",
+  "out": "2\n3\n4\n5\n",
+  "st": 0
+ },
+ {
+  "l": "join ks ks",
+  "out": "B 7 v 7 v\na 1 w 1 w\na 1 w 10 y\na 10 y 1 w\na 10 y 10 y\nb 3 x 3 x\nc 2 z 2 z\n",
+  "st": 0
+ },
+ {
+  "l": "join -o 1.2,2.3 ks ks",
+  "out": "7 v\n1 w\n1 y\n10 w\n10 y\n3 x\n2 z\n",
+  "st": 0
+ },
+ {
+  "l": "base64 u",
+  "out": "YgphCmIKYgpjCgpj\n",
+  "st": 0
+ },
+ {
+  "l": "base64 u | base64 -d",
+  "out": "b\na\nb\nb\nc\n\nc",
+  "st": 0
+ },
+ {
+  "l": "base64 -w 8 s",
+  "out": "c2luLXNh\nbHRv\n",
+  "st": 0
+ },
+ {
+  "l": "od -c u",
+  "out": "0000000   b  \\n   a  \\n   b  \\n   b  \\n   c  \\n  \\n   c\n0000014\n",
+  "st": 0
+ },
+ {
+  "l": "od -An -tx1 s",
+  "out": " 73 69 6e 2d 73 61 6c 74 6f\n",
+  "st": 0
+ },
+ {
+  "l": "cksum u",
+  "out": "3354678154 12 u\n",
+  "st": 0
+ },
+ {
+  "l": "cksum s n",
+  "out": "3344219259 9 s\n3231941463 108894 n\n",
+  "st": 0
+ },
+ {
+  "l": "sha1sum n w",
+  "out": "49972ff155d0d5fb6bb9d8f18a7a4c4a2ea9562c  n\n387845ccbdc6bc184385316785c46094b5852b66  w\n",
+  "st": 0
+ },
+ {
+  "l": "sha224sum < u",
+  "out": "9f32c76daac276b837355ce3a4530aaa9511b979312a25290c6e1664  -\n",
+  "st": 0
+ },
+ {
+  "l": "sha384sum s",
+  "out": "158caa74b6499dc4b075818116d7dd3dc1732b61ecf70073c657dda120ff2eb7ecd2607818b79f37bc82e1849820d083  s\n",
+  "st": 0
+ },
+ {
+  "l": "sha512sum n w u",
+  "out": "7686a0fb0b50564b3e6f2e2ab9bdcbd55d450d1add4bc3ad888d32c51013c3e86eb9d4d89466904cc65a049c1b8e38615df616b31902701b1c81216a9cc5b42b  n\n55a63519cba3e4569aff23ff004a548d4e610c2d395cfc88c05294f922c58684c3e2a65b74c606243142ece0ef2f51a2c4a1263bcdf4e8e706f911b86bfb42ab  w\n45d8a53151022eb912b57b264b75923a97f8f9f35c70ed977ea0145ffbec0b1b755c88077b6d27e43c8395ec88e1450ff650c2926280ac6ace27072e79686e0c  u\n",
+  "st": 0
+ },
+ {
+  "l": "sha512sum s nada; echo $?",
+  "out": "2eb64181117c36fb6917d805033952a587348a26b16e81bd67001dd39b5c4aebb372dbaf2cdf6d73a70348dea3732b689fc4dab428f528c7d3754409b92ede16  s\n1\n",
+  "st": 0
+ },
+ {
+  "l": "sha1sum < s; sha224sum t",
+  "out": "224cd3b911ce4067dda88c260a0e2ff13a0676f2  -\n33a5172c2f1e4dc6e430135f093f7b680706935b985eec33be3ff895  t\n",
+  "st": 0
+ },
+ {
+  "l": "cksum < n",
+  "out": "3231941463 108894\n",
+  "st": 0
+ },
+ {
+  "l": "cksum s nada; echo $?",
+  "out": "3344219259 9 s\n1\n",
+  "st": 0
+ },
+ {
+  "l": "base64 n | md5sum",
+  "out": "869a0a257b54e1de35def82d28f75139  -\n",
+  "st": 0
+ },
+ {
+  "l": "base64 -w 0 u; echo",
+  "out": "YgphCmIKYgpjCgpj\n",
+  "st": 0
+ },
+ {
+  "l": "base64 -w 7 w | tail -n 3",
+  "out": "aQpjamp\nqCmRhYW\nEK\n",
+  "st": 0
+ },
+ {
+  "l": "base64 < s",
+  "out": "c2luLXNhbHRv\n",
+  "st": 0
+ },
+ {
+  "l": "printf '' | base64 | wc -c",
+  "out": "0\n",
+  "st": 0
+ },
+ {
+  "l": "base64 -w0 s | base64 -d",
+  "out": "sin-salto",
+  "st": 0
+ },
+ {
+  "l": "printf 'aG9s\\nYQ==\\r\\n' | base64 -d",
+  "out": "hola",
+  "st": 1
+ },
+ {
+  "l": "printf 'aG9sYQ' | base64 -d; echo",
+  "out": "hola\n",
+  "st": 0
+ },
+ {
+  "l": "printf 'aG9sY' | base64 -d; echo $?",
+  "out": "hol1\n",
+  "st": 0
+ },
+ {
+  "l": "printf 'aG9s!YQ==' | base64 -d; echo $?",
+  "out": "hol1\n",
+  "st": 0
+ },
+ {
+  "l": "printf 'aG9s!YQ==' | base64 -di; echo",
+  "out": "hola\n",
+  "st": 0
+ },
+ {
+  "l": "printf 'aG9sYQ==aG9s' | base64 -d; echo",
+  "out": "holahol\n",
+  "st": 0
+ },
+ {
+  "l": "printf 'aG9sYQ=' | base64 -d; echo $?",
+  "out": "hola1\n",
+  "st": 0
+ },
+ {
+  "l": "base64 n | base64 -d | md5sum",
+  "out": "e071f707df7bbeee2a6a1eb48011ddd0  -\n",
+  "st": 0
+ },
+ {
+  "l": "echo H4sIAAAAAAAAA8vIz0lUyC3NS8nnAgDkfBjbCwAAAA== | base64 -d > g1.gz",
+  "out": "",
+  "st": 0
+ },
+ {
+  "l": "zcat g1.gz",
+  "out": "hola mundo\n",
+  "st": 0
+ },
+ {
+  "l": "gunzip -c g1.gz",
+  "out": "hola mundo\n",
+  "st": 0
+ },
+ {
+  "l": "gzip -dc < g1.gz",
+  "out": "hola mundo\n",
+  "st": 0
+ },
+ {
+  "l": "cat g1.gz | gunzip",
+  "out": "hola mundo\n",
+  "st": 0
+ },
+ {
+  "l": "echo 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 | base64 -d > g2.gz",
+  "out": "",
+  "st": 0
+ },
+ {
+  "l": "zcat g2.gz | md5sum",
+  "out": "ea4d0a24dabcaa11f9aa979b872d162b  -\n",
+  "st": 0
+ },
+ {
+  "l": "zcat g2.gz | tail -n 3",
+  "out": "1998\n1999\n2000\n",
+  "st": 0
+ },
+ {
+  "l": "echo H4sIAAAAAAAAA+3GNwEAMAgAsB+XUDr8K6gMnuRK1up97osUERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERGR6Xzy/ZyVoIwAAA== | base64 -d > g3.gz; zcat g3.gz | wc -l",
+  "out": "4000\n",
+  "st": 0
+ },
+ {
+  "l": "cat g1.gz g2.gz g1.gz > g12.gz; zcat g12.gz | md5sum",
+  "out": "91c3e5afcc6eb663da9c26437c720fc6  -\n",
+  "st": 0
+ },
+ {
+  "l": "zcat g1.gz g3.gz g2.gz | md5sum",
+  "out": "f3f01dbb6252da5cb1247475d3b913fe  -\n",
+  "st": 0
+ },
+ {
+  "l": "echo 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 | base64 -d > r.gz; zcat r.gz | md5sum",
+  "out": "3b5b82c27a26303d9ead0096e21e8564  -\n",
+  "st": 0
+ },
+ {
+  "l": "zcat n; echo $?",
+  "out": "1\n",
+  "st": 0
+ },
+ {
+  "l": "zcat nada g1.gz; echo $?",
+  "out": "hola mundo\n1\n",
+  "st": 0
+ },
+ {
+  "l": "head -c 20 g2.gz > c.gz; zcat c.gz > /dev/null; echo $?",
+  "out": "1\n",
+  "st": 0
+ },
+ {
+  "l": "cat g1.gz u > b.gz; zcat b.gz; echo $?",
+  "out": "hola mundo\n2\n",
+  "st": 0
+ },
+ {
+  "l": "cp g1.gz z.gz; printf '\\0\\0\\0\\0' >> z.gz; zcat z.gz; echo $?",
+  "out": "hola mundo\n0\n",
+  "st": 0
+ },
+ {
+  "l": "echo H4sIAAAAAAAAA8vIz0lUyC3NS8nnAADkfBjbCwAAAA== | base64 -d > c.gz; zcat c.gz; echo $?",
+  "out": "hola mundo\b1\n",
+  "st": 0
+ },
+ {
+  "l": "zcat < u; echo $?",
+  "out": "1\n",
+  "st": 0
+ },
+ {
+  "l": "printf '' | zcat; echo $?",
+  "out": "1\n",
+  "st": 0
+ },
+ {
+  "l": "zcat g2.gz | sort -r | head -n 2",
+  "out": "999\n998\n",
+  "st": 0
+ },
+ {
+  "l": "rm g1.gz g2.gz g3.gz g12.gz r.gz c.gz b.gz z.gz",
+  "out": "",
+  "st": 0
+ },
+ {
+  "l": "gzip -nc w | zcat | tail -n 3",
+  "out": "cjji\ncjjj\ndaaa\n",
+  "st": 0
+ },
+ {
+  "l": "printf '' | gzip -n | md5sum",
+  "out": "7029066c27ac6f5ef18d660d5741979a  -\n",
+  "st": 0
+ },
+ {
+  "l": "gzip -c n | gunzip | md5sum",
+  "out": "e071f707df7bbeee2a6a1eb48011ddd0  -\n",
+  "st": 0
+ },
+ {
+  "l": "gzip -nc n w | zcat | md5sum",
+  "out": "deb0a50a9ec638c0bff4e6ea193d2022  -\n",
+  "st": 0
+ },
+ {
+  "l": "cat w | gzip -n | gzip -dc | tail -n 2",
+  "out": "cjjj\ndaaa\n",
+  "st": 0
+ },
+ {
+  "l": "gzip -nc t | gunzip -c | cmp - t; echo $?",
+  "out": "0\n",
+  "st": 0
+ },
+ {
+  "l": "seq 1 30000 | gzip | gunzip | md5sum",
+  "out": "0a61f0919f546ce04fc119b028b88a2e  -\n",
+  "st": 0
+ },
+ {
+  "l": "seq 1 50000 | tr 0-9 a | gzip -n | zcat | md5sum",
+  "out": "3a4552574d2ea1ad6298ff91bb91cef4  -\n",
+  "st": 0
+ },
+ {
+  "l": "head -c 100000 /dev/urandom > r; [ \"$(gzip -c r | gunzip | md5sum)\" = \"$(md5sum < r)\" ] && echo igual; rm r",
+  "out": "igual\n",
+  "st": 0
+ },
+ {
+  "l": "printf 'a' | gzip | zcat",
+  "out": "a",
+  "st": 0
+ },
+ {
+  "l": "split -l 3 u parte; cat parteab",
+  "out": "b\nc\n\n",
+  "st": 0
+ },
+ {
+  "l": "wc u k",
+  "out": " 6  6 12 u\n 5 15 31 k\n11 21 43 total\n",
+  "st": 0
+ },
+ {
+  "l": "wc -L k",
+  "out": "6 k\n",
+  "st": 0
+ },
+ {
+  "l": "wc -lw u s",
+  "out": " 6  6 u\n 0  1 s\n 6  7 total\n",
+  "st": 0
+ },
+ {
+  "l": "seq -w 8 11",
+  "out": "08\n09\n10\n11\n",
+  "st": 0
+ },
+ {
+  "l": "seq -s, 5",
+  "out": "1,2,3,4,5\n",
+  "st": 0
+ },
+ {
+  "l": "seq 1 0.5 3",
+  "out": "1.0\n1.5\n2.0\n2.5\n3.0\n",
+  "st": 0
+ },
+ {
+  "l": "seq -f '%03g' 3",
+  "out": "001\n002\n003\n",
+  "st": 0
+ },
+ {
+  "l": "head -n 2 u k",
+  "out": "==> u <==\nb\na\n\n==> k <==\nb 3 x\na 10 y\n",
+  "st": 0
+ },
+ {
+  "l": "tail -n 1 u k",
+  "out": "==> u <==\nc\n==> k <==\nB 7 v\n",
+  "st": 0
+ },
+ {
+  "l": "uniq -d u",
+  "out": "b\n",
+  "st": 0
+ },
+ {
+  "l": "uniq -u u",
+  "out": "b\na\nc\n\nc\n",
+  "st": 0
+ },
+ {
+  "l": "sort -f k | uniq -i -w 1",
+  "out": "a 1 w\nb 3 x\nc 2 z\n",
+  "st": 0
+ },
+ {
+  "l": "cut -d ' ' -f 2- k",
+  "out": "3 x\n10 y\n2 z\n1 w\n7 v\n",
+  "st": 0
+ },
+ {
+  "l": "cut -d ' ' -f 1 --complement k",
+  "out": "3 x\n10 y\n2 z\n1 w\n7 v\n",
+  "st": 0
+ },
+ {
+  "l": "awk '{n++} END {print n}' u",
+  "out": "7\n",
+  "st": 0
+ },
+ {
+  "l": "awk '{ s += $2 } END { print s }' k",
+  "out": "23\n",
+  "st": 0
+ },
+ {
+  "l": "awk '{ $2 = $2 * 2; print }' k",
+  "out": "b 6 x\na 20 y\nc 4 z\na 2 w\nB 14 v\n",
+  "st": 0
+ },
+ {
+  "l": "awk 'NR % 2 { next } { print NR, $1 }' k",
+  "out": "2 a\n4 a\n",
+  "st": 0
+ },
+ {
+  "l": "awk -F: '{ print NF }' <<< 'a:b:c'",
+  "out": "3\n",
+  "st": 0
+ },
+ {
+  "l": "awk '{ n = split($0, p, \" \"); print n, p[3] }' k",
+  "out": "3 x\n3 y\n3 z\n3 w\n3 v\n",
+  "st": 0
+ },
+ {
+  "l": "awk '{ gsub(/a/, \"A\"); print }' k",
+  "out": "b 3 x\nA 10 y\nc 2 z\nA 1 w\nB 7 v\n",
+  "st": 0
+ },
+ {
+  "l": "awk 'FNR == 1 { print FILENAME }' u k",
+  "out": "u\nk\n",
+  "st": 0
+ },
+ {
+  "l": "awk '/a/,/c/' k",
+  "out": "a 10 y\nc 2 z\na 1 w\nB 7 v\n",
+  "st": 0
+ },
+ {
+  "l": "awk '{ $5 = \"z\"; print; print NF }' k | head -n 2",
+  "out": "b 3 x  z\n5\n",
+  "st": 0
+ },
+ {
+  "l": "awk 'NF { last = $0 } END { print last }' u",
+  "out": "c\n",
+  "st": 0
+ },
+ {
+  "l": "sort -t: -k3 -n <<< $'a:b:10\\nc:d:9\\ne:f:100'",
+  "out": "c:d:9\na:b:10\ne:f:100\n",
+  "st": 0
+ },
+ {
+  "l": "sort -k1.2,1.3 k",
+  "out": "a 1 w\na 10 y\nc 2 z\nb 3 x\nB 7 v\n",
+  "st": 0
+ },
+ {
+  "l": "sort -b -k2 <<< $'x  b\\ny a\\nz   c'",
+  "out": "y a\nx  b\nz   c\n",
+  "st": 0
+ },
+ {
+  "l": "sort -s -k1,1 k",
+  "out": "B 7 v\na 10 y\na 1 w\nb 3 x\nc 2 z\n",
+  "st": 0
+ },
+ {
+  "l": "sort -rk2 k",
+  "out": "B 7 v\nb 3 x\nc 2 z\na 10 y\na 1 w\n",
+  "st": 0
+ },
+ {
+  "l": "sort -k3,3 -k1,1r k",
+  "out": "B 7 v\na 1 w\nb 3 x\na 10 y\nc 2 z\n",
+  "st": 0
+ },
+ {
+  "l": "sort -t, -k2 <<< $'a,2\\nb\\nc,1\\nd,'",
+  "out": "b\nd,\nc,1\na,2\n",
+  "st": 0
+ },
+ {
+  "l": "sort -n -k2 s",
+  "out": "sin-salto\n",
+  "st": 0
+ },
+ {
+  "l": "sort -u -f k",
+  "out": "a 1 w\na 10 y\nb 3 x\nB 7 v\nc 2 z\n",
+  "st": 0
+ },
+ {
+  "l": "sort -k2,2n -k1 ks",
+  "out": "a 1 w\nc 2 z\nb 3 x\nB 7 v\na 10 y\n",
+  "st": 0
+ },
+ {
+  "l": "sort -t ' ' -k2n -u k",
+  "out": "a 1 w\nc 2 z\nb 3 x\nB 7 v\na 10 y\n",
+  "st": 0
+ },
+ {
+  "l": "cat n | sort -k1.3n | head -n 3",
+  "out": "1\n10\n100\n",
+  "st": 0
+ },
+ {
+  "l": "grep -o '[0-9]*' <<< 'ab12cd345e'",
+  "out": "12\n345\n",
+  "st": 0
+ },
+ {
+  "l": "grep -ow b <<< 'b ab b-b bb'",
+  "out": "b\nb\nb\n",
+  "st": 0
+ },
+ {
+  "l": "grep -x -E 'a|b' u",
+  "out": "b\na\nb\nb\n",
+  "st": 0
+ },
+ {
+  "l": "grep -o -n 'b' u",
+  "out": "1:b\n3:b\n4:b\n",
+  "st": 0
+ },
+ {
+  "l": "grep -c -w a k",
+  "out": "2\n",
+  "st": 0
+ },
+ {
+  "l": "grep 'a$\\|b' u",
+  "out": "b\na\nb\nb\n",
+  "st": 0
+ },
+ {
+  "l": "grep -E 'b{2}|x$' <<< $'abb\\nax\\nb'",
+  "out": "abb\nax\n",
+  "st": 0
+ },
+ {
+  "l": "grep -F -e . -e x <<< $'a.b\\nxy\\nz'",
+  "out": "a.b\nxy\n",
+  "st": 0
+ },
+ {
+  "l": "grep -h b u k",
+  "out": "b\nb\nb\nb 3 x\n",
+  "st": 0
+ },
+ {
+  "l": "grep -v -x b u",
+  "out": "a\nc\n\nc\n",
+  "st": 0
+ },
+ {
+  "l": "grep -o '^.' k",
+  "out": "b\na\nc\na\nB\n",
+  "st": 0
+ },
+ {
+  "l": "grep -oE '.$' k",
+  "out": "x\ny\nz\nw\nv\n",
+  "st": 0
+ },
+ {
+  "l": "grep -w -E 'a|b' k",
+  "out": "b 3 x\na 10 y\na 1 w\n",
+  "st": 0
+ },
+ {
+  "l": "grep -E '(^|,)c' <<< $'a,c\\ncd\\nxc'",
+  "out": "a,c\ncd\n",
+  "st": 0
+ },
+ {
+  "l": "grep -i -w B k",
+  "out": "b 3 x\nB 7 v\n",
+  "st": 0
+ },
+ {
+  "l": "grep -n -E '^(1|2)0$' n",
+  "out": "10:10\n20:20\n",
+  "st": 0
+ },
+ {
+  "l": "grep -o -E '[a-c]+' w | sort | uniq -c | sort -rn | head -n 3",
+  "out": "   1135 c\n   1135 b\n    357 a\n",
+  "st": 0
+ },
+ {
+  "l": "nl -bn u",
+  "out": "       b\n       a\n       b\n       b\n       c\n       \n       c\n",
+  "st": 0
+ },
+ {
+  "l": "nl -bpb u",
+  "out": "     1\tb\n       a\n     2\tb\n     3\tb\n       c\n       \n       c\n",
+  "st": 0
+ },
+ {
+  "l": "nl -n rz -w 3 u",
+  "out": "001\tb\n002\ta\n003\tb\n004\tb\n005\tc\n    \n006\tc\n",
+  "st": 0
+ },
+ {
+  "l": "nl -v 0 -i 5 u",
+  "out": "     0\tb\n     5\ta\n    10\tb\n    15\tb\n    20\tc\n       \n    25\tc\n",
+  "st": 0
+ },
+ {
+  "l": "nl s",
+  "out": "     1\tsin-salto\n",
+  "st": 0
+ },
+ {
+  "l": "nl u k",
+  "out": "     1\tb\n     2\ta\n     3\tb\n     4\tb\n     5\tc\n       \n     6\tc\n     7\tb 3 x\n     8\ta 10 y\n     9\tc 2 z\n    10\ta 1 w\n    11\tB 7 v\n",
+  "st": 0
+ },
+ {
+  "l": "printf '' | nl",
+  "out": "",
+  "st": 0
+ },
+ {
+  "l": "nl -n ln k",
+  "out": "1     \tb 3 x\n2     \ta 10 y\n3     \tc 2 z\n4     \ta 1 w\n5     \tB 7 v\n",
+  "st": 0
+ },
+ {
+  "l": "awk '{s = s $1} END {print s}' u",
+  "out": "babbcc\n",
+  "st": 0
+ },
+ {
+  "l": "awk 'NR == 1 || $2 > m {m = $2} END {print m}' k",
+  "out": "10\n",
+  "st": 0
+ },
+ {
+  "l": "awk '$1 != p {print} {p = $1}' ks",
+  "out": "B 7 v\na 1 w\nb 3 x\nc 2 z\n",
+  "st": 0
+ },
+ {
+  "l": "awk '{n++; print n \": \" $0}' u | head -n 3",
+  "out": "1: b\n2: a\n3: b\n",
+  "st": 0
+ },
+ {
+  "l": "awk 'END {print NR, $0}' k",
+  "out": "5 B 7 v\n",
+  "st": 0
+ },
+ {
+  "l": "awk '{t = t + $2} NR == 3 {exit} END {print t, NR}' k",
+  "out": "15 3\n",
+  "st": 0
+ },
+ {
+  "l": "awk 'BEGIN {c = 10} {c--} END {print c}' u",
+  "out": "3\n",
+  "st": 0
+ },
+ {
+  "l": "awk '{ if (length($0) > m) { m = length($0); l = $0 } } END { print m, l }' w",
+  "out": "4 baaa\n",
+  "st": 0
+ },
+ {
+  "l": "awk '{s = s $0 \",\"} END {print length(s), substr(s, 1, 20)}' n",
+  "out": "108894 1,2,3,4,5,6,7,8,9,10\n",
+  "st": 0
+ },
+ {
+  "l": "printf '' | awk '{n++} END {print n + 0}'",
+  "out": "0\n",
+  "st": 0
+ },
+ {
+  "l": "awk 'END {print NR}' /dev/null",
+  "out": "0\n",
+  "st": 0
+ },
+ {
+  "l": "awk '/a/,/c/ {n++} END {print n}' k",
+  "out": "4\n",
+  "st": 0
+ },
+ {
+  "l": "awk '{n += NF; w = $NF} END {print n, w}' t",
+  "out": "9968 \n",
+  "st": 0
+ },
+ {
+  "l": "awk '{x = $2; y = y x} END {print y}' k",
+  "out": "310217\n",
+  "st": 0
+ },
+ {
+  "l": "awk -v p=x '{q = q p} END {print q}' u",
+  "out": "xxxxxxx\n",
+  "st": 0
+ },
+ {
+  "l": "grep -c b u k n",
+  "out": "u:3\nk:1\nn:0\n",
+  "st": 0
+ },
+ {
+  "l": "grep -n 2 u k | head",
+  "out": "k:3:c 2 z\n",
+  "st": 0
+ },
+ {
+  "l": "grep -H a k",
+  "out": "k:a 10 y\nk:a 1 w\n",
+  "st": 0
+ },
+ {
+  "l": "grep -h -n a k u",
+  "out": "2:a 10 y\n4:a 1 w\n2:a\n",
+  "st": 0
+ },
+ {
+  "l": "grep -l 7 u k n; echo $?",
+  "out": "k\nn\n0\n",
+  "st": 0
+ },
+ {
+  "l": "grep -L 7 u k n; echo $?",
+  "out": "u\n0\n",
+  "st": 0
+ },
+ {
+  "l": "grep -l zz u k; echo $?",
+  "out": "1\n",
+  "st": 0
+ },
+ {
+  "l": "grep -m 3 1 n",
+  "out": "1\n10\n11\n",
+  "st": 0
+ },
+ {
+  "l": "grep -m 2 -c b u",
+  "out": "2\n",
+  "st": 0
+ },
+ {
+  "l": "grep -m 1 -n a k u",
+  "out": "k:2:a 10 y\nu:2:a\n",
+  "st": 0
+ },
+ {
+  "l": "grep -c -m 5 1 n k",
+  "out": "n:5\nk:2\n",
+  "st": 0
+ },
+ {
+  "l": "grep -m 1 b u nada; echo $?",
+  "out": "u:b\n2\n",
+  "st": 0
+ },
+ {
+  "l": "grep -A 2 '^b' u",
+  "out": "b\na\nb\nb\nc\n\n",
+  "st": 0
+ },
+ {
+  "l": "grep -B 2 -n 'a' u",
+  "out": "1-b\n2:a\n",
+  "st": 0
+ },
+ {
+  "l": "grep -C 2 9999 n",
+  "out": "9997\n9998\n9999\n10000\n10001\n--\n19997\n19998\n19999\n20000\n",
+  "st": 0
+ },
+ {
+  "l": "grep -A 0 b u",
+  "out": "b\n--\nb\nb\n",
+  "st": 0
+ },
+ {
+  "l": "grep -v -A 1 b u",
+  "out": "a\nb\n--\nc\n\nc\n",
+  "st": 0
+ },
+ {
+  "l": "grep -H -B 1 c u k",
+  "out": "u-b\nu:c\nu-\nu:c\n--\nk-a 10 y\nk:c 2 z\n",
+  "st": 0
+ },
+ {
+  "l": "grep -n -C 1 '^1..$' n | tail -n 7",
+  "out": "194:194\n195:195\n196:196\n197:197\n198:198\n199:199\n200-200\n",
+  "st": 0
+ },
+ {
+  "l": "grep -rl 1 d . | sort",
+  "out": "./c\n./d\n./f\n./g\n./k\n./ks\n./n\n./q\n./s5\n./t1\nd\n",
+  "st": 0
+ },
+ {
+  "l": "grep -r b d; echo $?",
+  "out": "1\n",
+  "st": 0
+ },
+ {
+  "l": "grep -rc a . | sort",
+  "out": "./c:0\n./d:0\n./e0:0\n./f:0\n./g:0\n./k:2\n./ks:2\n./n:0\n./p:0\n./parteaa:1\n./parteab:0\n./parteac:0\n./q:2\n./s5:0\n./s6:0\n./s:1\n./t1:1\n./t2:1\n./t:2483\n./u:1\n./w:723\n./z:0\n",
+  "st": 0
+ },
+ {
+  "l": "grep -c '\\bb\\b' k u",
+  "out": "k:1\nu:3\n",
+  "st": 0
+ },
+ {
+  "l": "grep '\\<a' k",
+  "out": "a 10 y\na 1 w\n",
+  "st": 0
+ },
+ {
+  "l": "grep -o '\\ba\\b' <<< 'a ab ba a.a'",
+  "out": "a\na\na\n",
+  "st": 0
+ },
+ {
+  "l": "grep -c -E '\\b(a|b)\\b' k",
+  "out": "3\n",
+  "st": 0
+ },
+ {
+  "l": "grep -q b u nada; echo $?",
+  "out": "0\n",
+  "st": 0
+ },
+ {
+  "l": "grep -c x nada u; echo $?",
+  "out": "u:0\n2\n",
+  "st": 0
+ },
+ {
+  "l": "grep -r 2 n; echo $?",
+  "out": "2\n12\n20\n21\n22\n23\n24\n25\n26\n27\n28\n29\n32\n42\n52\n62\n72\n82\n92\n102\n112\n120\n121\n122\n123\n124\n125\n126\n127\n128\n129\n132\n142\n152\n162\n172\n182\n192\n200\n201\n202\n203\n204\n205\n206\n207\n208\n209\n210\n211\n212\n213\n214\n215\n216\n217\n218\n219\n220\n221\n222\n223\n224\n225\n226\n227\n228\n229\n230\n231\n232\n233\n234\n235\n236\n237\n238\n239\n240\n241\n242\n243\n244\n245\n246\n247\n248\n249\n250\n251\n252\n253\n254\n255\n256\n257\n258\n259\n260\n261\n262\n263\n264\n265\n266\n267\n268\n269\n270\n271\n272\n273\n274\n275\n276\n277\n278\n279\n280\n281\n282\n283\n284\n285\n286\n287\n288\n289\n290\n291\n292\n293\n294\n295\n296\n297\n298\n299\n302\n312\n320\n321\n322\n323\n324\n325\n326\n327\n328\n329\n332\n342\n352\n362\n372\n382\n392\n402\n412\n420\n421\n422\n423\n424\n425\n426\n427\n428\n429\n432\n442\n452\n462\n472\n482\n492\n502\n512\n520\n521\n522\n523\n524\n525\n526\n527\n528\n529\n532\n542\n552\n562\n572\n582\n592\n602\n612\n620\n621\n622\n623\n624\n625\n626\n627\n628\n629\n632\n642\n652\n662\n672\n682\n692\n702\n712\n720\n721\n722\n723\n724\n725\n726\n727\n728\n729\n732\n742\n752\n762\n772\n782\n792\n802\n812\n820\n821\n822\n823\n824\n825\n826\n827\n828\n829\n832\n842\n852\n862\n872\n882\n892\n902\n912\n920\n921\n922\n923\n924\n925\n926\n927\n928\n929\n932\n942\n952\n962\n972\n982\n992\n1002\n1012\n1020\n1021\n1022\n1023\n1024\n1025\n1026\n1027\n1028\n1029\n1032\n1042\n1052\n1062\n1072\n1082\n1092\n1102\n1112\n1120\n1121\n1122\n1123\n1124\n1125\n1126\n1127\n1128\n1129\n1132\n1142\n1152\n1162\n1172\n1182\n1192\n1200\n1201\n1202\n1203\n1204\n1205\n1206\n1207\n1208\n1209\n1210\n1211\n1212\n1213\n1214\n1215\n1216\n1217\n1218\n1219\n1220\n1221\n1222\n1223\n1224\n1225\n1226\n1227\n1228\n1229\n1230\n1231\n1232\n1233\n1234\n1235\n1236\n1237\n1238\n1239\n1240\n1241\n1242\n1243\n1244\n1245\n1246\n1247\n1248\n1249\n1250\n1251\n1252\n1253\n1254\n1255\n1256\n1257\n1258\n1259\n1260\n1261\n1262\n1263\n1264\n1265\n1266\n1267\n1268\n1269\n1270\n1271\n1272\n1273\n1274\n1275\n1276\n1277\n1278\n1279\n1280\n1281\n1282\n1283\n1284\n1285\n1286\n1287\n1288\n1289\n1290\n1291\n1292\n1293\n1294\n1295\n1296\n1297\n1298\n1299\n1302\n1312\n1320\n1321\n1322\n1323\n1324\n1325\n1326\n1327\n1328\n1329\n1332\n1342\n1352\n1362\n1372\n1382\n1392\n1402\n1412\n1420\n1421\n1422\n1423\n1424\n1425\n1426\n1427\n1428\n1429\n1432\n1442\n1452\n1462\n1472\n1482\n1492\n1502\n1512\n1520\n1521\n1522\n1523\n1524\n1525\n1526\n1527\n1528\n1529\n1532\n1542\n1552\n1562\n1572\n1582\n1592\n1602\n1612\n1620\n1621\n1622\n1623\n1624\n1625\n1626\n1627\n1628\n1629\n1632\n1642\n1652\n1662\n1672\n1682\n1692\n1702\n1712\n1720\n1721\n1722\n1723\n1724\n1725\n1726\n1727\n1728\n1729\n1732\n1742\n1752\n1762\n1772\n1782\n1792\n1802\n1812\n1820\n1821\n1822\n1823\n1824\n1825\n1826\n1827\n1828\n1829\n1832\n1842\n1852\n1862\n1872\n1882\n1892\n1902\n1912\n1920\n1921\n1922\n1923\n1924\n1925\n1926\n1927\n1928\n1929\n1932\n1942\n1952\n1962\n1972\n1982\n1992\n2000\n2001\n2002\n2003\n2004\n2005\n2006\n2007\n2008\n2009\n2010\n2011\n2012\n2013\n2014\n2015\n2016\n2017\n2018\n2019\n2020\n2021\n2022\n2023\n2024\n2025\n2026\n2027\n2028\n2029\n2030\n2031\n2032\n2033\n2034\n2035\n2036\n2037\n2038\n2039\n2040\n2041\n2042\n2043\n2044\n2045\n2046\n2047\n2048\n2049\n2050\n2051\n2052\n2053\n2054\n2055\n2056\n2057\n2058\n2059\n2060\n2061\n2062\n2063\n2064\n2065\n2066\n2067\n2068\n2069\n2070\n2071\n2072\n2073\n2074\n2075\n2076\n2077\n2078\n2079\n2080\n2081\n2082\n2083\n2084\n2085\n2086\n2087\n2088\n2089\n2090\n2091\n2092\n2093\n2094\n2095\n2096\n2097\n2098\n2099\n2100\n2101\n2102\n2103\n2104\n2105\n2106\n2107\n2108\n2109\n2110\n2111\n2112\n2113\n2114\n2115\n2116\n2117\n2118\n2119\n2120\n2121\n2122\n2123\n2124\n2125\n2126\n2127\n2128\n2129\n2130\n2131\n2132\n2133\n2134\n2135\n2136\n2137\n2138\n2139\n2140\n2141\n2142\n2143\n2144\n2145\n2146\n2147\n2148\n2149\n2150\n2151\n2152\n2153\n2154\n2155\n2156\n2157\n2158\n2159\n2160\n2161\n2162\n2163\n2164\n2165\n2166\n2167\n2168\n2169\n2170\n2171\n2172\n2173\n2174\n2175\n2176\n2177\n2178\n2179\n2180\n2181\n2182\n2183\n2184\n2185\n2186\n2187\n2188\n2189\n2190\n2191\n2192\n2193\n2194\n2195\n2196\n2197\n2198\n2199\n2200\n2201\n2202\n2203\n2204\n2205\n2206\n2207\n2208\n2209\n2210\n2211\n2212\n2213\n2214\n2215\n2216\n2217\n2218\n2219\n2220\n2221\n2222\n2223\n2224\n2225\n2226\n2227\n2228\n2229\n2230\n2231\n2232\n2233\n2234\n2235\n2236\n2237\n2238\n2239\n2240\n2241\n2242\n2243\n2244\n2245\n2246\n2247\n2248\n2249\n2250\n2251\n2252\n2253\n2254\n2255\n2256\n2257\n2258\n2259\n2260\n2261\n2262\n2263\n2264\n2265\n2266\n2267\n2268\n2269\n2270\n2271\n2272\n2273\n2274\n2275\n2276\n2277\n2278\n2279\n2280\n2281\n2282\n2283\n2284\n2285\n2286\n2287\n2288\n2289\n2290\n2291\n2292\n2293\n2294\n2295\n2296\n2297\n2298\n2299\n2300\n2301\n2302\n2303\n2304\n2305\n2306\n2307\n2308\n2309\n2310\n2311\n2312\n2313\n2314\n2315\n2316\n2317\n2318\n2319\n2320\n2321\n2322\n2323\n2324\n2325\n2326\n2327\n2328\n2329\n2330\n2331\n2332\n2333\n2334\n2335\n2336\n2337\n2338\n2339\n2340\n2341\n2342\n2343\n2344\n2345\n2346\n2347\n2348\n2349\n2350\n2351\n2352\n2353\n2354\n2355\n2356\n2357\n2358\n2359\n2360\n2361\n2362\n2363\n2364\n2365\n2366\n2367\n2368\n2369\n2370\n2371\n2372\n2373\n2374\n2375\n2376\n2377\n2378\n2379\n2380\n2381\n2382\n2383\n2384\n2385\n2386\n2387\n2388\n2389\n2390\n2391\n2392\n2393\n2394\n2395\n2396\n2397\n2398\n2399\n2400\n2401\n2402\n2403\n2404\n2405\n2406\n2407\n2408\n2409\n2410\n2411\n2412\n2413\n2414\n2415\n2416\n2417\n2418\n2419\n2420\n2421\n2422\n2423\n2424\n2425\n2426\n2427\n2428\n2429\n2430\n2431\n2432\n2433\n2434\n2435\n2436\n2437\n2438\n2439\n2440\n2441\n2442\n2443\n2444\n2445\n2446\n2447\n2448\n2449\n2450\n2451\n2452\n2453\n2454\n2455\n2456\n2457\n2458\n2459\n2460\n2461\n2462\n2463\n2464\n2465\n2466\n2467\n2468\n2469\n2470\n2471\n2472\n2473\n2474\n2475\n2476\n2477\n2478\n2479\n2480\n2481\n2482\n2483\n2484\n2485\n2486\n2487\n2488\n2489\n2490\n2491\n2492\n2493\n2494\n2495\n2496\n2497\n2498\n2499\n2500\n2501\n2502\n2503\n2504\n2505\n2506\n2507\n2508\n2509\n2510\n2511\n2512\n2513\n2514\n2515\n2516\n2517\n2518\n2519\n2520\n2521\n2522\n2523\n2524\n2525\n2526\n2527\n2528\n2529\n2530\n2531\n2532\n2533\n2534\n2535\n2536\n2537\n2538\n2539\n2540\n2541\n2542\n2543\n2544\n2545\n2546\n2547\n2548\n2549\n2550\n2551\n2552\n2553\n2554\n2555\n2556\n2557\n2558\n2559\n2560\n2561\n2562\n2563\n2564\n2565\n2566\n2567\n2568\n2569\n2570\n2571\n2572\n2573\n2574\n2575\n2576\n2577\n2578\n2579\n2580\n2581\n2582\n2583\n2584\n2585\n2586\n2587\n2588\n2589\n2590\n2591\n2592\n2593\n2594\n2595\n2596\n2597\n2598\n2599\n2600\n2601\n2602\n2603\n2604\n2605\n2606\n2607\n2608\n2609\n2610\n2611\n2612\n2613\n2614\n2615\n2616\n2617\n2618\n2619\n2620\n2621\n2622\n2623\n2624\n2625\n2626\n2627\n2628\n2629\n2630\n2631\n2632\n2633\n2634\n2635\n2636\n2637\n2638\n2639\n2640\n2641\n2642\n2643\n2644\n2645\n2646\n2647\n2648\n2649\n2650\n2651\n2652\n2653\n2654\n2655\n2656\n2657\n2658\n2659\n2660\n2661\n2662\n2663\n2664\n2665\n2666\n2667\n2668\n2669\n2670\n2671\n2672\n2673\n2674\n2675\n2676\n2677\n2678\n2679\n2680\n2681\n2682\n2683\n2684\n2685\n2686\n2687\n2688\n2689\n2690\n2691\n2692\n2693\n2694\n2695\n2696\n2697\n2698\n2699\n2700\n2701\n2702\n2703\n2704\n2705\n2706\n2707\n2708\n2709\n2710\n2711\n2712\n2713\n2714\n2715\n2716\n2717\n2718\n2719\n2720\n2721\n2722\n2723\n2724\n2725\n2726\n2727\n2728\n2729\n2730\n2731\n2732\n2733\n2734\n2735\n2736\n2737\n2738\n2739\n2740\n2741\n2742\n2743\n2744\n2745\n2746\n2747\n2748\n2749\n2750\n2751\n2752\n2753\n2754\n2755\n2756\n2757\n2758\n2759\n2760\n2761\n2762\n2763\n2764\n2765\n2766\n2767\n2768\n2769\n2770\n2771\n2772\n2773\n2774\n2775\n2776\n2777\n2778\n2779\n2780\n2781\n2782\n2783\n2784\n2785\n2786\n2787\n2788\n2789\n2790\n2791\n2792\n2793\n2794\n2795\n2796\n2797\n2798\n2799\n2800\n2801\n2802\n2803\n2804\n2805\n2806\n2807\n2808\n2809\n2810\n2811\n2812\n2813\n2814\n2815\n2816\n2817\n2818\n2819\n2820\n2821\n2822\n2823\n2824\n2825\n2826\n2827\n2828\n2829\n2830\n2831\n2832\n2833\n2834\n2835\n2836\n2837\n2838\n2839\n2840\n2841\n2842\n2843\n2844\n2845\n2846\n2847\n2848\n2849\n2850\n2851\n2852\n2853\n2854\n2855\n2856\n2857\n2858\n2859\n2860\n2861\n2862\n2863\n2864\n2865\n2866\n2867\n2868\n2869\n2870\n2871\n2872\n2873\n2874\n2875\n2876\n2877\n2878\n2879\n2880\n2881\n2882\n2883\n2884\n2885\n2886\n2887\n2888\n2889\n2890\n2891\n2892\n2893\n2894\n2895\n2896\n2897\n2898\n2899\n2900\n2901\n2902\n2903\n2904\n2905\n2906\n2907\n2908\n2909\n2910\n2911\n2912\n2913\n2914\n2915\n2916\n2917\n2918\n2919\n2920\n2921\n2922\n2923\n2924\n2925\n2926\n2927\n2928\n2929\n2930\n2931\n2932\n2933\n2934\n2935\n2936\n2937\n2938\n2939\n2940\n2941\n2942\n2943\n2944\n2945\n2946\n2947\n2948\n2949\n2950\n2951\n2952\n2953\n2954\n2955\n2956\n2957\n2958\n2959\n2960\n2961\n2962\n2963\n2964\n2965\n2966\n2967\n2968\n2969\n2970\n2971\n2972\n2973\n2974\n2975\n2976\n2977\n2978\n2979\n2980\n2981\n2982\n2983\n2984\n2985\n2986\n2987\n2988\n2989\n2990\n2991\n2992\n2993\n2994\n2995\n2996\n2997\n2998\n2999\n3002\n3012\n3020\n3021\n3022\n3023\n3024\n3025\n3026\n3027\n3028\n3029\n3032\n3042\n3052\n3062\n3072\n3082\n3092\n3102\n3112\n3120\n3121\n3122\n3123\n3124\n3125\n3126\n3127\n3128\n3129\n3132\n3142\n3152\n3162\n3172\n3182\n3192\n3200\n3201\n3202\n3203\n3204\n3205\n3206\n3207\n3208\n3209\n3210\n3211\n3212\n3213\n3214\n3215\n3216\n3217\n3218\n3219\n3220\n3221\n3222\n3223\n3224\n3225\n3226\n3227\n3228\n3229\n3230\n3231\n3232\n3233\n3234\n3235\n3236\n3237\n3238\n3239\n3240\n3241\n3242\n3243\n3244\n3245\n3246\n3247\n3248\n3249\n3250\n3251\n3252\n3253\n3254\n3255\n3256\n3257\n3258\n3259\n3260\n3261\n3262\n3263\n3264\n3265\n3266\n3267\n3268\n3269\n3270\n3271\n3272\n3273\n3274\n3275\n3276\n3277\n3278\n3279\n3280\n3281\n3282\n3283\n3284\n3285\n3286\n3287\n3288\n3289\n3290\n3291\n3292\n3293\n3294\n3295\n3296\n3297\n3298\n3299\n3302\n3312\n3320\n3321\n3322\n3323\n3324\n3325\n3326\n3327\n3328\n3329\n3332\n3342\n3352\n3362\n3372\n3382\n3392\n3402\n3412\n3420\n3421\n3422\n3423\n3424\n3425\n3426\n3427\n3428\n3429\n3432\n3442\n3452\n3462\n3472\n3482\n3492\n3502\n3512\n3520\n3521\n3522\n3523\n3524\n3525\n3526\n3527\n3528\n3529\n3532\n3542\n3552\n3562\n3572\n3582\n3592\n3602\n3612\n3620\n3621\n3622\n3623\n3624\n3625\n3626\n3627\n3628\n3629\n3632\n3642\n3652\n3662\n3672\n3682\n3692\n3702\n3712\n3720\n3721\n3722\n3723\n3724\n3725\n3726\n3727\n3728\n3729\n3732\n3742\n3752\n3762\n3772\n3782\n3792\n3802\n3812\n3820\n3821\n3822\n3823\n3824\n3825\n3826\n3827\n3828\n3829\n3832\n3842\n3852\n3862\n3872\n3882\n3892\n3902\n3912\n3920\n3921\n3922\n3923\n3924\n3925\n3926\n3927\n3928\n3929\n3932\n3942\n3952\n3962\n3972\n3982\n3992\n4002\n4012\n4020\n4021\n4022\n4023\n4024\n4025\n4026\n4027\n4028\n4029\n4032\n4042\n4052\n4062\n4072\n4082\n4092\n4102\n4112\n4120\n4121\n4122\n4123\n4124\n4125\n4126\n4127\n4128\n4129\n4132\n4142\n4152\n4162\n4172\n4182\n4192\n4200\n4201\n4202\n4203\n4204\n4205\n4206\n4207\n4208\n4209\n4210\n4211\n4212\n4213\n4214\n4215\n4216\n4217\n4218\n4219\n4220\n4221\n4222\n4223\n4224\n4225\n4226\n4227\n4228\n4229\n4230\n4231\n4232\n4233\n4234\n4235\n4236\n4237\n4238\n4239\n4240\n4241\n4242\n4243\n4244\n4245\n4246\n4247\n4248\n4249\n4250\n4251\n4252\n4253\n4254\n4255\n4256\n4257\n4258\n4259\n4260\n4261\n4262\n4263\n4264\n4265\n4266\n4267\n4268\n4269\n4270\n4271\n4272\n4273\n4274\n4275\n4276\n4277\n4278\n4279\n4280\n4281\n4282\n4283\n4284\n4285\n4286\n4287\n4288\n4289\n4290\n4291\n4292\n4293\n4294\n4295\n4296\n4297\n4298\n4299\n4302\n4312\n4320\n4321\n4322\n4323\n4324\n4325\n4326\n4327\n4328\n4329\n4332\n4342\n4352\n4362\n4372\n4382\n4392\n4402\n4412\n4420\n4421\n4422\n4423\n4424\n4425\n4426\n4427\n4428\n4429\n4432\n4442\n4452\n4462\n4472\n4482\n4492\n4502\n4512\n4520\n4521\n4522\n4523\n4524\n4525\n4526\n4527\n4528\n4529\n4532\n4542\n4552\n4562\n4572\n4582\n4592\n4602\n4612\n4620\n4621\n4622\n4623\n4624\n4625\n4626\n4627\n4628\n4629\n4632\n4642\n4652\n4662\n4672\n4682\n4692\n4702\n4712\n4720\n4721\n4722\n4723\n4724\n4725\n4726\n4727\n4728\n4729\n4732\n4742\n4752\n4762\n4772\n4782\n4792\n4802\n4812\n4820\n4821\n4822\n4823\n4824\n4825\n4826\n4827\n4828\n4829\n4832\n4842\n4852\n4862\n4872\n4882\n4892\n4902\n4912\n4920\n4921\n4922\n4923\n4924\n4925\n4926\n4927\n4928\n4929\n4932\n4942\n4952\n4962\n4972\n4982\n4992\n5002\n5012\n5020\n5021\n5022\n5023\n5024\n5025\n5026\n5027\n5028\n5029\n5032\n5042\n5052\n5062\n5072\n5082\n5092\n5102\n5112\n5120\n5121\n5122\n5123\n5124\n5125\n5126\n5127\n5128\n5129\n5132\n5142\n5152\n5162\n5172\n5182\n5192\n5200\n5201\n5202\n5203\n5204\n5205\n5206\n5207\n5208\n5209\n5210\n5211\n5212\n5213\n5214\n5215\n5216\n5217\n5218\n5219\n5220\n5221\n5222\n5223\n5224\n5225\n5226\n5227\n5228\n5229\n5230\n5231\n5232\n5233\n5234\n5235\n5236\n5237\n5238\n5239\n5240\n5241\n5242\n5243\n5244\n5245\n5246\n5247\n5248\n5249\n5250\n5251\n5252\n5253\n5254\n5255\n5256\n5257\n5258\n5259\n5260\n5261\n5262\n5263\n5264\n5265\n5266\n5267\n5268\n5269\n5270\n5271\n5272\n5273\n5274\n5275\n5276\n5277\n5278\n5279\n5280\n5281\n5282\n5283\n5284\n5285\n5286\n5287\n5288\n5289\n5290\n5291\n5292\n5293\n5294\n5295\n5296\n5297\n5298\n5299\n5302\n5312\n5320\n5321\n5322\n5323\n5324\n5325\n5326\n5327\n5328\n5329\n5332\n5342\n5352\n5362\n5372\n5382\n5392\n5402\n5412\n5420\n5421\n5422\n5423\n5424\n5425\n5426\n5427\n5428\n5429\n5432\n5442\n5452\n5462\n5472\n5482\n5492\n5502\n5512\n5520\n5521\n5522\n5523\n5524\n5525\n5526\n5527\n5528\n5529\n5532\n5542\n5552\n5562\n5572\n5582\n5592\n5602\n5612\n5620\n5621\n5622\n5623\n5624\n5625\n5626\n5627\n5628\n5629\n5632\n5642\n5652\n5662\n5672\n5682\n5692\n5702\n5712\n5720\n5721\n5722\n5723\n5724\n5725\n5726\n5727\n5728\n5729\n5732\n5742\n5752\n5762\n5772\n5782\n5792\n5802\n5812\n5820\n5821\n5822\n5823\n5824\n5825\n5826\n5827\n5828\n5829\n5832\n5842\n5852\n5862\n5872\n5882\n5892\n5902\n5912\n5920\n5921\n5922\n5923\n5924\n5925\n5926\n5927\n5928\n5929\n5932\n5942\n5952\n5962\n5972\n5982\n5992\n6002\n6012\n6020\n6021\n6022\n6023\n6024\n6025\n6026\n6027\n6028\n6029\n6032\n6042\n6052\n6062\n6072\n6082\n6092\n6102\n6112\n6120\n6121\n6122\n6123\n6124\n6125\n6126\n6127\n6128\n6129\n6132\n6142\n6152\n6162\n6172\n6182\n6192\n6200\n6201\n6202\n6203\n6204\n6205\n6206\n6207\n6208\n6209\n6210\n6211\n6212\n6213\n6214\n6215\n6216\n6217\n6218\n6219\n6220\n6221\n6222\n6223\n6224\n6225\n6226\n6227\n6228\n6229\n6230\n6231\n6232\n6233\n6234\n6235\n6236\n6237\n6238\n6239\n6240\n6241\n6242\n6243\n6244\n6245\n6246\n6247\n6248\n6249\n6250\n6251\n6252\n6253\n6254\n6255\n6256\n6257\n6258\n6259\n6260\n6261\n6262\n6263\n6264\n6265\n6266\n6267\n6268\n6269\n6270\n6271\n6272\n6273\n6274\n6275\n6276\n6277\n6278\n6279\n6280\n6281\n6282\n6283\n6284\n6285\n6286\n6287\n6288\n6289\n6290\n6291\n6292\n6293\n6294\n6295\n6296\n6297\n6298\n6299\n6302\n6312\n6320\n6321\n6322\n6323\n6324\n6325\n6326\n6327\n6328\n6329\n6332\n6342\n6352\n6362\n6372\n6382\n6392\n6402\n6412\n6420\n6421\n6422\n6423\n6424\n6425\n6426\n6427\n6428\n6429\n6432\n6442\n6452\n6462\n6472\n6482\n6492\n6502\n6512\n6520\n6521\n6522\n6523\n6524\n6525\n6526\n6527\n6528\n6529\n6532\n6542\n6552\n6562\n6572\n6582\n6592\n6602\n6612\n6620\n6621\n6622\n6623\n6624\n6625\n6626\n6627\n6628\n6629\n6632\n6642\n6652\n6662\n6672\n6682\n6692\n6702\n6712\n6720\n6721\n6722\n6723\n6724\n6725\n6726\n6727\n6728\n6729\n6732\n6742\n6752\n6762\n6772\n6782\n6792\n6802\n6812\n6820\n6821\n6822\n6823\n6824\n6825\n6826\n6827\n6828\n6829\n6832\n6842\n6852\n6862\n6872\n6882\n6892\n6902\n6912\n6920\n6921\n6922\n6923\n6924\n6925\n6926\n6927\n6928\n6929\n6932\n6942\n6952\n6962\n6972\n6982\n6992\n7002\n7012\n7020\n7021\n7022\n7023\n7024\n7025\n7026\n7027\n7028\n7029\n7032\n7042\n7052\n7062\n7072\n7082\n7092\n7102\n7112\n7120\n7121\n7122\n7123\n7124\n7125\n7126\n7127\n7128\n7129\n7132\n7142\n7152\n7162\n7172\n7182\n7192\n7200\n7201\n7202\n7203\n7204\n7205\n7206\n7207\n7208\n7209\n7210\n7211\n7212\n7213\n7214\n7215\n7216\n7217\n7218\n7219\n7220\n7221\n7222\n7223\n7224\n7225\n7226\n7227\n7228\n7229\n7230\n7231\n7232\n7233\n7234\n7235\n7236\n7237\n7238\n7239\n7240\n7241\n7242\n7243\n7244\n7245\n7246\n7247\n7248\n7249\n7250\n7251\n7252\n7253\n7254\n7255\n7256\n7257\n7258\n7259\n7260\n7261\n7262\n7263\n7264\n7265\n7266\n7267\n7268\n7269\n7270\n7271\n7272\n7273\n7274\n7275\n7276\n7277\n7278\n7279\n7280\n7281\n7282\n7283\n7284\n7285\n7286\n7287\n7288\n7289\n7290\n7291\n7292\n7293\n7294\n7295\n7296\n7297\n7298\n7299\n7302\n7312\n7320\n7321\n7322\n7323\n7324\n7325\n7326\n7327\n7328\n7329\n7332\n7342\n7352\n7362\n7372\n7382\n7392\n7402\n7412\n7420\n7421\n7422\n7423\n7424\n7425\n7426\n7427\n7428\n7429\n7432\n7442\n7452\n7462\n7472\n7482\n7492\n7502\n7512\n7520\n7521\n7522\n7523\n7524\n7525\n7526\n7527\n7528\n7529\n7532\n7542\n7552\n7562\n7572\n7582\n7592\n7602\n7612\n7620\n7621\n7622\n7623\n7624\n7625\n7626\n7627\n7628\n7629\n7632\n7642\n7652\n7662\n7672\n7682\n7692\n7702\n7712\n7720\n7721\n7722\n7723\n7724\n7725\n7726\n7727\n7728\n7729\n7732\n7742\n7752\n7762\n7772\n7782\n7792\n7802\n7812\n7820\n7821\n7822\n7823\n7824\n7825\n7826\n7827\n7828\n7829\n7832\n7842\n7852\n7862\n7872\n7882\n7892\n7902\n7912\n7920\n7921\n7922\n7923\n7924\n7925\n7926\n7927\n7928\n7929\n7932\n7942\n7952\n7962\n7972\n7982\n7992\n8002\n8012\n8020\n8021\n8022\n8023\n8024\n8025\n8026\n8027\n8028\n8029\n8032\n8042\n8052\n8062\n8072\n8082\n8092\n8102\n8112\n8120\n8121\n8122\n8123\n8124\n8125\n8126\n8127\n8128\n8129\n8132\n8142\n8152\n8162\n8172\n8182\n8192\n8200\n8201\n8202\n8203\n8204\n8205\n8206\n8207\n8208\n8209\n8210\n8211\n8212\n8213\n8214\n8215\n8216\n8217\n8218\n8219\n8220\n8221\n8222\n8223\n8224\n8225\n8226\n8227\n8228\n8229\n8230\n8231\n8232\n8233\n8234\n8235\n8236\n8237\n8238\n8239\n8240\n8241\n8242\n8243\n8244\n8245\n8246\n8247\n8248\n8249\n8250\n8251\n8252\n8253\n8254\n8255\n8256\n8257\n8258\n8259\n8260\n8261\n8262\n8263\n8264\n8265\n8266\n8267\n8268\n8269\n8270\n8271\n8272\n8273\n8274\n8275\n8276\n8277\n8278\n8279\n8280\n8281\n8282\n8283\n8284\n8285\n8286\n8287\n8288\n8289\n8290\n8291\n8292\n8293\n8294\n8295\n8296\n8297\n8298\n8299\n8302\n8312\n8320\n8321\n8322\n8323\n8324\n8325\n8326\n8327\n8328\n8329\n8332\n8342\n8352\n8362\n8372\n8382\n8392\n8402\n8412\n8420\n8421\n8422\n8423\n8424\n8425\n8426\n8427\n8428\n8429\n8432\n8442\n8452\n8462\n8472\n8482\n8492\n8502\n8512\n8520\n8521\n8522\n8523\n8524\n8525\n8526\n8527\n8528\n8529\n8532\n8542\n8552\n8562\n8572\n8582\n8592\n8602\n8612\n8620\n8621\n8622\n8623\n8624\n8625\n8626\n8627\n8628\n8629\n8632\n8642\n8652\n8662\n8672\n8682\n8692\n8702\n8712\n8720\n8721\n8722\n8723\n8724\n8725\n8726\n8727\n8728\n8729\n8732\n8742\n8752\n8762\n8772\n8782\n8792\n8802\n8812\n8820\n8821\n8822\n8823\n8824\n8825\n8826\n8827\n8828\n8829\n8832\n8842\n8852\n8862\n8872\n8882\n8892\n8902\n8912\n8920\n8921\n8922\n8923\n8924\n8925\n8926\n8927\n8928\n8929\n8932\n8942\n8952\n8962\n8972\n8982\n8992\n9002\n9012\n9020\n9021\n9022\n9023\n9024\n9025\n9026\n9027\n9028\n9029\n9032\n9042\n9052\n9062\n9072\n9082\n9092\n9102\n9112\n9120\n9121\n9122\n9123\n9124\n9125\n9126\n9127\n9128\n9129\n9132\n9142\n9152\n9162\n9172\n9182\n9192\n9200\n9201\n9202\n9203\n9204\n9205\n9206\n9207\n9208\n9209\n9210\n9211\n9212\n9213\n9214\n9215\n9216\n9217\n9218\n9219\n9220\n9221\n9222\n9223\n9224\n9225\n9226\n9227\n9228\n9229\n9230\n9231\n9232\n9233\n9234\n9235\n9236\n9237\n9238\n9239\n9240\n9241\n9242\n9243\n9244\n9245\n9246\n9247\n9248\n9249\n9250\n9251\n9252\n9253\n9254\n9255\n9256\n9257\n9258\n9259\n9260\n9261\n9262\n9263\n9264\n9265\n9266\n9267\n9268\n9269\n9270\n9271\n9272\n9273\n9274\n9275\n9276\n9277\n9278\n9279\n9280\n9281\n9282\n9283\n9284\n9285\n9286\n9287\n9288\n9289\n9290\n9291\n9292\n9293\n9294\n9295\n9296\n9297\n9298\n9299\n9302\n9312\n9320\n9321\n9322\n9323\n9324\n9325\n9326\n9327\n9328\n9329\n9332\n9342\n9352\n9362\n9372\n9382\n9392\n9402\n9412\n9420\n9421\n9422\n9423\n9424\n9425\n9426\n9427\n9428\n9429\n9432\n9442\n9452\n9462\n9472\n9482\n9492\n9502\n9512\n9520\n9521\n9522\n9523\n9524\n9525\n9526\n9527\n9528\n9529\n9532\n9542\n9552\n9562\n9572\n9582\n9592\n9602\n9612\n9620\n9621\n9622\n9623\n9624\n9625\n9626\n9627\n9628\n9629\n9632\n9642\n9652\n9662\n9672\n9682\n9692\n9702\n9712\n9720\n9721\n9722\n9723\n9724\n9725\n9726\n9727\n9728\n9729\n9732\n9742\n9752\n9762\n9772\n9782\n9792\n9802\n9812\n9820\n9821\n9822\n9823\n9824\n9825\n9826\n9827\n9828\n9829\n9832\n9842\n9852\n9862\n9872\n9882\n9892\n9902\n9912\n9920\n9921\n9922\n9923\n9924\n9925\n9926\n9927\n9928\n9929\n9932\n9942\n9952\n9962\n9972\n9982\n9992\n10002\n10012\n10020\n10021\n10022\n10023\n10024\n10025\n10026\n10027\n10028\n10029\n10032\n10042\n10052\n10062\n10072\n10082\n10092\n10102\n10112\n10120\n10121\n10122\n10123\n10124\n10125\n10126\n10127\n10128\n10129\n10132\n10142\n10152\n10162\n10172\n10182\n10192\n10200\n10201\n10202\n10203\n10204\n10205\n10206\n10207\n10208\n10209\n10210\n10211\n10212\n10213\n10214\n10215\n10216\n10217\n10218\n10219\n10220\n10221\n10222\n10223\n10224\n10225\n10226\n10227\n10228\n10229\n10230\n10231\n10232\n10233\n10234\n10235\n10236\n10237\n10238\n10239\n10240\n10241\n10242\n10243\n10244\n10245\n10246\n10247\n10248\n10249\n10250\n10251\n10252\n10253\n10254\n10255\n10256\n10257\n10258\n10259\n10260\n10261\n10262\n10263\n10264\n10265\n10266\n10267\n10268\n10269\n10270\n10271\n10272\n10273\n10274\n10275\n10276\n10277\n10278\n10279\n10280\n10281\n10282\n10283\n10284\n10285\n10286\n10287\n10288\n10289\n10290\n10291\n10292\n10293\n10294\n10295\n10296\n10297\n10298\n10299\n10302\n10312\n10320\n10321\n10322\n10323\n10324\n10325\n10326\n10327\n10328\n10329\n10332\n10342\n10352\n10362\n10372\n10382\n10392\n10402\n10412\n10420\n10421\n10422\n10423\n10424\n10425\n10426\n10427\n10428\n10429\n10432\n10442\n10452\n10462\n10472\n10482\n10492\n10502\n10512\n10520\n10521\n10522\n10523\n10524\n10525\n10526\n10527\n10528\n10529\n10532\n10542\n10552\n10562\n10572\n10582\n10592\n10602\n10612\n10620\n10621\n10622\n10623\n10624\n10625\n10626\n10627\n10628\n10629\n10632\n10642\n10652\n10662\n10672\n10682\n10692\n10702\n10712\n10720\n10721\n10722\n10723\n10724\n10725\n10726\n10727\n10728\n10729\n10732\n10742\n10752\n10762\n10772\n10782\n10792\n10802\n10812\n10820\n10821\n10822\n10823\n10824\n10825\n10826\n10827\n10828\n10829\n10832\n10842\n10852\n10862\n10872\n10882\n10892\n10902\n10912\n10920\n10921\n10922\n10923\n10924\n10925\n10926\n10927\n10928\n10929\n10932\n10942\n10952\n10962\n10972\n10982\n10992\n11002\n11012\n11020\n11021\n11022\n11023\n11024\n11025\n11026\n11027\n11028\n11029\n11032\n11042\n11052\n11062\n11072\n11082\n11092\n11102\n11112\n11120\n11121\n11122\n11123\n11124\n11125\n11126\n11127\n11128\n11129\n11132\n11142\n11152\n11162\n11172\n11182\n11192\n11200\n11201\n11202\n11203\n11204\n11205\n11206\n11207\n11208\n11209\n11210\n11211\n11212\n11213\n11214\n11215\n11216\n11217\n11218\n11219\n11220\n11221\n11222\n11223\n11224\n11225\n11226\n11227\n11228\n11229\n11230\n11231\n11232\n11233\n11234\n11235\n11236\n11237\n11238\n11239\n11240\n11241\n11242\n11243\n11244\n11245\n11246\n11247\n11248\n11249\n11250\n11251\n11252\n11253\n11254\n11255\n11256\n11257\n11258\n11259\n11260\n11261\n11262\n11263\n11264\n11265\n11266\n11267\n11268\n11269\n11270\n11271\n11272\n11273\n11274\n11275\n11276\n11277\n11278\n11279\n11280\n11281\n11282\n11283\n11284\n11285\n11286\n11287\n11288\n11289\n11290\n11291\n11292\n11293\n11294\n11295\n11296\n11297\n11298\n11299\n11302\n11312\n11320\n11321\n11322\n11323\n11324\n11325\n11326\n11327\n11328\n11329\n11332\n11342\n11352\n11362\n11372\n11382\n11392\n11402\n11412\n11420\n11421\n11422\n11423\n11424\n11425\n11426\n11427\n11428\n11429\n11432\n11442\n11452\n11462\n11472\n11482\n11492\n11502\n11512\n11520\n11521\n11522\n11523\n11524\n11525\n11526\n11527\n11528\n11529\n11532\n11542\n11552\n11562\n11572\n11582\n11592\n11602\n11612\n11620\n11621\n11622\n11623\n11624\n11625\n11626\n11627\n11628\n11629\n11632\n11642\n11652\n11662\n11672\n11682\n11692\n11702\n11712\n11720\n11721\n11722\n11723\n11724\n11725\n11726\n11727\n11728\n11729\n11732\n11742\n11752\n11762\n11772\n11782\n11792\n11802\n11812\n11820\n11821\n11822\n11823\n11824\n11825\n11826\n11827\n11828\n11829\n11832\n11842\n11852\n11862\n11872\n11882\n11892\n11902\n11912\n11920\n11921\n11922\n11923\n11924\n11925\n11926\n11927\n11928\n11929\n11932\n11942\n11952\n11962\n11972\n11982\n11992\n12000\n12001\n12002\n12003\n12004\n12005\n12006\n12007\n12008\n12009\n12010\n12011\n12012\n12013\n12014\n12015\n12016\n12017\n12018\n12019\n12020\n12021\n12022\n12023\n12024\n12025\n12026\n12027\n12028\n12029\n12030\n12031\n12032\n12033\n12034\n12035\n12036\n12037\n12038\n12039\n12040\n12041\n12042\n12043\n12044\n12045\n12046\n12047\n12048\n12049\n12050\n12051\n12052\n12053\n12054\n12055\n12056\n12057\n12058\n12059\n12060\n12061\n12062\n12063\n12064\n12065\n12066\n12067\n12068\n12069\n12070\n12071\n12072\n12073\n12074\n12075\n12076\n12077\n12078\n12079\n12080\n12081\n12082\n12083\n12084\n12085\n12086\n12087\n12088\n12089\n12090\n12091\n12092\n12093\n12094\n12095\n12096\n12097\n12098\n12099\n12100\n12101\n12102\n12103\n12104\n12105\n12106\n12107\n12108\n12109\n12110\n12111\n12112\n12113\n12114\n12115\n12116\n12117\n12118\n12119\n12120\n12121\n12122\n12123\n12124\n12125\n12126\n12127\n12128\n12129\n12130\n12131\n12132\n12133\n12134\n12135\n12136\n12137\n12138\n12139\n12140\n12141\n12142\n12143\n12144\n12145\n12146\n12147\n12148\n12149\n12150\n12151\n12152\n12153\n12154\n12155\n12156\n12157\n12158\n12159\n12160\n12161\n12162\n12163\n12164\n12165\n12166\n12167\n12168\n12169\n12170\n12171\n12172\n12173\n12174\n12175\n12176\n12177\n12178\n12179\n12180\n12181\n12182\n12183\n12184\n12185\n12186\n12187\n12188\n12189\n12190\n12191\n12192\n12193\n12194\n12195\n12196\n12197\n12198\n12199\n12200\n12201\n12202\n12203\n12204\n12205\n12206\n12207\n12208\n12209\n12210\n12211\n12212\n12213\n12214\n12215\n12216\n12217\n12218\n12219\n12220\n12221\n12222\n12223\n12224\n12225\n12226\n12227\n12228\n12229\n12230\n12231\n12232\n12233\n12234\n12235\n12236\n12237\n12238\n12239\n12240\n12241\n12242\n12243\n12244\n12245\n12246\n12247\n12248\n12249\n12250\n12251\n12252\n12253\n12254\n12255\n12256\n12257\n12258\n12259\n12260\n12261\n12262\n12263\n12264\n12265\n12266\n12267\n12268\n12269\n12270\n12271\n12272\n12273\n12274\n12275\n12276\n12277\n12278\n12279\n12280\n12281\n12282\n12283\n12284\n12285\n12286\n12287\n12288\n12289\n12290\n12291\n12292\n12293\n12294\n12295\n12296\n12297\n12298\n12299\n12300\n12301\n12302\n12303\n12304\n12305\n12306\n12307\n12308\n12309\n12310\n12311\n12312\n12313\n12314\n12315\n12316\n12317\n12318\n12319\n12320\n12321\n12322\n12323\n12324\n12325\n12326\n12327\n12328\n12329\n12330\n12331\n12332\n12333\n12334\n12335\n12336\n12337\n12338\n12339\n12340\n12341\n12342\n12343\n12344\n12345\n12346\n12347\n12348\n12349\n12350\n12351\n12352\n12353\n12354\n12355\n12356\n12357\n12358\n12359\n12360\n12361\n12362\n12363\n12364\n12365\n12366\n12367\n12368\n12369\n12370\n12371\n12372\n12373\n12374\n12375\n12376\n12377\n12378\n12379\n12380\n12381\n12382\n12383\n12384\n12385\n12386\n12387\n12388\n12389\n12390\n12391\n12392\n12393\n12394\n12395\n12396\n12397\n12398\n12399\n12400\n12401\n12402\n12403\n12404\n12405\n12406\n12407\n12408\n12409\n12410\n12411\n12412\n12413\n12414\n12415\n12416\n12417\n12418\n12419\n12420\n12421\n12422\n12423\n12424\n12425\n12426\n12427\n12428\n12429\n12430\n12431\n12432\n12433\n12434\n12435\n12436\n12437\n12438\n12439\n12440\n12441\n12442\n12443\n12444\n12445\n12446\n12447\n12448\n12449\n12450\n12451\n12452\n12453\n12454\n12455\n12456\n12457\n12458\n12459\n12460\n12461\n12462\n12463\n12464\n12465\n12466\n12467\n12468\n12469\n12470\n12471\n12472\n12473\n12474\n12475\n12476\n12477\n12478\n12479\n12480\n12481\n12482\n12483\n12484\n12485\n12486\n12487\n12488\n12489\n12490\n12491\n12492\n12493\n12494\n12495\n12496\n12497\n12498\n12499\n12500\n12501\n12502\n12503\n12504\n12505\n12506\n12507\n12508\n12509\n12510\n12511\n12512\n12513\n12514\n12515\n12516\n12517\n12518\n12519\n12520\n12521\n12522\n12523\n12524\n12525\n12526\n12527\n12528\n12529\n12530\n12531\n12532\n12533\n12534\n12535\n12536\n12537\n12538\n12539\n12540\n12541\n12542\n12543\n12544\n12545\n12546\n12547\n12548\n12549\n12550\n12551\n12552\n12553\n12554\n12555\n12556\n12557\n12558\n12559\n12560\n12561\n12562\n12563\n12564\n12565\n12566\n12567\n12568\n12569\n12570\n12571\n12572\n12573\n12574\n12575\n12576\n12577\n12578\n12579\n12580\n12581\n12582\n12583\n12584\n12585\n12586\n12587\n12588\n12589\n12590\n12591\n12592\n12593\n12594\n12595\n12596\n12597\n12598\n12599\n12600\n12601\n12602\n12603\n12604\n12605\n12606\n12607\n12608\n12609\n12610\n12611\n12612\n12613\n12614\n12615\n12616\n12617\n12618\n12619\n12620\n12621\n12622\n12623\n12624\n12625\n12626\n12627\n12628\n12629\n12630\n12631\n12632\n12633\n12634\n12635\n12636\n12637\n12638\n12639\n12640\n12641\n12642\n12643\n12644\n12645\n12646\n12647\n12648\n12649\n12650\n12651\n12652\n12653\n12654\n12655\n12656\n12657\n12658\n12659\n12660\n12661\n12662\n12663\n12664\n12665\n12666\n12667\n12668\n12669\n12670\n12671\n12672\n12673\n12674\n12675\n12676\n12677\n12678\n12679\n12680\n12681\n12682\n12683\n12684\n12685\n12686\n12687\n12688\n12689\n12690\n12691\n12692\n12693\n12694\n12695\n12696\n12697\n12698\n12699\n12700\n12701\n12702\n12703\n12704\n12705\n12706\n12707\n12708\n12709\n12710\n12711\n12712\n12713\n12714\n12715\n12716\n12717\n12718\n12719\n12720\n12721\n12722\n12723\n12724\n12725\n12726\n12727\n12728\n12729\n12730\n12731\n12732\n12733\n12734\n12735\n12736\n12737\n12738\n12739\n12740\n12741\n12742\n12743\n12744\n12745\n12746\n12747\n12748\n12749\n12750\n12751\n12752\n12753\n12754\n12755\n12756\n12757\n12758\n12759\n12760\n12761\n12762\n12763\n12764\n12765\n12766\n12767\n12768\n12769\n12770\n12771\n12772\n12773\n12774\n12775\n12776\n12777\n12778\n12779\n12780\n12781\n12782\n12783\n12784\n12785\n12786\n12787\n12788\n12789\n12790\n12791\n12792\n12793\n12794\n12795\n12796\n12797\n12798\n12799\n12800\n12801\n12802\n12803\n12804\n12805\n12806\n12807\n12808\n12809\n12810\n12811\n12812\n12813\n12814\n12815\n12816\n12817\n12818\n12819\n12820\n12821\n12822\n12823\n12824\n12825\n12826\n12827\n12828\n12829\n12830\n12831\n12832\n12833\n12834\n12835\n12836\n12837\n12838\n12839\n12840\n12841\n12842\n12843\n12844\n12845\n12846\n12847\n12848\n12849\n12850\n12851\n12852\n12853\n12854\n12855\n12856\n12857\n12858\n12859\n12860\n12861\n12862\n12863\n12864\n12865\n12866\n12867\n12868\n12869\n12870\n12871\n12872\n12873\n12874\n12875\n12876\n12877\n12878\n12879\n12880\n12881\n12882\n12883\n12884\n12885\n12886\n12887\n12888\n12889\n12890\n12891\n12892\n12893\n12894\n12895\n12896\n12897\n12898\n12899\n12900\n12901\n12902\n12903\n12904\n12905\n12906\n12907\n12908\n12909\n12910\n12911\n12912\n12913\n12914\n12915\n12916\n12917\n12918\n12919\n12920\n12921\n12922\n12923\n12924\n12925\n12926\n12927\n12928\n12929\n12930\n12931\n12932\n12933\n12934\n12935\n12936\n12937\n12938\n12939\n12940\n12941\n12942\n12943\n12944\n12945\n12946\n12947\n12948\n12949\n12950\n12951\n12952\n12953\n12954\n12955\n12956\n12957\n12958\n12959\n12960\n12961\n12962\n12963\n12964\n12965\n12966\n12967\n12968\n12969\n12970\n12971\n12972\n12973\n12974\n12975\n12976\n12977\n12978\n12979\n12980\n12981\n12982\n12983\n12984\n12985\n12986\n12987\n12988\n12989\n12990\n12991\n12992\n12993\n12994\n12995\n12996\n12997\n12998\n12999\n13002\n13012\n13020\n13021\n13022\n13023\n13024\n13025\n13026\n13027\n13028\n13029\n13032\n13042\n13052\n13062\n13072\n13082\n13092\n13102\n13112\n13120\n13121\n13122\n13123\n13124\n13125\n13126\n13127\n13128\n13129\n13132\n13142\n13152\n13162\n13172\n13182\n13192\n13200\n13201\n13202\n13203\n13204\n13205\n13206\n13207\n13208\n13209\n13210\n13211\n13212\n13213\n13214\n13215\n13216\n13217\n13218\n13219\n13220\n13221\n13222\n13223\n13224\n13225\n13226\n13227\n13228\n13229\n13230\n13231\n13232\n13233\n13234\n13235\n13236\n13237\n13238\n13239\n13240\n13241\n13242\n13243\n13244\n13245\n13246\n13247\n13248\n13249\n13250\n13251\n13252\n13253\n13254\n13255\n13256\n13257\n13258\n13259\n13260\n13261\n13262\n13263\n13264\n13265\n13266\n13267\n13268\n13269\n13270\n13271\n13272\n13273\n13274\n13275\n13276\n13277\n13278\n13279\n13280\n13281\n13282\n13283\n13284\n13285\n13286\n13287\n13288\n13289\n13290\n13291\n13292\n13293\n13294\n13295\n13296\n13297\n13298\n13299\n13302\n13312\n13320\n13321\n13322\n13323\n13324\n13325\n13326\n13327\n13328\n13329\n13332\n13342\n13352\n13362\n13372\n13382\n13392\n13402\n13412\n13420\n13421\n13422\n13423\n13424\n13425\n13426\n13427\n13428\n13429\n13432\n13442\n13452\n13462\n13472\n13482\n13492\n13502\n13512\n13520\n13521\n13522\n13523\n13524\n13525\n13526\n13527\n13528\n13529\n13532\n13542\n13552\n13562\n13572\n13582\n13592\n13602\n13612\n13620\n13621\n13622\n13623\n13624\n13625\n13626\n13627\n13628\n13629\n13632\n13642\n13652\n13662\n13672\n13682\n13692\n13702\n13712\n13720\n13721\n13722\n13723\n13724\n13725\n13726\n13727\n13728\n13729\n13732\n13742\n13752\n13762\n13772\n13782\n13792\n13802\n13812\n13820\n13821\n13822\n13823\n13824\n13825\n13826\n13827\n13828\n13829\n13832\n13842\n13852\n13862\n13872\n13882\n13892\n13902\n13912\n13920\n13921\n13922\n13923\n13924\n13925\n13926\n13927\n13928\n13929\n13932\n13942\n13952\n13962\n13972\n13982\n13992\n14002\n14012\n14020\n14021\n14022\n14023\n14024\n14025\n14026\n14027\n14028\n14029\n14032\n14042\n14052\n14062\n14072\n14082\n14092\n14102\n14112\n14120\n14121\n14122\n14123\n14124\n14125\n14126\n14127\n14128\n14129\n14132\n14142\n14152\n14162\n14172\n14182\n14192\n14200\n14201\n14202\n14203\n14204\n14205\n14206\n14207\n14208\n14209\n14210\n14211\n14212\n14213\n14214\n14215\n14216\n14217\n14218\n14219\n14220\n14221\n14222\n14223\n14224\n14225\n14226\n14227\n14228\n14229\n14230\n14231\n14232\n14233\n14234\n14235\n14236\n14237\n14238\n14239\n14240\n14241\n14242\n14243\n14244\n14245\n14246\n14247\n14248\n14249\n14250\n14251\n14252\n14253\n14254\n14255\n14256\n14257\n14258\n14259\n14260\n14261\n14262\n14263\n14264\n14265\n14266\n14267\n14268\n14269\n14270\n14271\n14272\n14273\n14274\n14275\n14276\n14277\n14278\n14279\n14280\n14281\n14282\n14283\n14284\n14285\n14286\n14287\n14288\n14289\n14290\n14291\n14292\n14293\n14294\n14295\n14296\n14297\n14298\n14299\n14302\n14312\n14320\n14321\n14322\n14323\n14324\n14325\n14326\n14327\n14328\n14329\n14332\n14342\n14352\n14362\n14372\n14382\n14392\n14402\n14412\n14420\n14421\n14422\n14423\n14424\n14425\n14426\n14427\n14428\n14429\n14432\n14442\n14452\n14462\n14472\n14482\n14492\n14502\n14512\n14520\n14521\n14522\n14523\n14524\n14525\n14526\n14527\n14528\n14529\n14532\n14542\n14552\n14562\n14572\n14582\n14592\n14602\n14612\n14620\n14621\n14622\n14623\n14624\n14625\n14626\n14627\n14628\n14629\n14632\n14642\n14652\n14662\n14672\n14682\n14692\n14702\n14712\n14720\n14721\n14722\n14723\n14724\n14725\n14726\n14727\n14728\n14729\n14732\n14742\n14752\n14762\n14772\n14782\n14792\n14802\n14812\n14820\n14821\n14822\n14823\n14824\n14825\n14826\n14827\n14828\n14829\n14832\n14842\n14852\n14862\n14872\n14882\n14892\n14902\n14912\n14920\n14921\n14922\n14923\n14924\n14925\n14926\n14927\n14928\n14929\n14932\n14942\n14952\n14962\n14972\n14982\n14992\n15002\n15012\n15020\n15021\n15022\n15023\n15024\n15025\n15026\n15027\n15028\n15029\n15032\n15042\n15052\n15062\n15072\n15082\n15092\n15102\n15112\n15120\n15121\n15122\n15123\n15124\n15125\n15126\n15127\n15128\n15129\n15132\n15142\n15152\n15162\n15172\n15182\n15192\n15200\n15201\n15202\n15203\n15204\n15205\n15206\n15207\n15208\n15209\n15210\n15211\n15212\n15213\n15214\n15215\n15216\n15217\n15218\n15219\n15220\n15221\n15222\n15223\n15224\n15225\n15226\n15227\n15228\n15229\n15230\n15231\n15232\n15233\n15234\n15235\n15236\n15237\n15238\n15239\n15240\n15241\n15242\n15243\n15244\n15245\n15246\n15247\n15248\n15249\n15250\n15251\n15252\n15253\n15254\n15255\n15256\n15257\n15258\n15259\n15260\n15261\n15262\n15263\n15264\n15265\n15266\n15267\n15268\n15269\n15270\n15271\n15272\n15273\n15274\n15275\n15276\n15277\n15278\n15279\n15280\n15281\n15282\n15283\n15284\n15285\n15286\n15287\n15288\n15289\n15290\n15291\n15292\n15293\n15294\n15295\n15296\n15297\n15298\n15299\n15302\n15312\n15320\n15321\n15322\n15323\n15324\n15325\n15326\n15327\n15328\n15329\n15332\n15342\n15352\n15362\n15372\n15382\n15392\n15402\n15412\n15420\n15421\n15422\n15423\n15424\n15425\n15426\n15427\n15428\n15429\n15432\n15442\n15452\n15462\n15472\n15482\n15492\n15502\n15512\n15520\n15521\n15522\n15523\n15524\n15525\n15526\n15527\n15528\n15529\n15532\n15542\n15552\n15562\n15572\n15582\n15592\n15602\n15612\n15620\n15621\n15622\n15623\n15624\n15625\n15626\n15627\n15628\n15629\n15632\n15642\n15652\n15662\n15672\n15682\n15692\n15702\n15712\n15720\n15721\n15722\n15723\n15724\n15725\n15726\n15727\n15728\n15729\n15732\n15742\n15752\n15762\n15772\n15782\n15792\n15802\n15812\n15820\n15821\n15822\n15823\n15824\n15825\n15826\n15827\n15828\n15829\n15832\n15842\n15852\n15862\n15872\n15882\n15892\n15902\n15912\n15920\n15921\n15922\n15923\n15924\n15925\n15926\n15927\n15928\n15929\n15932\n15942\n15952\n15962\n15972\n15982\n15992\n16002\n16012\n16020\n16021\n16022\n16023\n16024\n16025\n16026\n16027\n16028\n16029\n16032\n16042\n16052\n16062\n16072\n16082\n16092\n16102\n16112\n16120\n16121\n16122\n16123\n16124\n16125\n16126\n16127\n16128\n16129\n16132\n16142\n16152\n16162\n16172\n16182\n16192\n16200\n16201\n16202\n16203\n16204\n16205\n16206\n16207\n16208\n16209\n16210\n16211\n16212\n16213\n16214\n16215\n16216\n16217\n16218\n16219\n16220\n16221\n16222\n16223\n16224\n16225\n16226\n16227\n16228\n16229\n16230\n16231\n16232\n16233\n16234\n16235\n16236\n16237\n16238\n16239\n16240\n16241\n16242\n16243\n16244\n16245\n16246\n16247\n16248\n16249\n16250\n16251\n16252\n16253\n16254\n16255\n16256\n16257\n16258\n16259\n16260\n16261\n16262\n16263\n16264\n16265\n16266\n16267\n16268\n16269\n16270\n16271\n16272\n16273\n16274\n16275\n16276\n16277\n16278\n16279\n16280\n16281\n16282\n16283\n16284\n16285\n16286\n16287\n16288\n16289\n16290\n16291\n16292\n16293\n16294\n16295\n16296\n16297\n16298\n16299\n16302\n16312\n16320\n16321\n16322\n16323\n16324\n16325\n16326\n16327\n16328\n16329\n16332\n16342\n16352\n16362\n16372\n16382\n16392\n16402\n16412\n16420\n16421\n16422\n16423\n16424\n16425\n16426\n16427\n16428\n16429\n16432\n16442\n16452\n16462\n16472\n16482\n16492\n16502\n16512\n16520\n16521\n16522\n16523\n16524\n16525\n16526\n16527\n16528\n16529\n16532\n16542\n16552\n16562\n16572\n16582\n16592\n16602\n16612\n16620\n16621\n16622\n16623\n16624\n16625\n16626\n16627\n16628\n16629\n16632\n16642\n16652\n16662\n16672\n16682\n16692\n16702\n16712\n16720\n16721\n16722\n16723\n16724\n16725\n16726\n16727\n16728\n16729\n16732\n16742\n16752\n16762\n16772\n16782\n16792\n16802\n16812\n16820\n16821\n16822\n16823\n16824\n16825\n16826\n16827\n16828\n16829\n16832\n16842\n16852\n16862\n16872\n16882\n16892\n16902\n16912\n16920\n16921\n16922\n16923\n16924\n16925\n16926\n16927\n16928\n16929\n16932\n16942\n16952\n16962\n16972\n16982\n16992\n17002\n17012\n17020\n17021\n17022\n17023\n17024\n17025\n17026\n17027\n17028\n17029\n17032\n17042\n17052\n17062\n17072\n17082\n17092\n17102\n17112\n17120\n17121\n17122\n17123\n17124\n17125\n17126\n17127\n17128\n17129\n17132\n17142\n17152\n17162\n17172\n17182\n17192\n17200\n17201\n17202\n17203\n17204\n17205\n17206\n17207\n17208\n17209\n17210\n17211\n17212\n17213\n17214\n17215\n17216\n17217\n17218\n17219\n17220\n17221\n17222\n17223\n17224\n17225\n17226\n17227\n17228\n17229\n17230\n17231\n17232\n17233\n17234\n17235\n17236\n17237\n17238\n17239\n17240\n17241\n17242\n17243\n17244\n17245\n17246\n17247\n17248\n17249\n17250\n17251\n17252\n17253\n17254\n17255\n17256\n17257\n17258\n17259\n17260\n17261\n17262\n17263\n17264\n17265\n17266\n17267\n17268\n17269\n17270\n17271\n17272\n17273\n17274\n17275\n17276\n17277\n17278\n17279\n17280\n17281\n17282\n17283\n17284\n17285\n17286\n17287\n17288\n17289\n17290\n17291\n17292\n17293\n17294\n17295\n17296\n17297\n17298\n17299\n17302\n17312\n17320\n17321\n17322\n17323\n17324\n17325\n17326\n17327\n17328\n17329\n17332\n17342\n17352\n17362\n17372\n17382\n17392\n17402\n17412\n17420\n17421\n17422\n17423\n17424\n17425\n17426\n17427\n17428\n17429\n17432\n17442\n17452\n17462\n17472\n17482\n17492\n17502\n17512\n17520\n17521\n17522\n17523\n17524\n17525\n17526\n17527\n17528\n17529\n17532\n17542\n17552\n17562\n17572\n17582\n17592\n17602\n17612\n17620\n17621\n17622\n17623\n17624\n17625\n17626\n17627\n17628\n17629\n17632\n17642\n17652\n17662\n17672\n17682\n17692\n17702\n17712\n17720\n17721\n17722\n17723\n17724\n17725\n17726\n17727\n17728\n17729\n17732\n17742\n17752\n17762\n17772\n17782\n17792\n17802\n17812\n17820\n17821\n17822\n17823\n17824\n17825\n17826\n17827\n17828\n17829\n17832\n17842\n17852\n17862\n17872\n17882\n17892\n17902\n17912\n17920\n17921\n17922\n17923\n17924\n17925\n17926\n17927\n17928\n17929\n17932\n17942\n17952\n17962\n17972\n17982\n17992\n18002\n18012\n18020\n18021\n18022\n18023\n18024\n18025\n18026\n18027\n18028\n18029\n18032\n18042\n18052\n18062\n18072\n18082\n18092\n18102\n18112\n18120\n18121\n18122\n18123\n18124\n18125\n18126\n18127\n18128\n18129\n18132\n18142\n18152\n18162\n18172\n18182\n18192\n18200\n18201\n18202\n18203\n18204\n18205\n18206\n18207\n18208\n18209\n18210\n18211\n18212\n18213\n18214\n18215\n18216\n18217\n18218\n18219\n18220\n18221\n18222\n18223\n18224\n18225\n18226\n18227\n18228\n18229\n18230\n18231\n18232\n18233\n18234\n18235\n18236\n18237\n18238\n18239\n18240\n18241\n18242\n18243\n18244\n18245\n18246\n18247\n18248\n18249\n18250\n18251\n18252\n18253\n18254\n18255\n18256\n18257\n18258\n18259\n18260\n18261\n18262\n18263\n18264\n18265\n18266\n18267\n18268\n18269\n18270\n18271\n18272\n18273\n18274\n18275\n18276\n18277\n18278\n18279\n18280\n18281\n18282\n18283\n18284\n18285\n18286\n18287\n18288\n18289\n18290\n18291\n18292\n18293\n18294\n18295\n18296\n18297\n18298\n18299\n18302\n18312\n18320\n18321\n18322\n18323\n18324\n18325\n18326\n18327\n18328\n18329\n18332\n18342\n18352\n18362\n18372\n18382\n18392\n18402\n18412\n18420\n18421\n18422\n18423\n18424\n18425\n18426\n18427\n18428\n18429\n18432\n18442\n18452\n18462\n18472\n18482\n18492\n18502\n18512\n18520\n18521\n18522\n18523\n18524\n18525\n18526\n18527\n18528\n18529\n18532\n18542\n18552\n18562\n18572\n18582\n18592\n18602\n18612\n18620\n18621\n18622\n18623\n18624\n18625\n18626\n18627\n18628\n18629\n18632\n18642\n18652\n18662\n18672\n18682\n18692\n18702\n18712\n18720\n18721\n18722\n18723\n18724\n18725\n18726\n18727\n18728\n18729\n18732\n18742\n18752\n18762\n18772\n18782\n18792\n18802\n18812\n18820\n18821\n18822\n18823\n18824\n18825\n18826\n18827\n18828\n18829\n18832\n18842\n18852\n18862\n18872\n18882\n18892\n18902\n18912\n18920\n18921\n18922\n18923\n18924\n18925\n18926\n18927\n18928\n18929\n18932\n18942\n18952\n18962\n18972\n18982\n18992\n19002\n19012\n19020\n19021\n19022\n19023\n19024\n19025\n19026\n19027\n19028\n19029\n19032\n19042\n19052\n19062\n19072\n19082\n19092\n19102\n19112\n19120\n19121\n19122\n19123\n19124\n19125\n19126\n19127\n19128\n19129\n19132\n19142\n19152\n19162\n19172\n19182\n19192\n19200\n19201\n19202\n19203\n19204\n19205\n19206\n19207\n19208\n19209\n19210\n19211\n19212\n19213\n19214\n19215\n19216\n19217\n19218\n19219\n19220\n19221\n19222\n19223\n19224\n19225\n19226\n19227\n19228\n19229\n19230\n19231\n19232\n19233\n19234\n19235\n19236\n19237\n19238\n19239\n19240\n19241\n19242\n19243\n19244\n19245\n19246\n19247\n19248\n19249\n19250\n19251\n19252\n19253\n19254\n19255\n19256\n19257\n19258\n19259\n19260\n19261\n19262\n19263\n19264\n19265\n19266\n19267\n19268\n19269\n19270\n19271\n19272\n19273\n19274\n19275\n19276\n19277\n19278\n19279\n19280\n19281\n19282\n19283\n19284\n19285\n19286\n19287\n19288\n19289\n19290\n19291\n19292\n19293\n19294\n19295\n19296\n19297\n19298\n19299\n19302\n19312\n19320\n19321\n19322\n19323\n19324\n19325\n19326\n19327\n19328\n19329\n19332\n19342\n19352\n19362\n19372\n19382\n19392\n19402\n19412\n19420\n19421\n19422\n19423\n19424\n19425\n19426\n19427\n19428\n19429\n19432\n19442\n19452\n19462\n19472\n19482\n19492\n19502\n19512\n19520\n19521\n19522\n19523\n19524\n19525\n19526\n19527\n19528\n19529\n19532\n19542\n19552\n19562\n19572\n19582\n19592\n19602\n19612\n19620\n19621\n19622\n19623\n19624\n19625\n19626\n19627\n19628\n19629\n19632\n19642\n19652\n19662\n19672\n19682\n19692\n19702\n19712\n19720\n19721\n19722\n19723\n19724\n19725\n19726\n19727\n19728\n19729\n19732\n19742\n19752\n19762\n19772\n19782\n19792\n19802\n19812\n19820\n19821\n19822\n19823\n19824\n19825\n19826\n19827\n19828\n19829\n19832\n19842\n19852\n19862\n19872\n19882\n19892\n19902\n19912\n19920\n19921\n19922\n19923\n19924\n19925\n19926\n19927\n19928\n19929\n19932\n19942\n19952\n19962\n19972\n19982\n19992\n20000\n0\n",
+  "st": 0
+ },
+ {
+  "l": "wc -l n w",
+  "out": " 20000 n\n  3000 w\n 23000 total\n",
+  "st": 0
+ },
+ {
+  "l": "wc n w s",
+  "out": " 20000  20000 108894 n\n  3000   3000  13893 w\n     0      1      9 s\n 23000  23001 122796 total\n",
+  "st": 0
+ },
+ {
+  "l": "wc -c s s",
+  "out": " 9 s\n 9 s\n18 total\n",
+  "st": 0
+ },
+ {
+  "l": "wc -l n nada; echo $?",
+  "out": " 20000 n\n 20000 total\n1\n",
+  "st": 0
+ },
+ {
+  "l": "seq 3 | wc -l n -",
+  "out": "  20000 n\n      3 -\n  20003 total\n",
+  "st": 0
+ },
+ {
+  "l": "wc -w nada1 nada2; echo $?",
+  "out": "0 total\n1\n",
+  "st": 0
+ },
+ {
+  "l": "ls k u | xargs wc -l",
+  "out": " 5 k\n 6 u\n11 total\n",
+  "st": 0
+ },
+ {
+  "l": "wc -lw n w t",
+  "out": " 20000  20000 n\n  3000   3000 w\n 10001   9968 t\n 33001  32968 total\n",
+  "st": 0
+ },
+ {
+  "l": "fold -w 7 t | head -n 6",
+  "out": ":\n 2\n \n\n26\n,,\n",
+  "st": 0
+ },
+ {
+  "l": "fold -5 s",
+  "out": "sin-s\nalto",
+  "st": 0
+ },
+ {
+  "l": "fold -w 2 u",
+  "out": "b\na\nb\nb\nc\n\nc",
+  "st": 0
+ },
+ {
+  "l": "fold -b -w 3 <<< 'añoñu'",
+  "out": "aÃ±\noÃ±\nu\n",
+  "st": 0
+ },
+ {
+  "l": "fold -w 3 <<< 'añoñu'",
+  "out": "aÃ±\noÃ±\nu\n",
+  "st": 0
+ },
+ {
+  "l": "printf 'a\\tb\\tc\\n' | fold -w 10",
+  "out": "a\tb\n\tc\n",
+  "st": 0
+ },
+ {
+  "l": "fold -s -w 10 t | tail -n 4",
+  "out": "\n\n\n\n",
+  "st": 0
+ },
+ {
+  "l": "fold -w 4 s s",
+  "out": "sin-\nsalt\nosin-\nsalt\no",
+  "st": 0
+ },
+ {
+  "l": "seq 6 | paste - -",
+  "out": "1\t2\n3\t4\n5\t6\n",
+  "st": 0
+ },
+ {
+  "l": "seq 7 | paste - - -",
+  "out": "1\t2\t3\n4\t5\t6\n7\t\t\n",
+  "st": 0
+ },
+ {
+  "l": "seq 3 | paste -s -d+ - ",
+  "out": "1+2+3\n",
+  "st": 0
+ },
+ {
+  "l": "paste -d'\\t,' u k s",
+  "out": "b\tb 3 x,sin-salto\na\ta 10 y,\nb\tc 2 z,\nb\ta 1 w,\nc\tB 7 v,\n\t,\nc\t,\n",
+  "st": 0
+ },
+ {
+  "l": "paste -s u s k",
+  "out": "b\ta\tb\tb\tc\t\tc\nsin-salto\nb 3 x\ta 10 y\tc 2 z\ta 1 w\tB 7 v\n",
+  "st": 0
+ },
+ {
+  "l": "paste -s -d', ' k",
+  "out": "b 3 x,a 10 y c 2 z,a 1 w B 7 v\n",
+  "st": 0
+ },
+ {
+  "l": "paste s s",
+  "out": "sin-salto\tsin-salto\n",
+  "st": 0
+ },
+ {
+  "l": "paste u nada; echo $?",
+  "out": "1\n",
+  "st": 0
+ },
+ {
+  "l": "seq 5 | paste -d: n - | head -n 3",
+  "out": "1:1\n2:2\n3:3\n",
+  "st": 0
+ },
+ {
+  "l": "column -t -s, <<< $'a,bb,c\\nddd,e\\n\\n,,\\nf,,g'",
+  "out": "a    bb  c\nddd  e   \n         \nf        g\n",
+  "st": 0
+ },
+ {
+  "l": "printf 'a  b\\n c d \\n\\n  \\n' | column -t -s ' '",
+  "out": "a     b  \n   c  d  \n",
+  "st": 0
+ },
+ {
+  "l": "printf 'a,b,\\n,x\\n' | column -t -s, -o:",
+  "out": "a:b:\n :x:\n",
+  "st": 0
+ },
+ {
+  "l": "column -t -o ' | ' k",
+  "out": "b | 3  | x\na | 10 | y\nc | 2  | z\na | 1  | w\nB | 7  | v\n",
+  "st": 0
+ },
+ {
+  "l": "column -t t | head -n 3",
+  "out": ":           \n2           \n26          \n",
+  "st": 0
+ },
+ {
+  "l": "cut -c 1-12 t | column -t | tail -n 2",
+  "out": "2           \n4           \n",
+  "st": 0
+ },
+ {
+  "l": "split -l 7000 n trozo_; ls trozo_* | wc -l; cat trozo_ac | head -n 2; cat trozo_* | md5sum",
+  "out": "3\n14001\n14002\ne071f707df7bbeee2a6a1eb48011ddd0  -\n",
+  "st": 0
+ },
+ {
+  "l": "split -l 2 s sp_; ls sp_*; cat sp_aa",
+  "out": "sp_aa\nsin-salto",
+  "st": 0
+ },
+ {
+  "l": "split -b 1000 -d w wb; ls wb* | tail -n 2; cat wb* | cmp - w && echo iguales",
+  "out": "wb12\nwb13\niguales\n",
+  "st": 0
+ },
+ {
+  "l": "split -l 3 u; cat xab; ls x?? | wc -l",
+  "out": "b\nc\n\n3\n",
+  "st": 0
+ },
+ {
+  "l": ": > vacio; split vacio vv; ls vv* 2>/dev/null | wc -l",
+  "out": "0\n",
+  "st": 0
+ },
+ {
+  "l": "split -l 1 nada; echo $?",
+  "out": "1\n",
+  "st": 0
+ },
+ {
+  "l": "printf '\\377\\376A\\200' | od -An -tx1",
+  "out": " ff fe 41 80\n",
+  "st": 0
+ },
+ {
+  "l": "echo -e '\\xff\\x00z' | od -An -c",
+  "out": " 377  \\0   z  \\n\n",
+  "st": 0
+ },
+ {
+  "l": "x=$(printf '\\303\\263'); [ \"$x\" = \"ó\" ] && echo igual",
+  "out": "igual\n",
+  "st": 0
+ },
+ {
+  "l": "printf '\\001\\377hola\\n' | tee bt1 | od -An -tx1; od -An -tx1 bt1",
+  "out": " 01 ff 68 6f 6c 61 0a\n 01 ff 68 6f 6c 61 0a\n",
+  "st": 0
+ },
+ {
+  "l": "printf 'a\\377b\\n' | cat -v",
+  "out": "aM-^?b\n",
+  "st": 0
+ },
+ {
+  "l": "printf '\\377\\n' | grep -c .",
+  "out": "1\n",
+  "st": 0
+ },
+ {
+  "l": "printf 'a\\200\\n' | sed 's/a/b/' | od -An -tx1",
+  "out": " 62 80 0a\n",
+  "st": 0
+ },
+ {
+  "l": "printf '\\377abc' | head -c 2 | od -An -tx1",
+  "out": " ff 61\n",
+  "st": 0
+ },
+ {
+  "l": "printf '' | base64; echo \"[$?]\"",
+  "out": "[0]\n",
+  "st": 0
+ },
+ {
+  "l": "printf a | base64",
+  "out": "YQ==\n",
+  "st": 0
+ },
+ {
+  "l": "printf ab | base64 -w 0; echo",
+  "out": "YWI=\n",
+  "st": 0
+ },
+ {
+  "l": "printf abc | base64 -w 1",
+  "out": "Y\nW\nJ\nj\n",
+  "st": 0
+ },
+ {
+  "l": "head -c 57 t | base64 | od -c | tail -2",
+  "out": "0000100   C   i   A   g   Y   Q   o   g   M   j   Q   K  \\n\n0000115\n",
+  "st": 0
+ },
+ {
+  "l": "head -c 114 t | base64 -w 5 | tail -3",
+  "out": "MiA6C\njIyMg\noy\n",
+  "st": 0
+ },
+ {
+  "l": "head -c 1000 t | base64 -w 76 | md5sum",
+  "out": "579dd5155543c89f0205646d23a0a6f2  -\n",
+  "st": 0
+ },
+ {
+  "l": "head -c 1001 t | base64 -w 3 | md5sum",
+  "out": "abd6845ee634f8d8df9d932f462ca464  -\n",
+  "st": 0
+ },
+ {
+  "l": "head -c 1002 t | base64 -w 0 | md5sum",
+  "out": "dca6be30bdad4f7e784d5c3b35cb857a  -\n",
+  "st": 0
+ },
+ {
+  "l": "echo a > mo1; chmod 600 mo1; echo b > mo1; echo c >> mo1; stat -c %a mo1; cat mo1",
+  "out": "600\nb\nc\n",
+  "st": 0
+ },
+ {
+  "l": "cat nada 2>&1; echo \"[$?]\"",
+  "out": "cat: nada: No such file or directory\n[1]\n",
+  "st": 0
+ },
+ {
+  "l": "printf '\\357\\273\\277hola\\n' | wc -c; printf '\\377\\357\\273\\277x' | gunzip -f 2>/dev/null | od -An -tx1; printf 'a\\377\\357\\273\\277b' | sed 's/a/A/' | od -An -tx1",
+  "out": "8\n ff ef bb bf 78\n 41 ff ef bb bf 62\n",
+  "st": 0
+ },
+ {
+  "l": "printf '\\377\\376ab' | awk '{print length($0)}'",
+  "out": "4\n",
+  "st": 0
+ },
+ {
+  "l": "for w in a , : 2; do grep -c \"$w\" t; done; echo \"w=$w\"",
+  "out": "2483\n3487\n2483\n3489\nw=2\n",
+  "st": 0
+ },
+ {
+  "l": "for f in n w u; do wc -l < $f; done",
+  "out": "20000\n3000\n6\n",
+  "st": 0
+ },
+ {
+  "l": "for i in 1 2; do for j in x y; do echo $i$j; done; done; echo $i$j",
+  "out": "1x\n1y\n2x\n2y\n2y\n",
+  "st": 0
+ },
+ {
+  "l": "for w in 1 2 3; do grep -c $w n || echo no; done",
+  "out": "13439\n6879\n6878\n",
+  "st": 0
+ },
+ {
+  "l": "for w in \"1 2\" 3; do grep -c \"$w\" t; done",
+  "out": "0\n0\n",
+  "st": 1
+ },
+ {
+  "l": "for i in 1 2 3; do head -n $i w | tail -n 1 > l$i; done; cat l1 l2 l3 | md5sum; rm l1 l2 l3",
+  "out": "621998bb3ef787c4ac1408b5b9c8bef5  -\n",
+  "st": 0
+ },
+ {
+  "l": "for p in 9 99; do grep -c ^$p n; done > fp; cat fp; rm fp",
+  "out": "1111\n111\n",
+  "st": 0
+ },
+ {
+  "l": "head -n 200 t | while read a b; do echo ${#a}; done | sort -n | uniq -c | md5sum",
+  "out": "297d5c351edb5570d8dc960bf4fe70f0  -\n",
+  "st": 0
+ },
+ {
+  "l": "head -n 300 t | while read a b c; do echo \"$c\" $a; done | md5sum",
+  "out": "2ac9d0950d5cc8d3b977cdfc80f8b3f1  -\n",
+  "st": 0
+ },
+ {
+  "l": "head -n 300 t | while read l; do echo \"[$l]\"; done | md5sum",
+  "out": "17892afb4e415245c6cde12a91673ac7  -\n",
+  "st": 0
+ },
+ {
+  "l": "head -n 300 t | while IFS= read -r l; do echo \"$l\" $l; done | md5sum",
+  "out": "1662ee3ed6bccb094efdc22f364c3bf0  -\n",
+  "st": 0
+ },
+ {
+  "l": "cat u | while read x; do echo \"<$x>\" ${#x}; done",
+  "out": "<b> 1\n<a> 1\n<b> 1\n<b> 1\n<c> 1\n<> 0\n",
+  "st": 0
+ },
+ {
+  "l": "cat s | while read x; do echo \"<$x>\"; done; echo st=$?",
+  "out": "st=0\n",
+  "st": 0
+ },
+ {
+  "l": "printf 'a\\\\b\\nc d\\\\\\ne\\n-n\\nx*\\n' | while read x y; do echo $x \"$y\"; done",
+  "out": "ab \nc de\nxaa xab xac \n",
+  "st": 0
+ },
+ {
+  "l": "printf 'a\\\\b\\nc d\\\\\\ne\\n' | while read -r x y; do echo \"$y\" $x; done",
+  "out": " a\\b\nd\\ c\n e\n",
+  "st": 0
+ },
+ {
+  "l": "grep -c . t | while read k; do echo lineas: $k; done",
+  "out": "lineas: 8912\n",
+  "st": 0
+ },
+ {
+  "l": "n=0; for x in $(head -n 500 t | cut -d ' ' -f 1); do n=$((n + ${#x})); done; echo $n $x",
+  "out": "674 2a4\n",
+  "st": 0
+ },
+ {
+  "l": "s=0; c=0; for v in $(seq 3 7 400); do s=$((s + v * 2 - 1)); c=$((c + 1)); done; echo $s $c $v",
+  "out": "22629 57 395\n",
+  "st": 0
+ },
+ {
+  "l": "k=1; for v in $(seq 1 25); do k=$(( (k * 31 + v) % 1000003 )); done; echo $k",
+  "out": "373834\n",
+  "st": 0
+ },
+ {
+  "l": "p=; for v in $(head -n 3 w); do p=$p.$v; done; echo \"$p\"",
+  "out": ".b.c.d\n",
+  "st": 0
+ },
+ {
+  "l": "for v in $(seq 3); do q=$((v / (v - 2))); done; echo st=$? q=$q",
+  "out": "",
+  "st": 1
+ },
+ {
+  "l": "a=abc; for v in 1 2; do a=$((a + v)); done; echo $a",
+  "out": "3\n",
+  "st": 0
+ },
+ {
+  "l": "mkdir col; cd col; mkdir d; ln -s d e; ln -s nada r; printf 'uno dos\\ndos tres dos\\n\\ncuatro\\nuno, unoo uno\\naaa\\n' > t; printf 'tres\\ndos' > u; touch x; chmod +x x; mkfifo p; mkdir w; chmod o+w w; for i in $(seq 1 400); do echo \"l$i uno dos$i uno\"; done > g",
+  "out": "",
+  "st": 0
+ },
+ {
+  "l": "cd col; grep --color=always dos t",
+  "out": "uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K\n\u001b[01;31m\u001b[Kdos\u001b[m\u001b[K tres \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K\n",
+  "st": 0
+ },
+ {
+  "l": "cd col; grep --color=always -n dos t u",
+  "out": "\u001b[35m\u001b[Kt\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[K\u001b[32m\u001b[K1\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kuno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K\n\u001b[35m\u001b[Kt\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[K\u001b[32m\u001b[K2\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[K\u001b[01;31m\u001b[Kdos\u001b[m\u001b[K tres \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K\n\u001b[35m\u001b[Ku\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[K\u001b[32m\u001b[K2\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[K\u001b[01;31m\u001b[Kdos\u001b[m\u001b[K\n",
+  "st": 0
+ },
+ {
+  "l": "cd col; grep --color=always -o dos t; grep --color=always -on dos t u",
+  "out": "\u001b[01;31m\u001b[Kdos\u001b[m\u001b[K\n\u001b[01;31m\u001b[Kdos\u001b[m\u001b[K\n\u001b[01;31m\u001b[Kdos\u001b[m\u001b[K\n\u001b[35m\u001b[Kt\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[K\u001b[32m\u001b[K1\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[K\u001b[01;31m\u001b[Kdos\u001b[m\u001b[K\n\u001b[35m\u001b[Kt\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[K\u001b[32m\u001b[K2\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[K\u001b[01;31m\u001b[Kdos\u001b[m\u001b[K\n\u001b[35m\u001b[Kt\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[K\u001b[32m\u001b[K2\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[K\u001b[01;31m\u001b[Kdos\u001b[m\u001b[K\n\u001b[35m\u001b[Ku\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[K\u001b[32m\u001b[K2\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[K\u001b[01;31m\u001b[Kdos\u001b[m\u001b[K\n",
+  "st": 0
+ },
+ {
+  "l": "cd col; grep --color=always -w uno t; echo $?; grep --color=always -wo uno t",
+  "out": "\u001b[01;31m\u001b[Kuno\u001b[m\u001b[K dos\n\u001b[01;31m\u001b[Kuno\u001b[m\u001b[K, unoo \u001b[01;31m\u001b[Kuno\u001b[m\u001b[K\n0\n\u001b[01;31m\u001b[Kuno\u001b[m\u001b[K\n\u001b[01;31m\u001b[Kuno\u001b[m\u001b[K\n\u001b[01;31m\u001b[Kuno\u001b[m\u001b[K\n",
+  "st": 0
+ },
+ {
+  "l": "cd col; grep --color=always a t; grep --color=always 'a*' t; grep --color=always -E 'u|no' t",
+  "out": "cu\u001b[01;31m\u001b[Ka\u001b[m\u001b[Ktro\n\u001b[01;31m\u001b[Ka\u001b[m\u001b[K\u001b[01;31m\u001b[Ka\u001b[m\u001b[K\u001b[01;31m\u001b[Ka\u001b[m\u001b[K\nuno dos\ndos tres dos\n\ncu\u001b[01;31m\u001b[Ka\u001b[m\u001b[Ktro\nuno, unoo uno\n\u001b[01;31m\u001b[Kaaa\u001b[m\u001b[K\n\u001b[01;31m\u001b[Ku\u001b[m\u001b[K\u001b[01;31m\u001b[Kno\u001b[m\u001b[K dos\nc\u001b[01;31m\u001b[Ku\u001b[m\u001b[Katro\n\u001b[01;31m\u001b[Ku\u001b[m\u001b[K\u001b[01;31m\u001b[Kno\u001b[m\u001b[K, \u001b[01;31m\u001b[Ku\u001b[m\u001b[K\u001b[01;31m\u001b[Kno\u001b[m\u001b[Ko \u001b[01;31m\u001b[Ku\u001b[m\u001b[K\u001b[01;31m\u001b[Kno\u001b[m\u001b[K\n",
+  "st": 0
+ },
+ {
+  "l": "cd col; grep --color=always -x cuatro t; grep --color=always '^' u; grep --color=always -i DOS u",
+  "out": "\u001b[01;31m\u001b[Kcuatro\u001b[m\u001b[K\ntres\ndos\n\u001b[01;31m\u001b[Kdos\u001b[m\u001b[K\n",
+  "st": 0
+ },
+ {
+  "l": "cd col; grep --color=always -v dos t; grep --color=always -vn dos t; grep --color=always -v dos t u",
+  "out": "\ncuatro\nuno, unoo uno\naaa\n\u001b[32m\u001b[K3\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[K\n\u001b[32m\u001b[K4\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kcuatro\n\u001b[32m\u001b[K5\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kuno, unoo uno\n\u001b[32m\u001b[K6\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kaaa\n\u001b[35m\u001b[Kt\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[K\n\u001b[35m\u001b[Kt\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kcuatro\n\u001b[35m\u001b[Kt\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kuno, unoo uno\n\u001b[35m\u001b[Kt\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kaaa\n\u001b[35m\u001b[Ku\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Ktres\n",
+  "st": 0
+ },
+ {
+  "l": "cd col; grep --color=always -C1 dos t; grep --color=always -n -A1 cuatro t u; grep --color=always -vA1 uno t",
+  "out": "uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K\n\u001b[01;31m\u001b[Kdos\u001b[m\u001b[K tres \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K\n\n\u001b[35m\u001b[Kt\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[K\u001b[32m\u001b[K4\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[K\u001b[01;31m\u001b[Kcuatro\u001b[m\u001b[K\n\u001b[35m\u001b[Kt\u001b[m\u001b[K\u001b[36m\u001b[K-\u001b[m\u001b[K\u001b[32m\u001b[K5\u001b[m\u001b[K\u001b[36m\u001b[K-\u001b[m\u001b[Kuno, unoo uno\ndos tres dos\n\ncuatro\n\u001b[01;31m\u001b[Kuno\u001b[m\u001b[K, \u001b[01;31m\u001b[Kuno\u001b[m\u001b[Ko \u001b[01;31m\u001b[Kuno\u001b[m\u001b[K\naaa\n",
+  "st": 0
+ },
+ {
+  "l": "cd col; grep --color=always -B1 -A0 uno t",
+  "out": "\u001b[01;31m\u001b[Kuno\u001b[m\u001b[K dos\n\u001b[36m\u001b[K--\u001b[m\u001b[K\ncuatro\n\u001b[01;31m\u001b[Kuno\u001b[m\u001b[K, \u001b[01;31m\u001b[Kuno\u001b[m\u001b[Ko \u001b[01;31m\u001b[Kuno\u001b[m\u001b[K\n",
+  "st": 0
+ },
+ {
+  "l": "cd col; grep --color=always -c dos t u; grep --color=always -c dos t; grep --color=always -l dos t u; grep --color=always -L uno t u",
+  "out": "\u001b[35m\u001b[Kt\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[K2\n\u001b[35m\u001b[Ku\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[K1\n2\n\u001b[35m\u001b[Kt\u001b[m\u001b[K\n\u001b[35m\u001b[Ku\u001b[m\u001b[K\n\u001b[35m\u001b[Ku\u001b[m\u001b[K\n",
+  "st": 0
+ },
+ {
+  "l": "cd col; grep --color=always -m1 dos t u; grep --color=always -bn dos t; grep --color=always -q dos t; echo $?",
+  "out": "\u001b[35m\u001b[Kt\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kuno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K\n\u001b[35m\u001b[Ku\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[K\u001b[01;31m\u001b[Kdos\u001b[m\u001b[K\n\u001b[32m\u001b[K1\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[K\u001b[32m\u001b[K0\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kuno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K\n\u001b[32m\u001b[K2\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[K\u001b[32m\u001b[K8\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[K\u001b[01;31m\u001b[Kdos\u001b[m\u001b[K tres \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K\n0\n",
+  "st": 0
+ },
+ {
+  "l": "cd col; grep --color=always -r dos . | sort; grep --color=always -Hn tres t; grep --color=always nada t; echo $?",
+  "out": "\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl1 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K1 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl10 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K10 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl100 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K100 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl101 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K101 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl102 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K102 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl103 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K103 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl104 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K104 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl105 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K105 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl106 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K106 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl107 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K107 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl108 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K108 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl109 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K109 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl11 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K11 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl110 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K110 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl111 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K111 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl112 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K112 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl113 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K113 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl114 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K114 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl115 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K115 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl116 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K116 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl117 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K117 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl118 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K118 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl119 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K119 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl12 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K12 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl120 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K120 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl121 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K121 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl122 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K122 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl123 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K123 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl124 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K124 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl125 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K125 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl126 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K126 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl127 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K127 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl128 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K128 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl129 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K129 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl13 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K13 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl130 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K130 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl131 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K131 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl132 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K132 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl133 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K133 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl134 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K134 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl135 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K135 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl136 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K136 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl137 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K137 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl138 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K138 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl139 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K139 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl14 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K14 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl140 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K140 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl141 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K141 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl142 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K142 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl143 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K143 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl144 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K144 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl145 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K145 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl146 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K146 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl147 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K147 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl148 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K148 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl149 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K149 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl15 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K15 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl150 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K150 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl151 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K151 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl152 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K152 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl153 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K153 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl154 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K154 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl155 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K155 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl156 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K156 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl157 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K157 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl158 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K158 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl159 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K159 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl16 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K16 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl160 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K160 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl161 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K161 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl162 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K162 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl163 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K163 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl164 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K164 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl165 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K165 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl166 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K166 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl167 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K167 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl168 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K168 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl169 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K169 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl17 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K17 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl170 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K170 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl171 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K171 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl172 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K172 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl173 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K173 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl174 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K174 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl175 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K175 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl176 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K176 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl177 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K177 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl178 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K178 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl179 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K179 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl18 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K18 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl180 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K180 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl181 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K181 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl182 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K182 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl183 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K183 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl184 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K184 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl185 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K185 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl186 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K186 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl187 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K187 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl188 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K188 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl189 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K189 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl19 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K19 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl190 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K190 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl191 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K191 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl192 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K192 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl193 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K193 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl194 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K194 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl195 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K195 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl196 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K196 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl197 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K197 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl198 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K198 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl199 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K199 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl2 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K2 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl20 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K20 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl200 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K200 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl201 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K201 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl202 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K202 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl203 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K203 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl204 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K204 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl205 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K205 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl206 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K206 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl207 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K207 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl208 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K208 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl209 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K209 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl21 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K21 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl210 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K210 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl211 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K211 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl212 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K212 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl213 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K213 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl214 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K214 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl215 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K215 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl216 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K216 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl217 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K217 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl218 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K218 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl219 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K219 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl22 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K22 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl220 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K220 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl221 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K221 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl222 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K222 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl223 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K223 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl224 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K224 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl225 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K225 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl226 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K226 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl227 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K227 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl228 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K228 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl229 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K229 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl23 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K23 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl230 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K230 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl231 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K231 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl232 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K232 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl233 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K233 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl234 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K234 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl235 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K235 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl236 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K236 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl237 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K237 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl238 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K238 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl239 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K239 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl24 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K24 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl240 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K240 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl241 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K241 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl242 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K242 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl243 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K243 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl244 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K244 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl245 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K245 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl246 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K246 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl247 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K247 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl248 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K248 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl249 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K249 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl25 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K25 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl250 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K250 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl251 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K251 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl252 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K252 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl253 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K253 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl254 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K254 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl255 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K255 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl256 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K256 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl257 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K257 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl258 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K258 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl259 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K259 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl26 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K26 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl260 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K260 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl261 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K261 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl262 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K262 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl263 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K263 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl264 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K264 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl265 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K265 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl266 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K266 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl267 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K267 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl268 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K268 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl269 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K269 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl27 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K27 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl270 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K270 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl271 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K271 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl272 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K272 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl273 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K273 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl274 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K274 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl275 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K275 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl276 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K276 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl277 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K277 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl278 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K278 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl279 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K279 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl28 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K28 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl280 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K280 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl281 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K281 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl282 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K282 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl283 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K283 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl284 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K284 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl285 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K285 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl286 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K286 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl287 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K287 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl288 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K288 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl289 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K289 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl29 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K29 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl290 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K290 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl291 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K291 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl292 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K292 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl293 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K293 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl294 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K294 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl295 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K295 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl296 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K296 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl297 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K297 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl298 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K298 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl299 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K299 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl3 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K3 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl30 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K30 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl300 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K300 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl301 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K301 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl302 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K302 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl303 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K303 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl304 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K304 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl305 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K305 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl306 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K306 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl307 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K307 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl308 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K308 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl309 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K309 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl31 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K31 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl310 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K310 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl311 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K311 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl312 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K312 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl313 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K313 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl314 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K314 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl315 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K315 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl316 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K316 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl317 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K317 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl318 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K318 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl319 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K319 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl32 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K32 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl320 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K320 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl321 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K321 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl322 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K322 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl323 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K323 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl324 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K324 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl325 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K325 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl326 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K326 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl327 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K327 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl328 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K328 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl329 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K329 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl33 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K33 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl330 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K330 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl331 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K331 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl332 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K332 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl333 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K333 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl334 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K334 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl335 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K335 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl336 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K336 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl337 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K337 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl338 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K338 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl339 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K339 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl34 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K34 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl340 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K340 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl341 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K341 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl342 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K342 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl343 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K343 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl344 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K344 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl345 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K345 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl346 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K346 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl347 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K347 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl348 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K348 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl349 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K349 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl35 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K35 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl350 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K350 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl351 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K351 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl352 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K352 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl353 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K353 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl354 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K354 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl355 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K355 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl356 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K356 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl357 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K357 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl358 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K358 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl359 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K359 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl36 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K36 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl360 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K360 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl361 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K361 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl362 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K362 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl363 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K363 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl364 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K364 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl365 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K365 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl366 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K366 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl367 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K367 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl368 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K368 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl369 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K369 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl37 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K37 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl370 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K370 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl371 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K371 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl372 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K372 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl373 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K373 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl374 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K374 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl375 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K375 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl376 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K376 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl377 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K377 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl378 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K378 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl379 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K379 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl38 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K38 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl380 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K380 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl381 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K381 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl382 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K382 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl383 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K383 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl384 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K384 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl385 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K385 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl386 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K386 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl387 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K387 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl388 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K388 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl389 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K389 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl39 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K39 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl390 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K390 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl391 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K391 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl392 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K392 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl393 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K393 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl394 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K394 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl395 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K395 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl396 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K396 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl397 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K397 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl398 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K398 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl399 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K399 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl4 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K4 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl40 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K40 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl400 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K400 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl41 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K41 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl42 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K42 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl43 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K43 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl44 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K44 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl45 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K45 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl46 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K46 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl47 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K47 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl48 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K48 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl49 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K49 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl5 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K5 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl50 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K50 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl51 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K51 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl52 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K52 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl53 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K53 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl54 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K54 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl55 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K55 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl56 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K56 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl57 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K57 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl58 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K58 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl59 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K59 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl6 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K6 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl60 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K60 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl61 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K61 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl62 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K62 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl63 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K63 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl64 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K64 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl65 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K65 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl66 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K66 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl67 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K67 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl68 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K68 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl69 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K69 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl7 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K7 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl70 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K70 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl71 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K71 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl72 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K72 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl73 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K73 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl74 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K74 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl75 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K75 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl76 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K76 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl77 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K77 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl78 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K78 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl79 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K79 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl8 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K8 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl80 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K80 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl81 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K81 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl82 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K82 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl83 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K83 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl84 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K84 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl85 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K85 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl86 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K86 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl87 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K87 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl88 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K88 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl89 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K89 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl9 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K9 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl90 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K90 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl91 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K91 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl92 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K92 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl93 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K93 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl94 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K94 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl95 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K95 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl96 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K96 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl97 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K97 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl98 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K98 uno\n\u001b[35m\u001b[K./g\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl99 uno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K99 uno\n\u001b[35m\u001b[K./t\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[K\u001b[01;31m\u001b[Kdos\u001b[m\u001b[K tres \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K\n\u001b[35m\u001b[K./t\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kuno \u001b[01;31m\u001b[Kdos\u001b[m\u001b[K\n\u001b[35m\u001b[K./u\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[K\u001b[01;31m\u001b[Kdos\u001b[m\u001b[K\n\u001b[35m\u001b[Kt\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[K\u001b[32m\u001b[K2\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kdos \u001b[01;31m\u001b[Ktres\u001b[m\u001b[K dos\n1\n",
+  "st": 0
+ },
+ {
+  "l": "cd col; grep --color=always -E 'l[0-9]*7 |uno$' g | md5sum; grep --color=always -n uno g | tail -n 2; cat g | grep --color=always o | md5sum",
+  "out": "fd272044218395f0a6c19f1db9395863  -\n\u001b[32m\u001b[K399\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl399 \u001b[01;31m\u001b[Kuno\u001b[m\u001b[K dos399 \u001b[01;31m\u001b[Kuno\u001b[m\u001b[K\n\u001b[32m\u001b[K400\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[Kl400 \u001b[01;31m\u001b[Kuno\u001b[m\u001b[K dos400 \u001b[01;31m\u001b[Kuno\u001b[m\u001b[K\n843173e0da0a5bd4254a4b87a5479d0a  -\n",
+  "st": 0
+ },
+ {
+  "l": "cd col; grep --color=auto dos t; grep --color dos t; grep --colour=never dos t",
+  "out": "uno dos\ndos tres dos\nuno dos\ndos tres dos\nuno dos\ndos tres dos\n",
+  "st": 0
+ },
+ {
+  "l": "cd col; grep --color=always -e uno -e tres t; grep --color=always -F 'uno,' t; grep --color=always '\\buno\\b' t; grep --color=always 'uno\\b' t",
+  "out": "\u001b[01;31m\u001b[Kuno\u001b[m\u001b[K dos\ndos \u001b[01;31m\u001b[Ktres\u001b[m\u001b[K dos\n\u001b[01;31m\u001b[Kuno\u001b[m\u001b[K, \u001b[01;31m\u001b[Kuno\u001b[m\u001b[Ko \u001b[01;31m\u001b[Kuno\u001b[m\u001b[K\n\u001b[01;31m\u001b[Kuno,\u001b[m\u001b[K unoo uno\n\u001b[01;31m\u001b[Kuno\u001b[m\u001b[K dos\n\u001b[01;31m\u001b[Kuno\u001b[m\u001b[K, unoo \u001b[01;31m\u001b[Kuno\u001b[m\u001b[K\n\u001b[01;31m\u001b[Kuno\u001b[m\u001b[K dos\n\u001b[01;31m\u001b[Kuno\u001b[m\u001b[K, unoo \u001b[01;31m\u001b[Kuno\u001b[m\u001b[K\n",
+  "st": 0
+ },
+ {
+  "l": "cd col; ls --color=always",
+  "out": "\u001b[0m\u001b[01;34md\u001b[0m\n\u001b[01;36me\u001b[0m\ng\n\u001b[33mp\u001b[0m\n\u001b[01;36mr\u001b[0m\nt\nu\n\u001b[34;42mw\u001b[0m\n\u001b[01;32mx\u001b[0m\n",
+  "st": 0
+ },
+ {
+  "l": "cd col; ls --color=always -C; ls --color=always -F; ls --color=always -x -w 20",
+  "out": "\u001b[0m\u001b[01;34md\u001b[0m  \u001b[01;36me\u001b[0m  g  \u001b[33mp\u001b[0m  \u001b[01;36mr\u001b[0m  t  u  \u001b[34;42mw\u001b[0m  \u001b[01;32mx\u001b[0m\n\u001b[0m\u001b[01;34md\u001b[0m/\n\u001b[01;36me\u001b[0m@\ng\n\u001b[33mp\u001b[0m|\n\u001b[01;36mr\u001b[0m@\nt\nu\n\u001b[34;42mw\u001b[0m/\n\u001b[01;32mx\u001b[0m*\n\u001b[0m\u001b[01;34md\u001b[0m  \u001b[01;36me\u001b[0m  g  \u001b[33mp\u001b[0m  \u001b[01;36mr\u001b[0m  t  u\n\u001b[34;42mw\u001b[0m  \u001b[01;32mx\u001b[0m\n",
+  "st": 0
+ },
+ {
+  "l": "cd col; ls --color=always t u; ls --color=always -d d t; ls --color=always -pm",
+  "out": "t\nu\n\u001b[0m\u001b[01;34md\u001b[0m\nt\n\u001b[0m\u001b[01;34md\u001b[0m/, \u001b[01;36me\u001b[0m, g, \u001b[33mp\u001b[0m, \u001b[01;36mr\u001b[0m, t, u, \u001b[34;42mw\u001b[0m/, \u001b[01;32mx\u001b[0m\n",
+  "st": 0
+ },
+ {
+  "l": "cd col; ls --color; ls --color=auto; ls --color=never d t; ls --color=always -Q x t; ls --color=raro 2>/dev/null; echo $?",
+  "out": "\u001b[0m\u001b[01;34md\u001b[0m\n\u001b[01;36me\u001b[0m\ng\n\u001b[33mp\u001b[0m\n\u001b[01;36mr\u001b[0m\nt\nu\n\u001b[34;42mw\u001b[0m\n\u001b[01;32mx\u001b[0m\nd\ne\ng\np\nr\nt\nu\nw\nx\nt\n\nd:\n\"t\"\n\u001b[0m\u001b[01;32m\"x\"\u001b[0m\n1\n",
+  "st": 0
+ },
+ {
+  "l": "cd col; ls --color=always -l e r p | cut -d' ' -f1 ; ls --color=always -l e r | grep -o '[^ ]* -> .*'",
+  "out": "lrwxrwxrwx\nprw-r--r--\nlrwxrwxrwx\n\u001b[0m\u001b[01;36me\u001b[0m -> d\n\u001b[01;36mr\u001b[0m -> nada\n",
+  "st": 0
+ },
+ {
+  "l": "cd col; dir --color=always; ls --color=always -s1 d",
+  "out": "\u001b[0m\u001b[01;34md\u001b[0m  \u001b[01;36me\u001b[0m  g  \u001b[33mp\u001b[0m  \u001b[01;36mr\u001b[0m  t  u  \u001b[34;42mw\u001b[0m  \u001b[01;32mx\u001b[0m\ntotal 0\n",
+  "st": 0
+ },
+ {
+  "l": "cd col; ls -F --color=always -l e r | grep -o '[^ ]* -> .*'; ls -x -w 20; ls -x -w 19; ls -C -w 10",
+  "out": "\u001b[0m\u001b[01;36me\u001b[0m -> \u001b[01;34md\u001b[0m/\n\u001b[01;36mr\u001b[0m -> nada\nd  e  g  p  r  t  u\nw  x\nd  e  g  p  r  t  u\nw  x\nd  p  u\ne  r  w\ng  t  x\n",
+  "st": 0
+ },
+ {
+  "l": "cd col; tail -f t; tail -n2 -f t; tail -fn 1 t; tail --follow=name --retry -n +5 t; tail -F -c 3 t u",
+  "out": "uno dos\ndos tres dos\n\ncuatro\nuno, unoo uno\naaa\nuno, unoo uno\naaa\naaa\nuno, unoo uno\naaa\n==> t <==\naa\n\n==> u <==\ndos",
+  "st": 0
+ },
+ {
+  "l": "printf 'uno dos\\ntres\\ncuatro cinco seis\\n' > g1; printf 'a,1\\nb,2\\nc,3\\n' > g2.csv; mkdir -p gd; touch gd/x.txt gd/y.txt gd/z.log",
+  "out": "",
+  "st": 0
+ },
+ {
+  "l": "x=5; echo $x; echo \"$x\"; echo '$x'; echo ${x}",
+  "out": "5\n5\n$x\n5\n",
+  "st": 0
+ },
+ {
+  "l": "x=hola; y=\"$x mundo\"; echo \"$y\"; echo ${#y}",
+  "out": "hola mundo\n10\n",
+  "st": 0
+ },
+ {
+  "l": "a=1 b=2; echo $a$b",
+  "out": "12\n",
+  "st": 0
+ },
+ {
+  "l": "x=$(wc -l < g1); echo $x",
+  "out": "3\n",
+  "st": 0
+ },
+ {
+  "l": "x=`cat g1 | wc -l`; echo \"líneas: $x\"",
+  "out": "lÃ­neas: 3\n",
+  "st": 0
+ },
+ {
+  "l": "echo $(echo $(echo anidado))",
+  "out": "anidado\n",
+  "st": 0
+ },
+ {
+  "l": "echo \"$(printf 'a\\nb\\n')\"; echo $(printf 'a\\nb\\n')",
+  "out": "a\nb\na b\n",
+  "st": 0
+ },
+ {
+  "l": "echo $((3 + 4)) $((10 / 3)) $((10 % 3)) $((2 ** 10)) $((-7 / 2)) $((1 << 4))",
+  "out": "7 3 1 1024 -3 16\n",
+  "st": 0
+ },
+ {
+  "l": "i=5; echo $((i * 2)) $((i++)) $i $((++i)) $((i += 10)) $i",
+  "out": "10 5 6 7 17 17\n",
+  "st": 0
+ },
+ {
+  "l": "echo $(( (1 + 2) * 3 )) $(( 5 > 3 && 2 > 1 )) $(( 0 ? 7 : 9 )) $(( 0x1f )) $(( 010 )) $(( 2#101 ))",
+  "out": "9 1 9 31 8 5\n",
+  "st": 0
+ },
+ {
+  "l": "n=7; (( n > 5 )) && echo grande; (( n < 5 )) || echo no-pequeño",
+  "out": "grande\nno-pequeÃ±o\n",
+  "st": 0
+ },
+ {
+  "l": "let a=3*4 b=a+1; echo $a $b",
+  "out": "12 13\n",
+  "st": 0
+ },
+ {
+  "l": "if [ -f g1 ]; then echo si; else echo no; fi",
+  "out": "si\n",
+  "st": 0
+ },
+ {
+  "l": "if [ -d nada ]; then echo uno; elif [ -d gd ]; then echo dos; else echo tres; fi",
+  "out": "dos\n",
+  "st": 0
+ },
+ {
+  "l": "for i in 1 2 3; do echo \"n=$i\"; done",
+  "out": "n=1\nn=2\nn=3\n",
+  "st": 0
+ },
+ {
+  "l": "for f in gd/*.txt; do echo \"fichero $f\"; done",
+  "out": "fichero gd/x.txt\nfichero gd/y.txt\n",
+  "st": 0
+ },
+ {
+  "l": "for w in $(cat g1); do echo \"[$w]\"; done",
+  "out": "[uno]\n[dos]\n[tres]\n[cuatro]\n[cinco]\n[seis]\n",
+  "st": 0
+ },
+ {
+  "l": "for ((i = 0; i < 5; i++)); do printf '%d ' $i; done; echo",
+  "out": "0 1 2 3 4 \n",
+  "st": 0
+ },
+ {
+  "l": "n=0; while [ $n -lt 4 ]; do n=$((n + 1)); echo $n; done",
+  "out": "1\n2\n3\n4\n",
+  "st": 0
+ },
+ {
+  "l": "n=3; until [ $n -eq 0 ]; do echo $n; n=$((n - 1)); done",
+  "out": "3\n2\n1\n",
+  "st": 0
+ },
+ {
+  "l": "while read l; do echo \"línea: $l\"; done < g1",
+  "out": "lÃ­nea: uno dos\nlÃ­nea: tres\nlÃ­nea: cuatro cinco seis\n",
+  "st": 0
+ },
+ {
+  "l": "while IFS=, read k v; do echo \"$v-$k\"; done < g2.csv",
+  "out": "1-a\n2-b\n3-c\n",
+  "st": 0
+ },
+ {
+  "l": "cat g1 | while read a b; do echo \"$b|$a\"; done",
+  "out": "dos|uno\n|tres\ncinco seis|cuatro\n",
+  "st": 0
+ },
+ {
+  "l": "for i in 1 2 3 4 5 6; do if [ $i -eq 2 ]; then continue; fi; if [ $i -eq 5 ]; then break; fi; echo $i; done",
+  "out": "1\n3\n4\n",
+  "st": 0
+ },
+ {
+  "l": "for i in 1 2; do for j in a b c; do [ $j = b ] && continue 2; echo $i$j; done; done",
+  "out": "1a\n2a\n",
+  "st": 0
+ },
+ {
+  "l": "case ventas.csv in *.csv) echo csv;; *.txt) echo txt;; *) echo otro;; esac",
+  "out": "csv\n",
+  "st": 0
+ },
+ {
+  "l": "for x in a1 B2 c 42 -h; do case $x in [a-z][0-9]) echo \"minúscula $x\";; [A-Z]*) echo \"mayúscula $x\";; *[0-9]) echo \"número $x\";; -h|--help) echo ayuda;; *) echo \"otro $x\";; esac; done",
+  "out": "minÃºscula a1\nmayÃºscula B2\notro c\nnÃºmero 42\nayuda\n",
+  "st": 0
+ },
+ {
+  "l": "saluda() { echo \"hola $1, tienes $# argumentos\"; }; saluda ana b c",
+  "out": "hola ana, tienes 3 argumentos\n",
+  "st": 0
+ },
+ {
+  "l": "function suma { echo $(( $1 + $2 )); }; suma 3 4; r=$(suma 10 20); echo \"r=$r\"",
+  "out": "7\nr=30\n",
+  "st": 0
+ },
+ {
+  "l": "f() { local x=dentro; echo $x; return 3; }; x=fuera; f; echo $? $x",
+  "out": "dentro\n3 fuera\n",
+  "st": 0
+ },
+ {
+  "l": "fact() { if [ $1 -le 1 ]; then echo 1; else echo $(( $1 * $(fact $(( $1 - 1 ))) )); fi; }; fact 10",
+  "out": "3628800\n",
+  "st": 0
+ },
+ {
+  "l": "args() { for a in \"$@\"; do echo \"<$a>\"; done; }; args \"a b\" c \"\" d",
+  "out": "<a b>\n<c>\n<>\n<d>\n",
+  "st": 0
+ },
+ {
+  "l": "args() { echo $#; echo \"$*\"; }; args 1 \"2 3\" 4",
+  "out": "3\n1 2 3 4\n",
+  "st": 0
+ },
+ {
+  "l": "set -- x y z; echo $1 $3 $#; shift; echo $@; shift 2; echo $#",
+  "out": "x z 3\ny z\n0\n",
+  "st": 0
+ },
+ {
+  "l": "x=; echo \"${x:-vacío}\" \"${y-sin}\" \"${x:=puesto}\" $x",
+  "out": "vacÃ­o sin puesto puesto\n",
+  "st": 0
+ },
+ {
+  "l": "z=valor; echo \"${z:+hay}\" \"${nada:+no}\" ${#z}",
+  "out": "hay  5\n",
+  "st": 0
+ },
+ {
+  "l": "f=/ruta/a/fichero.tar.gz; echo ${f##*/} ${f#*/} ${f%.gz} ${f%%.*} ${f%/*}",
+  "out": "fichero.tar.gz ruta/a/fichero.tar.gz /ruta/a/fichero.tar /ruta/a/fichero /ruta/a\n",
+  "st": 0
+ },
+ {
+  "l": "s=\"hola mundo hola\"; echo ${s/hola/adiós} ${s//hola/adiós} ${s/#hola/X} ${s/%hola/Y}",
+  "out": "adiÃ³s mundo hola adiÃ³s mundo adiÃ³s X mundo hola hola mundo Y\n",
+  "st": 0
+ },
+ {
+  "l": "s=Hola; echo ${s^^} ${s,,} ${s:1} ${s:1:2} ${s: -2}",
+  "out": "HOLA hola ola ol la\n",
+  "st": 0
+ },
+ {
+  "l": "a=(uno dos tres); echo ${a[0]} ${a[2]} ${#a[@]}; echo \"${a[@]}\"",
+  "out": "uno tres 3\nuno dos tres\n",
+  "st": 0
+ },
+ {
+  "l": "a=(x y); a+=(z); a[5]=w; echo ${#a[@]} ${!a[@]} ${a[@]}",
+  "out": "4 0 1 2 5 x y z w\n",
+  "st": 0
+ },
+ {
+  "l": "a=(1 2 3 4); s=0; for v in \"${a[@]}\"; do s=$((s + v)); done; echo $s",
+  "out": "10\n",
+  "st": 0
+ },
+ {
+  "l": "declare -A c; c[rojo]=1; c[azul]=2; c[rojo]=$((c[rojo] + 5)); echo ${c[rojo]} ${c[azul]} ${#c[@]}",
+  "out": "6 2 2\n",
+  "st": 0
+ },
+ {
+  "l": "echo {1..5}; echo {a..e}; echo x{a,b,c}y; echo {01..03}; echo {1..10..3}",
+  "out": "1 2 3 4 5\na b c d e\nxay xby xcy\n01 02 03\n1 4 7 10\n",
+  "st": 0
+ },
+ {
+  "l": "echo a{b,c{d,e}}f",
+  "out": "abf acdf acef\n",
+  "st": 0
+ },
+ {
+  "l": "[ abc = abc ] && echo igual; [ abc != abd ] && echo distinto; [ -z \"\" ] && echo vacío; [ -n x ] && echo lleno",
+  "out": "igual\ndistinto\nvacÃ­o\nlleno\n",
+  "st": 0
+ },
+ {
+  "l": "[ 3 -gt 2 -a 1 -lt 2 ] && echo ambos; [ ! -f nada ] && echo no-existe; test -e g1 && echo existe",
+  "out": "ambos\nno-existe\nexiste\n",
+  "st": 0
+ },
+ {
+  "l": "[[ hola == h* ]] && echo empieza; [[ $x == \"\" ]] && echo vacía; [[ abc < abd ]] && echo menor",
+  "out": "empieza\nvacÃ­a\nmenor\n",
+  "st": 0
+ },
+ {
+  "l": "[[ \"fecha 2026-12-21\" =~ ([0-9]+)-([0-9]+)-([0-9]+) ]] && echo ${BASH_REMATCH[1]} ${BASH_REMATCH[3]}",
+  "out": "2026 21\n",
+  "st": 0
+ },
+ {
+  "l": "[[ -f g1 && ! -d g1 ]] && echo fichero; [[ 10 -gt 9 || 1 -eq 2 ]] && echo vale",
+  "out": "fichero\nvale\n",
+  "st": 0
+ },
+ {
+  "l": "x=3; [[ $x -eq 3 ]] && echo tres",
+  "out": "tres\n",
+  "st": 0
+ },
+ {
+  "l": "echo uno; false; echo $?; true; echo $?",
+  "out": "uno\n1\n0\n",
+  "st": 0
+ },
+ {
+  "l": "false || echo falló && echo luego; true && false || echo otro",
+  "out": "fallÃ³\nluego\notro\n",
+  "st": 0
+ },
+ {
+  "l": "! false && echo negado",
+  "out": "negado\n",
+  "st": 0
+ },
+ {
+  "l": "{ echo a; echo b; } | wc -l",
+  "out": "2\n",
+  "st": 0
+ },
+ {
+  "l": "(echo sub; exit 3); echo $?",
+  "out": "sub\n3\n",
+  "st": 0
+ },
+ {
+  "l": "x=1; (x=2; echo $x); echo $x",
+  "out": "2\n1\n",
+  "st": 0
+ },
+ {
+  "l": "for i in 3 1 2; do echo $i; done | sort",
+  "out": "1\n2\n3\n",
+  "st": 0
+ },
+ {
+  "l": "for i in 1 2 3; do echo l$i; done > g3; cat g3; wc -l < g3",
+  "out": "l1\nl2\nl3\n3\n",
+  "st": 0
+ },
+ {
+  "l": "{ echo uno; echo dos; } > g4; echo tres >> g4; cat g4",
+  "out": "uno\ndos\ntres\n",
+  "st": 0
+ },
+ {
+  "l": "cat <<EOF\nhola $USER\nsuma: $((1 + 1))\nEOF",
+  "out": "hola user\nsuma: 2\n",
+  "st": 0
+ },
+ {
+  "l": "cat <<'EOF'\nsin $expandir\nEOF",
+  "out": "sin $expandir\n",
+  "st": 0
+ },
+ {
+  "l": "wc -w <<< \"uno dos tres\"",
+  "out": "3\n",
+  "st": 0
+ },
+ {
+  "l": "read a b <<< \"x y z\"; echo \"$a / $b\"",
+  "out": "x / y z\n",
+  "st": 0
+ },
+ {
+  "l": "tr a-z A-Z <<EOF\nminúsculas\nEOF",
+  "out": "MINÃºSCULAS\n",
+  "st": 0
+ },
+ {
+  "l": "IFS=: read -r u x id resto <<< \"root:x:0:0:root:/root:/bin/bash\"; echo $u $id",
+  "out": "root 0\n",
+  "st": 0
+ },
+ {
+  "l": "s=\"a:b:c\"; IFS=:; set -- $s; echo $# $2; IFS=' '",
+  "out": "3 b\n",
+  "st": 0
+ },
+ {
+  "l": "x=\"  espacios   por   medio  \"; echo $x; echo \"$x\"",
+  "out": "espacios por medio\n  espacios   por   medio  \n",
+  "st": 0
+ },
+ {
+  "l": "printf '%s=%d\\n' a 1 b 2",
+  "out": "a=1\nb=2\n",
+  "st": 0
+ },
+ {
+  "l": "printf '%05.1f|%x|%o|%X|%e\\n' 3.14159 255 8 255 12345.678",
+  "out": "003.1|ff|10|FF|1.234568e+04\n",
+  "st": 0
+ },
+ {
+  "l": "printf '%-5s|%5s|%.2s|%c\\n' ab cd efgh xyz",
+  "out": "ab   |   cd|ef|x\n",
+  "st": 0
+ },
+ {
+  "l": "printf '%3d%%\\n' 7; printf 'sin args\\n'; printf '%s\\n'",
+  "out": "  7%\nsin args\n\n",
+  "st": 0
+ },
+ {
+  "l": "printf -v v '%03d' 5; echo $v",
+  "out": "005\n",
+  "st": 0
+ },
+ {
+  "l": "echo -e 'a\\tb\\nc'; echo -n sin-salto; echo",
+  "out": "a\tb\nc\nsin-salto\n",
+  "st": 0
+ },
+ {
+  "l": "echo \"a\" 'b' c\\ d \"e\\\"f\"",
+  "out": "a b c d e\"f\n",
+  "st": 0
+ },
+ {
+  "l": "x=dentro; echo \"comillas $x\" 'simples $x' \"\\$x\" \"\\\\\"",
+  "out": "comillas dentro simples $x $x \\\n",
+  "st": 0
+ },
+ {
+  "l": "echo $HOME ~ ~/algo",
+  "out": "/home/user /home/user /home/user/algo\n",
+  "st": 0
+ },
+ {
+  "l": "echo gd/*.txt; echo gd/*.nada; echo \"gd/*\"",
+  "out": "gd/x.txt gd/y.txt\ngd/*.nada\ngd/*\n",
+  "st": 0
+ },
+ {
+  "l": "v=$(ls gd | wc -l); echo \"$v ficheros\"",
+  "out": "3 ficheros\n",
+  "st": 0
+ },
+ {
+  "l": "export V=1; bash -c 'echo \"V=$V\"'",
+  "out": "V=1\n",
+  "st": 0
+ },
+ {
+  "l": "bash -c 'echo $0 $1 $2' cero uno dos",
+  "out": "cero uno dos\n",
+  "st": 0
+ },
+ {
+  "l": "printf 'echo desde el guion $1\\nexit 4\\n' > g5.sh; bash g5.sh arg; echo $?",
+  "out": "desde el guion arg\n4\n",
+  "st": 0
+ },
+ {
+  "l": "printf 'x=fuente\\n' > g6.sh; . ./g6.sh; echo $x",
+  "out": "fuente\n",
+  "st": 0
+ },
+ {
+  "l": "type cd | head -n 1; type -t echo",
+  "out": "cd is a shell builtin\nbuiltin\n",
+  "st": 0
+ },
+ {
+  "l": "basename /a/b/c.txt; basename /a/b/c.txt .txt; dirname /a/b/c.txt; dirname c.txt",
+  "out": "c.txt\nc\n/a/b\n.\n",
+  "st": 0
+ },
+ {
+  "l": "x=5; eval 'y=$((x * 2))'; echo $y",
+  "out": "10\n",
+  "st": 0
+ },
+ {
+  "l": "f() { echo \"func $FUNCNAME\"; }; unset -f f; f 2>/dev/null || echo borrada",
+  "out": "borrada\n",
+  "st": 0
+ },
+ {
+  "l": "x=1; unset x; echo \"[${x-no}]\"",
+  "out": "[no]\n",
+  "st": 0
+ },
+ {
+  "l": "set -e; false; echo no-sale",
+  "out": "",
+  "st": 1
+ },
+ {
+  "l": "set -u; echo ${nada:-ok}",
+  "out": "ok\n",
+  "st": 0
+ },
+ {
+  "l": "i=0; while true; do i=$((i + 1)); [ $i -ge 1000 ] && break; done; echo $i",
+  "out": "1000\n",
+  "st": 0
+ },
+ {
+  "l": "s=0; for i in $(seq 1 100); do s=$((s + i)); done; echo $s",
+  "out": "5050\n",
+  "st": 0
+ },
+ {
+  "l": "for f in g1 g2.csv; do echo \"$f: $(wc -l < $f)\"; done",
+  "out": "g1: 3\ng2.csv: 3\n",
+  "st": 0
+ },
+ {
+  "l": "n=$(grep -c o g1); if [ \"$n\" -gt 1 ]; then echo \"muchas: $n\"; fi",
+  "out": "muchas: 2\n",
+  "st": 0
+ },
+ {
+  "l": "cuenta=0; while read l; do case \"$l\" in *o*) cuenta=$((cuenta + 1));; esac; done < g1; echo $cuenta",
+  "out": "2\n",
+  "st": 0
+ },
+ {
+  "l": "total=0; while IFS=, read k v; do total=$((total + v)); done < g2.csv; echo total=$total",
+  "out": "total=6\n",
+  "st": 0
+ },
+ {
+  "l": "mayor() { [ $1 -gt $2 ] && echo $1 || echo $2; }; mayor 3 9; mayor 9 3",
+  "out": "9\n9\n",
+  "st": 0
+ },
+ {
+  "l": "x=$(false); echo $?; x=$(true); echo $?",
+  "out": "1\n0\n",
+  "st": 0
+ },
+ {
+  "l": "echo \"a b\" | { read x y; echo \"$y $x\"; }",
+  "out": "b a\n",
+  "st": 0
+ },
+ {
+  "l": "echo antes; ls nada 2>/dev/null; echo después $?",
+  "out": "antes\ndespuÃ©s 2\n",
+  "st": 0
+ },
+ {
+  "l": "echo error >&2; echo bien",
+  "out": "bien\n",
+  "st": 0
+ },
+ {
+  "l": "cat g1 | head -n 1 | tr a-z A-Z",
+  "out": "UNO DOS\n",
+  "st": 0
+ },
+ {
+  "l": "x=\"uno\"; x+=\" dos\"; echo $x",
+  "out": "uno dos\n",
+  "st": 0
+ },
+ {
+  "l": "declare -i n=3; n+=4; echo $n",
+  "out": "7\n",
+  "st": 0
+ },
+ {
+  "l": "readonly R=1; R=2 2>/dev/null; echo $R",
+  "out": "",
+  "st": 1
+ },
+ {
+  "l": "a=(z b a); for i in \"${!a[@]}\"; do echo \"$i ${a[$i]}\"; done",
+  "out": "0 z\n1 b\n2 a\n",
+  "st": 0
+ },
+ {
+  "l": "str=\"a,b,,c\"; IFS=, read -ra partes <<< \"$str\"; echo ${#partes[@]} \"${partes[3]}\"",
+  "out": "4 c\n",
+  "st": 0
+ },
+ {
+  "l": "mapfile -t ls < g1; echo ${#ls[@]} \"${ls[2]}\"",
+  "out": "3 cuatro cinco seis\n",
+  "st": 0
+ },
+ {
+  "l": "x=10; while (( x > 0 )); do (( x -= 3 )); done; echo $x",
+  "out": "-2\n",
+  "st": 0
+ },
+ {
+  "l": "getopts_prueba() { while getopts \"ab:\" o; do case $o in a) echo opción-a;; b) echo \"b=$OPTARG\";; esac; done; }; getopts_prueba -a -b valor",
+  "out": "opciÃ³n-a\nb=valor\n",
+  "st": 0
+ },
+ {
+  "l": "echo $(( $(echo 6) * 7 ))",
+  "out": "42\n",
+  "st": 0
+ },
+ {
+  "l": "v=( $(echo \"1 2 3\") ); echo ${#v[@]}",
+  "out": "3\n",
+  "st": 0
+ },
+ {
+  "l": "case \"hola\" in h?la) echo patrón;; esac; case x in [!a-c]) echo fuera;; esac",
+  "out": "patrÃ³n\nfuera\n",
+  "st": 0
+ },
+ {
+  "l": "if grep -q dos g1; then echo encontrado; fi",
+  "out": "encontrado\n",
+  "st": 0
+ },
+ {
+  "l": "if ! grep -q nada g1; then echo no-está; fi",
+  "out": "no-estÃ¡\n",
+  "st": 0
+ },
+ {
+  "l": "grep -c . g1 > /dev/null && echo silencio",
+  "out": "silencio\n",
+  "st": 0
+ },
+ {
+  "l": "cd gd && ls && cd ..",
+  "out": "x.txt\ny.txt\nz.log\n",
+  "st": 0
+ },
+ {
+  "l": "(cd gd; echo *.txt)",
+  "out": "x.txt y.txt\n",
+  "st": 0
+ },
+ {
+  "l": "pushd gd > /dev/null; ls | wc -l; popd > /dev/null; ls -d gd",
+  "out": "3\ngd\n",
+  "st": 0
+ },
+ {
+  "l": "echo $(( 7 > 3 ? 100 : 200 ))",
+  "out": "100\n",
+  "st": 0
+ },
+ {
+  "l": "a=5; b=3; echo \"$a + $b = $((a + b))\"",
+  "out": "5 + 3 = 8\n",
+  "st": 0
+ },
+ {
+  "l": "for i in {1..3}; do echo -n \"$i \"; done; echo",
+  "out": "1 2 3 \n",
+  "st": 0
+ },
+ {
+  "l": "x=abc; echo \"${x:0:1}${x: -1}\"",
+  "out": "ac\n",
+  "st": 0
+ },
+ {
+  "l": "x=  echo \"[$x]\"",
+  "out": "[]\n",
+  "st": 0
+ },
+ {
+  "l": "t=$(printf 'a\\n\\n\\n'); echo \"[$t]\"",
+  "out": "[a]\n",
+  "st": 0
+ },
+ {
+  "l": "printf '#!/bin/bash\\necho \"soy $0 con $#: $*\"\\n' > g7.sh; ./g7.sh 2>/dev/null; echo $?; chmod +x g7.sh; ./g7.sh a b",
+  "out": "126\nsoy ./g7.sh con 2: a b\n",
+  "st": 0
+ }
+]

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="es">
+<head><meta charset="utf-8"><title>EXPERIMENTO: el muro dibuja un fractal</title>
+<style>html, body { margin: 0; height: 100%; background: #000; overflow: hidden; } canvas { display: block; width: 100vw; height: 100vh; }</style></head>
+<body><canvas id="c"></canvas>
+<script type="module">
+// EXPERIMENTO (no forma parte de nativo/): cada máquina sabe su fila y su columna en el muro y, con la misma orden en
+// todas, calcula en awk su trozo de un fractal de Mandelbrot.
+//   ?n=16&iter=24&reps=3[&hilos][&tanda=256]   → window.R { listo, orden, ms: […], estados }
+//   await capturar()       → el SHA-256 de lo que saca cada máquina, para compararlo con gawk (comprobar.sh)
+const { Nativo } = await import('/nativo/shell.js?' + Date.now());
+const { Muro } = await import('/nativo/muro.js?' + Date.now());
+const q = new URLSearchParams(location.search), num = (k, d) => Number(q.get(k) ?? d);
+const n = num('n', 16), iter = num('iter', 24), reps = num('reps', 3);
+const R = (window.R = { listo: false, n, iter, ms: [], gpu: [], error: null });
+const orden = (await (await fetch((q.has('hilos') ? 'orden-hilos.sh?' : 'orden.sh?') + Date.now())).text()).trim().replaceAll('ITER', iter);
+try {
+  const nat = window.nat = await Nativo.crear({ n, pantalla: 'gpu', memBytes: 2 ** 30 });
+  const M = window.muro = await Muro.crear(document.getElementById('c'), nat.P);
+  nat.m.device.lost.then((i) => { R.perdida = i.message; });
+  const C = M.tpr, F = Math.ceil(n / C);
+  Object.assign(R, { columnas: C, filas: F, orden });
+  for (const s of nat.sesiones) {
+    for (const [k, v] of Object.entries({ COLUMNA: s.id % C, FILA: Math.floor(s.id / C), COLUMNAS: C, FILAS: F })) s.sh.globales.set(k, { v: String(v), exp: true });
+  }
+  // tanda k: las máquinas k, k + K, k + 2K…: repartidas por todo el muro, todas las tandas cuestan parecido
+  const K = Math.ceil(n / num('tanda', 256)), tandas = Array.from({ length: K }, (_, k) => nat.sesiones.filter((s) => s.id % K === k));
+  R.tandas = K; R.peorTanda = 0;
+  for (let i = 0; i < reps; i++) {
+    const t = performance.now(), g = nat.m.gpuMs;
+    if (i) { for (const s of nat.sesiones) nat.P.limpiar(s.id); nat.P.volcar(); }
+    for (let k = 0; k < K; k++) {   // por tandas: Windows quita la GPU al envío que pasa de unos 2 s
+      const h = nat.m.gpuMs;
+      await nat.ejecutar('clear; ' + orden, { sesiones: tandas[k] });
+      nat.P.volcar(); await nat.P.esperar();
+      R.peorTanda = Math.max(R.peorTanda, Math.round(nat.m.gpuMs - h));
+      if (nat.m.gpuMs - h > 1300) throw new Error('una tanda pasa de 1,3 s: se para aquí');
+    }
+    R.ms.push(Math.round(10 * (performance.now() - t)) / 10); R.gpu.push(Math.round(10 * (nat.m.gpuMs - g)) / 10);
+  }
+  if (q.has("prompt")) for (const s of nat.sesiones) nat.P.prompt(s.id, s.plantillaPrompt());
+  nat.P.volcar();
+  R.estados = [...new Set(nat.sesiones.map((s) => s.status))];
+  window.capturar = async () => {
+    for (const s of nat.sesiones) { s.tty = false; s.captura = { out: [], err: '' }; }
+    for (const t of tandas) await nat.ejecutar(orden, { sesiones: t });
+    const r = [];
+    for (const s of nat.sesiones) {
+      const b = await new Blob(s.captura.out).arrayBuffer(), h = new Uint8Array(await crypto.subtle.digest('SHA-256', b));
+      r.push({ id: s.id, bytes: b.byteLength, sha: [...h].map((x) => x.toString(16).padStart(2, '0')).join('').slice(0, 16), err: s.captura.err });
+      s.tty = true; s.captura = null;
+    }
+    return r;
+  };
+} catch (e) { R.error = String(e.stack ?? e); }
+R.listo = true;
+</script></body></html>

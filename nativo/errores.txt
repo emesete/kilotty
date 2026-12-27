@@ -1,0 +1,170 @@
+ls nada 2> f; cat f
+cat nada 2> f; cat f
+cat nada 2> f; wc -c f
+cat nada 2>&1 | wc -c
+cat nada 2>&1 | cat
+cat nada a 2>&1 | cat
+cat nada a 2> f; echo $?; cat f
+cat nada 2>&1 >/dev/null | wc -l
+cat nada a 2>&1 >/dev/null | cat
+cat nada a > f 2>&1; cat f
+cat nada a &> f; cat f
+cat nada a &>> f; cat nada a &>> f; cat f
+cat nada > f 2>&1; cat f; echo $?
+cat a > f 2>&1; cat f
+cat a 2> f; wc -c < f
+cat nada 2>> f; cat otra 2>> f; cat f
+echo viejo > f; cat nada 2>> f; cat f
+echo viejo > f; cat a 2> f; cat f
+echo viejo > f; cat nada 2> f; cat f
+cat nada 2>&1 > f; cat f
+cat nada 2>/dev/null; echo $?
+cat nada 2> /dev/null | wc -l
+cat nada 2>&1
+cat nada |& wc -l
+ls nada a 2>&1 | sort
+ls nada 2>&1 | sed 's/nada/X/'
+x=$(cat nada 2>&1); echo "[$x]"
+x=$(cat nada 2>&1 | wc -c); echo "[$x]"
+x=$(cat nada a 2>/dev/null); echo "[$x]"
+x=$(cat nada a 2> f); echo "[$x]"; cat f
+x=$(cat nada 2>&1 >/dev/null); echo "[$x]"
+{ cat nada; echo b; } 2> f; cat f
+{ cat nada; echo b; } 2>&1 | cat
+{ cat nada; ls nada; } > f 2>&1; cat f
+(cat nada; cat otra) 2>&1 | wc -l
+(cat nada; cat a) 2> f | wc -l; cat f
+g() { cat nada; echo hola; }; g 2> f; cat f
+g() { cat nada; echo hola; }; g 2>&1 | wc -l
+for x in 1 2; do cat nada$x; done 2> f; cat f
+for x in 1 2; do cat nada$x; done 2>&1 | wc -l
+for x in 1 2; do cat nada$x 2>> f; done; cat f
+if cat nada 2> f; then echo si; else cat f; fi
+while read x; do cat $x; done < a 2>&1 | wc -l
+grep x nada 2> f; echo $?; cat f
+grep x nada 2>&1 | cat
+grep o a nada 2>&1 | sort
+sort nada 2>&1 | wc -l
+sort nada 2> f; echo $?; wc -l < f
+head -n 1 nada 2> f; cat f
+head -n 1 nada 2>&1 | cat
+wc -l nada a 2> f; cat f
+md5sum nada 2>&1 | cat
+sed p nada 2>&1 | cat
+cut -c1 nada 2>&1 | cat
+tr a 2>&1 | head -n 1
+rm nada 2> f; cat f
+mkdir a 2> f; cat f
+mkdir a 2>&1 | cat
+cp nada z 2>&1 | cat
+cp nada z 2> f; echo $?; cat f
+mv nada z 2> f; cat f
+rmdir nada 2>&1 | wc -l
+touch nd/x 2> f; cat f
+find nada 2> f; echo $?; wc -l < f
+stat nada 2>&1 | cat
+diff nada a 2> f; echo $?; cat f
+comm nada a 2>&1 | cat
+tar tf nada 2> /dev/null; echo $?
+noexiste 2> f; echo $?; wc -l < f
+noexiste 2>/dev/null; echo $?
+noexiste 2>&1 | wc -l
+noexiste &> f; wc -l < f
+cd nada 2> f; echo $?; wc -l < f
+cd nada 2>&1 | wc -l
+cd nada 2>/dev/null; echo $?
+awk '{print 1/0}' a 2> f; wc -l < f
+awk '{print 1/0}' a 2>&1 | wc -l
+awk '{print 1/0}' a 2>/dev/null; echo fin
+awk '{print $1}' a 2>&1 | wc -l
+awk '{print $1}' a 2> f; wc -c < f
+awk '{print $1}' a > f 2>&1; cat f
+awk '{print $1}' nada 2>/dev/null; echo $?
+awk 'BEGIN {print "e" > "/dev/stderr"}' 2> f; cat f
+awk 'BEGIN {print "e" > "/dev/stderr"}' 2>&1 | cat
+echo basura > m; gunzip -c < m 2> f; echo $?; wc -l < f
+echo basura > m; gunzip -c < m 2>&1 | wc -l
+echo basura > m; zcat < m 2>/dev/null; echo $?
+echo basura > m; gzip -dc < m > f 2>&1; echo $?; wc -l < f
+gzip -c a 2> f | gunzip -c 2>> f | cat; wc -c < f
+echo '!!' | base64 -d 2> f; echo $?; cat f
+echo '!!' | base64 -d 2>&1 | wc -l
+echo '!!' | base64 -d 2>/dev/null; echo $?
+cat a nada 2> f | sort | head -n 1; cat f
+cat a | grep o 2>&1 | wc -l
+cat nada 2> f1 | cat otra 2> f2 | cat mas 2> f3; cat f1 f2 f3
+cat nada 2> nd/f; echo $?
+cat nada > nd/f 2> f; echo $?; wc -c < f
+cat a 2> dd; echo $?
+cat a > dd 2>/dev/null; echo $?
+cat < nada 2> f; echo $?
+cat < nada 2>/dev/null; echo $?
+cat nada 2> $((1+1)); cat 2
+cat a >&2 2> f; cat f
+cat a 2> f >&2; cat f
+echo hola >&2 2>/dev/null
+echo hola 2> f >&2; cat f
+echo hola >&2 | wc -l
+{ echo a; echo b >&2; } 2> f; cat f
+{ echo a; echo b >&2; } 2>&1 | wc -l
+cat a >&2 | wc -l
+bash -c 'cat nada; echo b' 2> f; cat f
+bash -c 'cat nada; echo b' 2>&1 | wc -l
+eval 'cat nada' 2> f; cat f
+printf '%d\n' x 2> f; wc -l < f
+test 1 -eq x 2> f; echo $?; wc -l < f
+set -e; cat nada 2> f || cat f
+cat nada 2>&1 | tee f | wc -l; cat f
+xargs cat < l 2> f; cat f
+find . -name a -exec cat nada \; 2> f; cat f
+! cat nada 2> f; echo $?; cat f
+cat nada 2> f & wait; cat f
+cat nada 2> f && echo si || echo no; cat f
+cat a nada a 2> f | wc -l; cat f
+ls -l nada 2> f > f2; wc -l < f; wc -c < f2
+cat nada 2> 'con espacio'; cat 'con espacio'
+cat nada 2> f; chmod 600 f; cat nada 2> f; stat -c %a f
+command cat nada 2> f; cat f
+X=1 cat nada 2> f; cat f
+type noexiste 2> f; echo $?; wc -l < f
+ls nada 2>&1 1>f | cat; wc -c < f
+cat nada 2>&1 | grep -c 'No such'
+seq x 2> f; echo $?; wc -l < f
+tail -n 1 nada a 2>&1 | wc -l
+uniq nada 2>&1 | wc -l
+rev nada 2>&1 | wc -l
+tac nada 2> f; echo $?; wc -l < f
+nl nada 2>&1 | cat
+paste a nada 2> f; echo $?; cat f
+column -t nada 2>/dev/null; echo $?
+sha256sum a nada 2> f | wc -l; cat f
+cksum nada 2>&1 | cat
+sed p nada dd 2>&1 | cat
+sort dd 2>&1 | cat
+tac nada 2>&1 | cat
+rev nada 2>&1 | cat
+tail -n 1 nada 2>&1 | cat
+f() { cat nada 2>&1; }; f 2>/dev/null
+{ cat nada 2> f; } 2>/dev/null; cat f
+{ cat nada 2>&1; } > f; cat f
+{ awk '{print 1/0}' a; echo b; } 2>/dev/null
+{ awk '{print 1/0}' a; echo b; } 2>&1 | wc -l
+awk '{print 1/0}' a 2>&1 >/dev/null | wc -l
+for x in a nada; do cat $x || echo falta $x; done 2>/dev/null
+x=$( { cat nada; echo b; } 2>&1 ); echo "[$x]"
+cat a nada > f 2>/dev/null; cat f
+echo viejo > f; cat nada a >> f 2>&1; cat f
+echo viejo > f; cat nada a >> f 2>> f; cat f
+cat nada 2> f | sort; cat f
+seq 3 2> f | cat nada - 2>> f; cat f
+sort nada 2>&1 | awk '{print $1}'
+cat nada 2>&1 | awk '{print NF}'
+cat nada otra 2>&1 | sort | uniq -c | wc -l
+cat nada a l 2>&1 | grep -c o
+echo '!!' > m; cat m | base64 -d 2>&1 | cat
+echo basura > m; gunzip -c m 2>&1 | wc -l
+(cd nada; pwd > /dev/null) 2> f; wc -l < f
+(cd nada || exit 3) 2>/dev/null; echo $?
+cat nada 2>&1 || echo no
+if ! grep -q x nada 2>/dev/null; then echo falta; fi
+rm -f z; cat z 2>/dev/null || echo vacio > z; cat z

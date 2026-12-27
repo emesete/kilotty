@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="es">
+<head><meta charset="utf-8"><title>Perfil: dónde se va el tiempo</title>
+<style>body { margin: 16px; background: #0d1117; color: #c9d1d9; font: 13px/1.5 ui-monospace, Consolas, monospace; }
+td, th { padding: 2px 10px; text-align: right; } td:first-child { text-align: left; }</style></head>
+<body><div id="out">Midiendo…</div>
+<script type="module">
+// Dónde se va el tiempo de unas líneas en n sesiones (perfil.js, con las partes de cada ronda).
+//   perfil.html?n=8192&bytes=5000&l=LINEA&l=LINEA…   (o &solo=sed,awk: las de medir.txt que empiezan así)
+// Resultado en window.perfil = { listo, res: [{l, total, plan, gpu, leer, envios, rondas, a_planes…}] }
+import { perfil } from './perfil.js';
+const q = new URLSearchParams(location.search);
+const pantalla = q.get('pantalla');   // js o gpu: a la pantalla, como en la terminal
+const n = Number(q.get('n') ?? 2048), bytes = Number(q.get('bytes') ?? 20000), reps = Number(q.get('reps') ?? 3);
+const P = (window.perfil = { listo: false, n, bytes, res: [] });
+let lineas = q.getAll('l');
+const solo = (q.get('solo') ?? '').split(',').filter(Boolean);
+if (!lineas.length) lineas = (await (await fetch('medir.txt?' + Date.now())).text()).split('\n')
+  .filter((l) => l.trim() && !l.startsWith('#') && !l.includes('t.gz') && (!solo.length || solo.some((x) => l.startsWith(x))));
+try {
+  P.res = await perfil({ n, bytes, lineas, reps, fino: true, pantalla });
+  const cols = [...new Set(P.res.flatMap((r) => Object.keys(r)))].filter((k) => k !== 'l');
+  document.getElementById('out').innerHTML = `<table><tr><th>línea</th>${cols.map((c) => `<th>${c}</th>`).join('')}</tr>` +
+    P.res.map((r) => `<tr><td>${r.l.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</td>${cols.map((c) => `<td>${r[c] ?? ''}</td>`).join('')}</tr>`).join('') + '</table>';
+} catch (e) { P.error = String(e?.stack ?? e); document.getElementById('out').textContent = P.error; }
+P.listo = true;
+</script></body></html>

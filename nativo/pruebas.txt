@@ -1,0 +1,664 @@
+# Pruebas de las órdenes nativas: cada línea se ejecuta en orden (los ficheros quedan para las
+# siguientes) en bash de verdad (pruebas.sh, LC_ALL=C) y en cada sesión de la GPU (pruebas.html), y se
+# compara la salida estándar y el código de salida.
+seq 1 20000 > n
+seq 1 3000 | tr 0-9 a-j > w
+seq 5 7 50000 | tr 13579 ' ,:a\n' > t
+printf 'b\na\nb\nb\nc\n\nc' > u
+echo -n sin-salto > s
+cat n | wc -l
+wc n
+wc -l n
+wc -w w
+wc -c < n
+wc < t
+cat n w | wc
+cat s
+cat s s n | tail -n 2
+cat nada; echo $?
+head n
+head -n 3 n
+head -3 w
+head -c 100 n
+head -n -19995 n
+head -c -5 s
+tail -n 5 n
+tail -c 20 n
+tail -n +19995 n
+tail -c +3 s
+tail -n 1 s
+grep 7 n | wc -l
+grep -c 77 n
+grep -v 1 n | head
+grep -n 999 n | tail -n 3
+grep '^1.*9$' n | wc -l
+grep -i ABC w | head
+grep 'a[bc]*d' w | head -n 3
+grep -c x n; echo $?
+grep -E 'a+b' w | head -n 3
+grep 'j\?a$' w | wc -l
+grep -F '.' t | head -n 2
+grep '[[:digit:]][[:digit:]]' t | wc -l
+grep '^$' u | wc -l
+grep -c '' s
+grep -q 5 n && echo si
+sort w | head
+sort -r n | head -n 3
+sort -n t | head -n 5
+sort -u w | wc -l
+sort n | tail -n 2
+sort -rn n | head -n 3
+sort u
+sort -n n | md5sum
+sort -u u
+sort s u
+sort w | uniq | wc -l
+sort w | uniq -c | sort -rn | head
+uniq u
+uniq -c u
+uniq -d u
+uniq -u u
+cut -c 1-3 w | head
+cut -d a -f 2 w | head
+cut -d ' ' -f 1,3 t | head
+cut -d , -f 2- t | head -n 4
+cut -d : -s -f 1 t | head -n 3
+cut -b 2,4-5 n | tail -n 3
+tr a-z A-Z < w | head -n 3
+tr -d 0 < n | tail -n 2
+tr -s 0 < n | tail -n 3
+tr -dc 'a-c\n' < w | head
+tr -s '\n' < u
+tr '[:lower:]' '[:upper:]' < w | tail -n 2
+echo hola mundo | tr -d ' ' | wc -c
+md5sum n w
+sha256sum n
+cat n | md5sum
+md5sum < w
+md5sum nada; echo $?
+seq 3
+seq 2 5
+seq 10 -3 -20
+seq -5 5 | tr '\n' ' '
+seq 98 103
+seq 5 1
+seq 0 25 1000 | tail -n 3
+echo hola | tr a-z A-Z
+echo -n abc | wc -c
+echo -e 'a\tb' | cut -f 2
+mkdir d; cd d; pwd | tr / '\n' | tail -n 1; touch x y; ls; cd ..; ls
+cp n d/m; md5sum d/m
+mv d/m k; ls d; md5sum k
+rm -r d; ls
+cat n w | sort | uniq -c | wc -l
+head -c 1000 /dev/zero | wc -c
+head -c 5000 /dev/urandom | wc -c
+echo uno > f; echo dos >> f; cat f
+cat f n > g; wc -l g
+sort f > f; wc -c f
+ls nada; echo $?
+false || echo fallo
+true && echo bien
+cd nada; echo $?
+grep 1 nada; echo $?
+sed -n 5p n
+sed 3q n
+sed -n '$=' n
+sed 1d u
+sed '$d' u
+sed -n '10,15p' n
+sed '2,19998d' n
+sed -n '/^12/p' n | wc -l
+sed '/^$/d' u
+sed 's/a/X/' w | head -n 3
+sed 's/a/X/g' w | tail -n 3
+sed 's/b/[&]/2' w | sed -n '100,103p'
+sed -E 's/([a-c])([d-f])/\2\1/g' w | md5sum
+sed 's/\(.\)\(.\)/\2\1/' w | head
+sed 's/^/> /' u
+sed 's/$/;/' u
+sed -n 's/9$/nueve/p' n | head -n 3
+sed 's/x*/-/g' u
+sed 'y/abc/ABC/' w | head -n 4
+sed '2i\insertada' u
+sed '$a fin' u
+sed '1~3d' n | head
+sed -n '0~5p' n | head -n 3
+sed -n '/^19/,/^2$/p' n | wc -l
+sed -n '/7$/,/0$/p' n | head
+sed '/^1/,/5$/d' n | head
+sed -n '/a/!p' w | wc -l
+sed '/c/{s/c/C/;s/d/D/}' w | md5sum
+sed = u
+sed -n '$p' s
+sed p s
+sed 's/a/b/' s
+sed -e 's/1/one/' -e 's/2/two/' n | head -n 3
+sed ':a;s/^a//;ta' w | head -n 3
+sed 's/[0-9]\{3\}/<&>/' n | tail -n 2
+sed -E 's/(1|2)+/#/g' n | tail -n 4
+sed 's/1\|3/@/g' n | head -n 4
+echo /a/b/c | sed 's|/|:|g'
+echo hola mundo | sed 's/\w\+/[&]/g'
+echo 'a.b.c' | sed 's/\./-/2'
+echo aaa | sed 's/a/b/2g'
+echo abc | sed 's/b*/x/g'
+echo hello | sed 's/l*/X/g'
+echo 'one two' | sed -E 's/(\w+) (\w+)/\2 \1/'
+sed -n '2{p;q}' n
+sed 'c\cambiada' u
+sed '/b/c otra' u
+sed '2,4c bloque' n | head -n 3
+printf 'x\ny\n' > z; sed -i 's/^/#/' z; cat z
+sed '5!d' n
+sed -n '/^5/{/0$/p}' n | head -n 3
+sed 's/[aeiou]//g;s/b/B/' w | tail -n 2
+sed -n p nada; echo $?
+sed k n; echo $?
+seq 5 | sed -n '2,4!p'
+seq 10 | sed '0,/3/d'
+seq 10 | sed -n '/2/,4p'
+seq 10 | sed -n '3,/[0-9]/p'
+seq 10 | sed -n '$!{$!p}' | wc -l
+seq 20 | sed -n '/1/,/3/{/2/p}'
+seq 12 | sed -E 's/^(1)?([0-9])$/[\1|\2]/'
+seq 3 | sed 's/2/dos\nlinea/'
+sed -n '/a\{2,\}/p' w | head -n 3
+sed 's/\(a\|b\)\{2\}/<\1>/g' w | head -n 40 | tail -n 3
+cat n | sed -n '/^\(1\)\(2\)$/p'
+sed -E 's/^.{3}$/tres/' n | sed -n '99,101p'
+# awk
+seq 1 7 20000 | sed 's/\(.\)$/ \1.5 x\1/' > d
+seq 1 3 9000 | sed 's/\(.\)\(.\)/\1,\2,/' > c
+seq 1 2000 | sed 's/\(.\)$/.\1/' > f
+awk '{print $1}' t | tail -n 5
+awk '{print $2, $1}' d | tail -n 5
+awk -F, '{print $2}' c | tail -n 5
+awk -F, '$3 != ""' c | head -n 20
+awk 'NR % 1000 == 0' n
+awk 'NR==5, NR==8' n
+awk '/77/' n | head -n 5
+awk '$1 > 19990' n
+awk '{s += $1} END {print s}' n
+awk '{s += $1} END {print s, NR, s/NR}' f
+awk 'END {print NR}' w
+awk '{print length($0)}' w | tail -n 3
+awk '{printf "%5.2f|%-6s|%d\n", $1/7, $1, $1 * 3}' n | tail -n 4
+awk '{print toupper($0)}' w | head -n 3
+awk '{print substr($0, 2, 3)}' w | tail -n 3
+awk '{print index($0, "c")}' w | sort | uniq -c
+awk 'BEGIN {print "hola"} {n++} END {print n " lineas"}' w
+awk -v x=10 '$1 < x' n
+awk 'BEGIN {FS=":"} {print NF}' t | sort | uniq -c
+awk '{print NF}' d | sort | uniq -c
+awk '{print $NF}' d | tail -n 3
+awk '$1 ~ /^1.*1$/ {c++} END {print c}' n
+awk '!/a/' w | wc -l
+awk 'length > 3 && /b/ || NR < 3' w | head
+awk '{ x = $1 * 2; if (x > 39990) print x; else if (x == 4) print "cuatro" }' n
+awk '{ for (i = NF; i > 0; i--) printf "%s%s", $i, (i > 1 ? OFS : ORS) }' d | head -n 5
+awk 'NR > 3 {exit} {print}' n
+awk '{print} NR == 3 {exit} END {print "fin", NR}' n
+awk '{print $1 + 0.1}' f | tail -n 3
+awk '{printf "%e %g %G %.3s %c\n", $1, $1 / 3, $1 * 1e10, "abcdef", 65 + NR % 26}' f | tail -n 5
+awk 'BEGIN {OFS="-"} {print $1, $2}' d | head -n 3
+awk '{s += $1 * $1} END {printf "%.10g\n", s}' f
+awk '/^1/,/^2/' f | head -n 30 | tail -n 3
+awk 'NR==2,/9$/ {print NR": "$0}' n | head -n 12
+awk '{print $1 % 7, int($1 / 7), -$1}' n | tail -n 2
+awk '{ print 2^10, 3^-1, 10 % 3 }' u
+echo '3 4' | awk '{print $1 * $2, $1 / $2, $1 - $2 * 2}'
+awk '$0 == "c"' u
+awk 'BEGIN {x = 5; y = "abc"} {print x, y, $0}' u
+awk 'BEGIN { printf "%d %s\n", 42, "fijo" }'
+awk 'BEGIN { print 1/3, 100000 * 100000, 0.1 + 0.2, 1e300 * 10, -0, index("abc", "") }'
+awk '{ print $3 }' u
+awk '$5 == 0' u | wc -l
+awk -F 'b+' '{print NF ":" $1 "," $2}' w | head -n 5
+awk -F '\t' '{print $1}' n | head -n 2
+awk '{print $1}' s
+printf '' | awk '{print} END {print NR}'
+awk '{n += length} END {print n}' n w
+awk 'NR == 1 {print FILENAME}' n
+awk '{ print ($1 > 5 ? "g" : "p") }' n | sort | uniq -c
+awk '{ i = 0; while (i < 2) { print i; i++ } }' u | head -n 4
+awk '{ printf "%s %5s %-5s| %05d %+d %x %o %X %u %%\n", NR, $1, $1, $1, $1, $1, $1, $1, $1 }' n | tail -n 3
+awk '{ printf("%.0f %.1f %.2e\n", $1 / 8, $1 / 8, $1 / 8) }' n | head -n 12
+awk 'BEGIN { CONVFMT = "%.2g" } { x = $1 / 3; y = x ""; print y }' f | head -n 5
+awk 'BEGIN { OFMT = "%.2f" } { print $1 / 3 }' f | head -n 5
+seq 5 | awk '{ print NR / 2 }' -
+awk '{ sum += $1; cnt++ } END { printf "%.3f\n", sum / cnt }' f
+awk '{print $(NF-1)}' d | head -n 3
+awk '/x1/ && !/x11/ {print NR}' d | head
+awk '{ printf "%s\n", $1 == $1 + 0 ? "num" : "txt" }' t | sort | uniq -c
+awk '$1 == "1"' n
+awk '$1 == 1.0' n
+awk '{ print ($1 < $2) }' d | sort | uniq -c
+awk -F: '{ print $1 $2 }' t | head -n 3
+awk '{ print -$1 "" }' f | head -n 3
+awk '{print 1e6 * $1}' n | tail -n 1
+awk '{print $1 * 1.1}' n | tail -n 3
+awk '{print $1}' d | head -n 50 > k; awk 'NR == FNR {a[$1]; next} $1 in a' k d | wc -l
+awk 'NR==FNR{a[$1]; next} !($1 in a)' k d | head -n 3
+awk 'NR == FNR {a[$1] = $3; next} $1 in a {print $0, a[$1]}' d n | head -n 5
+awk 'NR == FNR {a[$1] = $3; next} {print $1, ($1 in a ? a[$1] : "NA")}' d n | head -n 10
+awk 'FNR == NR {c[$1 % 10]++; next} {print $1, c[$1 % 10]}' n n | tail -n 3
+awk 'NR == FNR {s += $1; next} {printf "%.6f\n", $1 / s}' n n | tail -n 2
+awk 'NR == FNR {a[$0]; next} $0 in a {print NR, FNR, $0}' u u
+printf '5\n7' > p; awk 'NR == FNR {a[$1]; next} $1 in a {print FNR, NR}' p n
+: > e0; awk 'NR == FNR {a[$1]; next} {print}' e0 n | wc -l
+awk 'NR == FNR {a[$1]; next} END {print NR}' e0 n
+awk 'NR == FNR {a[$1]; next} $1 in a' nada n; echo $?
+printf 'a 1\nb 2\na 3\n' > q; printf 'a\nb\nc\n' | awk 'NR == FNR {v[$1] = $2; next} {print $1, v[$1] + 0, length(v[$1])}' q -
+awk 'NR == FNR {t[$3] += $2; next} $3 in t {print $3, t[$3]}' d d | head -n 4
+awk 'NR == FNR {a[$1, $3]; next} ($1, $3) in a' d d | wc -l
+awk 'NR == FNR {a[$1]; next} $1 in a {n++} END {print n + 0}' k n
+awk 'NR == FNR {a[$1]; next} {x = a[$1]} $1 in a' k n | wc -l
+awk '{print 2 ^ 53 + $1}' n | tail -n 1
+awk '{ print 0.1 * $1 }' n | head -n 5
+awk '{ print 1 / $1 }' n | head -n 4
+awk '{ print $1 / 0 }' n
+awk 'NR == 3 { print 1 / ($1 - 3) } { print }' n | head -n 5
+awk -v v=010 '$1 == v' n
+awk 'BEGIN { printf "%5.1f%%\n", 99.95 }'
+awk '{ c = $1; d = c * 2; print d }' u
+awk '{ print length() }' u
+awk 'NR == 2 { print; next } NR < 5 { print "x" }' u
+awk '{ printf "[%3s][%-3s][%.1s]\n", $1, $1, $1 }' u
+awk '$1 > "b"' u
+awk '{ print }' n w | wc -l
+# awk: tablas
+awk '{c[$1]++} END {for (k in c) print k, c[k]}' u | sort
+awk '{s[$3] += $2} END {for (k in s) print k, s[k]}' d | sort
+awk '!visto[$0]++' u
+awk 'visto[$0]++' u
+awk '{ for (i = 1; i <= NF; i++) if (!s[$i]++) print $i }' t | head -n 20
+awk '{ for (i = 1; i <= NF; i++) c[$i]++ } END { for (k in c) print c[k], k }' t | sort -rn | head -n 5
+awk '{n[length($0)]++} END {for (k in n) print k, n[k]}' w | sort -n
+awk -F, '{a[$1,$2] += $3} END {for (k in a) {split(k, p, SUBSEP); print p[1], p[2], a[k]}}' c | sort | head -n 8
+awk '{c[$1 % 10]++} END {for (k in c) print k, c[k]}' n | sort -n
+awk '{t[$1 % 3] += 0.1} END {for (k in t) printf "%s %.4f\n", k, t[k]}' n | sort
+awk '{c[$1]--} END {for (k in c) print k, c[k]}' u | sort
+awk 'NR > 3 {exit} {c[$0]++} END {for (k in c) print k, c[k]}' u | sort
+awk '{c[$1]++} END {print length(c)}' n
+awk 'BEGIN {c["b"] = 10} {c[$1]++} END {print c["b"], c["a"], c["z"] + 0}' u
+awk '!a[$1]++ {n++} END {print n}' n
+awk '!v[$1 % 100]++' n | tail -n 3
+awk '!s[$0]++ {print NR ": " $0} {c[$0]++} END {for (k in c) print k, c[k]}' u | sort
+awk '{ if (!s[substr($0, 1, 2)]++) print }' w | wc -l
+awk '{ m[$1 % 7] += $1 * 1.5; m[$1 % 7] -= 1 } END { for (k in m) print k, m[k] }' n | sort
+awk '{c[$1 % 13]++} END {for (k in c) if (c[k] > 1538) print k, c[k]}' n | sort -n
+awk '{c[$1 % 13]++} END {for (k in c) if (k < 5) print "menor", k; else print "resto", k}' n | sort
+awk 'BEGIN {print "inicio"} {s[length($0)] += 1} END {for (k in s) printf "%-3s|%5.1f|%s\n", k, s[k] / 2, toupper(k "x")}' w | sort
+awk -v p=pre '{c[substr($0, 1, 1)]++} END {for (k in c) print p "-" k, c[k] * 2, length(k), (c[k] % 2 ? "impar" : "par")}' w | sort
+awk '{c[$1]++} END {for (k in c) {n++}} END {print n}' u
+awk '{c[$1]++} END {for (k in c) if (c[k] != 1) print k}' n
+awk '{c[$1 % 5000] += $1} END {for (k in c) print k, c[k]}' n | sort -n | tail -n 3
+awk '!s[$1 % 7000]++ {c[$1 % 3]++} END {for (k in c) print k, c[k]}' n | sort
+# órdenes nuevas: tac, rev y cat -n en la GPU; las demás (y las opciones que la GPU aún no sabe), en el anfitrión
+printf 'b 3 x\na 10 y\nc 2 z\na 1 w\nB 7 v\n' > k
+sort k > ks; seq 5 > s5; seq 2 6 > s6
+tac u
+tac s
+tac n | head -n 3
+tac s u
+rev u
+rev s
+rev w | tail -n 2
+cat -n u
+cat -n s
+cat -n u s | tail -n 3
+cat n | cat -n | tail -n 2
+cat -A u
+cat -b u
+cat -s u
+cat -E s
+sort -k2 -n k
+sort -k2,2n -r k
+sort -t ' ' -k3 k
+sort -f k
+sort -k1,1 -k2,2n k
+sort -u -k1,1 k
+sort -c k; echo $?
+sort -n -r n | head -n 3
+sort -h <<< $'2K\n1M\n3'
+sort -V <<< $'a10\na2\na1'
+grep -E '1|2' u; echo $?
+grep -E '^(1|5)0+$' n
+grep -o 'b' u
+grep -w 'a' k
+grep -l a k u n
+grep -c b u k
+grep -m 2 b u
+grep -h a k u
+grep -A 1 -n a k
+grep -B 1 c u
+grep -C 1 20 n | head
+grep -x '1000' n
+grep -i 'b' k
+grep -r 'a 1' . | sort
+grep -n -e b -e c u
+grep -E 'x{2}' u; echo $?
+grep -v -c '^$' u
+nl u
+nl s
+nl -ba u
+nl -w3 -s: u
+fold -w 3 w | head -n 4
+fold -w 4 -s <<< 'aa bb cc dddddd e'
+paste u k
+paste -d, u u
+paste -s u
+paste -s -d: w | head -c 30
+column -t k
+seq 5 | xargs
+seq 10 | xargs -n 3
+echo a b c | xargs -n 1 echo x
+printf 'u\nk\n' | xargs wc -l
+seq 3 | xargs -I{} echo n{}
+echo hola | tee t1 t2; cat t1 t2
+seq 3 | tee -a t1 > /dev/null; cat t1
+mkdir -p d/e; touch d/f d/e/g; find d | sort
+find d -type f | sort
+find d -name 'g'
+find . -maxdepth 1 -type d | sort
+find d -type f -exec wc -c {} \; | sort
+stat -c '%n %s' u k
+stat -c %F d
+cmp u k; echo $?
+cmp u u; echo $?
+cmp -s n w; echo $?
+diff u k; echo $?
+diff -q u k; echo $?
+diff u u; echo $?
+diff s5 s6
+diff -u s5 s6 | tail -n +3
+comm s5 s6
+comm -12 s5 s6
+join ks ks
+join -o 1.2,2.3 ks ks
+base64 u
+base64 u | base64 -d
+base64 -w 8 s
+od -c u
+od -An -tx1 s
+cksum u
+cksum s n
+sha1sum n w
+sha224sum < u
+sha384sum s
+sha512sum n w u
+sha512sum s nada; echo $?
+sha1sum < s; sha224sum t
+cksum < n
+cksum s nada; echo $?
+base64 n | md5sum
+base64 -w 0 u; echo
+base64 -w 7 w | tail -n 3
+base64 < s
+printf '' | base64 | wc -c
+base64 -w0 s | base64 -d
+printf 'aG9s\nYQ==\r\n' | base64 -d
+printf 'aG9sYQ' | base64 -d; echo
+printf 'aG9sY' | base64 -d; echo $?
+printf 'aG9s!YQ==' | base64 -d; echo $?
+printf 'aG9s!YQ==' | base64 -di; echo
+printf 'aG9sYQ==aG9s' | base64 -d; echo
+printf 'aG9sYQ=' | base64 -d; echo $?
+base64 n | base64 -d | md5sum
+echo H4sIAAAAAAAAA8vIz0lUyC3NS8nnAgDkfBjbCwAAAA== | base64 -d > g1.gz
+zcat g1.gz
+gunzip -c g1.gz
+gzip -dc < g1.gz
+cat g1.gz | gunzip
+echo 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 | base64 -d > g2.gz
+zcat g2.gz | md5sum
+zcat g2.gz | tail -n 3
+echo H4sIAAAAAAAAA+3GNwEAMAgAsB+XUDr8K6gMnuRK1up97osUERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERGR6Xzy/ZyVoIwAAA== | base64 -d > g3.gz; zcat g3.gz | wc -l
+cat g1.gz g2.gz g1.gz > g12.gz; zcat g12.gz | md5sum
+zcat g1.gz g3.gz g2.gz | md5sum
+echo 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 | base64 -d > r.gz; zcat r.gz | md5sum
+zcat n; echo $?
+zcat nada g1.gz; echo $?
+head -c 20 g2.gz > c.gz; zcat c.gz > /dev/null; echo $?
+cat g1.gz u > b.gz; zcat b.gz; echo $?
+cp g1.gz z.gz; printf '\0\0\0\0' >> z.gz; zcat z.gz; echo $?
+echo H4sIAAAAAAAAA8vIz0lUyC3NS8nnAADkfBjbCwAAAA== | base64 -d > c.gz; zcat c.gz; echo $?
+zcat < u; echo $?
+printf '' | zcat; echo $?
+zcat g2.gz | sort -r | head -n 2
+rm g1.gz g2.gz g3.gz g12.gz r.gz c.gz b.gz z.gz
+gzip -nc w | zcat | tail -n 3
+printf '' | gzip -n | md5sum
+gzip -c n | gunzip | md5sum
+gzip -nc n w | zcat | md5sum
+cat w | gzip -n | gzip -dc | tail -n 2
+gzip -nc t | gunzip -c | cmp - t; echo $?
+seq 1 30000 | gzip | gunzip | md5sum
+seq 1 50000 | tr 0-9 a | gzip -n | zcat | md5sum
+head -c 100000 /dev/urandom > r; [ "$(gzip -c r | gunzip | md5sum)" = "$(md5sum < r)" ] && echo igual; rm r
+printf 'a' | gzip | zcat
+split -l 3 u parte; cat parteab
+wc u k
+wc -L k
+wc -lw u s
+seq -w 8 11
+seq -s, 5
+seq 1 0.5 3
+seq -f '%03g' 3
+head -n 2 u k
+tail -n 1 u k
+uniq -d u
+uniq -u u
+sort -f k | uniq -i -w 1
+cut -d ' ' -f 2- k
+cut -d ' ' -f 1 --complement k
+awk '{n++} END {print n}' u
+awk '{ s += $2 } END { print s }' k
+awk '{ $2 = $2 * 2; print }' k
+awk 'NR % 2 { next } { print NR, $1 }' k
+awk -F: '{ print NF }' <<< 'a:b:c'
+awk '{ n = split($0, p, " "); print n, p[3] }' k
+awk '{ gsub(/a/, "A"); print }' k
+awk 'FNR == 1 { print FILENAME }' u k
+awk '/a/,/c/' k
+awk '{ $5 = "z"; print; print NF }' k | head -n 2
+awk 'NF { last = $0 } END { print last }' u
+# en la GPU (2026-12-21): sort con claves, grep con er.js (-w -x -o, |, varias -e), nl, awk con variables entre líneas
+sort -t: -k3 -n <<< $'a:b:10\nc:d:9\ne:f:100'
+sort -k1.2,1.3 k
+sort -b -k2 <<< $'x  b\ny a\nz   c'
+sort -s -k1,1 k
+sort -rk2 k
+sort -k3,3 -k1,1r k
+sort -t, -k2 <<< $'a,2\nb\nc,1\nd,'
+sort -n -k2 s
+sort -u -f k
+sort -k2,2n -k1 ks
+sort -t ' ' -k2n -u k
+cat n | sort -k1.3n | head -n 3
+grep -o '[0-9]*' <<< 'ab12cd345e'
+grep -ow b <<< 'b ab b-b bb'
+grep -x -E 'a|b' u
+grep -o -n 'b' u
+grep -c -w a k
+grep 'a$\|b' u
+grep -E 'b{2}|x$' <<< $'abb\nax\nb'
+grep -F -e . -e x <<< $'a.b\nxy\nz'
+grep -h b u k
+grep -v -x b u
+grep -o '^.' k
+grep -oE '.$' k
+grep -w -E 'a|b' k
+grep -E '(^|,)c' <<< $'a,c\ncd\nxc'
+grep -i -w B k
+grep -n -E '^(1|2)0$' n
+grep -o -E '[a-c]+' w | sort | uniq -c | sort -rn | head -n 3
+nl -bn u
+nl -bpb u
+nl -n rz -w 3 u
+nl -v 0 -i 5 u
+nl s
+nl u k
+printf '' | nl
+nl -n ln k
+awk '{s = s $1} END {print s}' u
+awk 'NR == 1 || $2 > m {m = $2} END {print m}' k
+awk '$1 != p {print} {p = $1}' ks
+awk '{n++; print n ": " $0}' u | head -n 3
+awk 'END {print NR, $0}' k
+awk '{t = t + $2} NR == 3 {exit} END {print t, NR}' k
+awk 'BEGIN {c = 10} {c--} END {print c}' u
+awk '{ if (length($0) > m) { m = length($0); l = $0 } } END { print m, l }' w
+awk '{s = s $0 ","} END {print length(s), substr(s, 1, 20)}' n
+printf '' | awk '{n++} END {print n + 0}'
+awk 'END {print NR}' /dev/null
+awk '/a/,/c/ {n++} END {print n}' k
+awk '{n += NF; w = $NF} END {print n, w}' t
+awk '{x = $2; y = y x} END {print y}' k
+awk -v p=x '{q = q p} END {print q}' u
+# en la GPU (2026-12-21): grep con varios ficheros, -m, -A/-B/-C, -l/-L, -H, -r, \b
+grep -c b u k n
+grep -n 2 u k | head
+grep -H a k
+grep -h -n a k u
+grep -l 7 u k n; echo $?
+grep -L 7 u k n; echo $?
+grep -l zz u k; echo $?
+grep -m 3 1 n
+grep -m 2 -c b u
+grep -m 1 -n a k u
+grep -c -m 5 1 n k
+grep -m 1 b u nada; echo $?
+grep -A 2 '^b' u
+grep -B 2 -n 'a' u
+grep -C 2 9999 n
+grep -A 0 b u
+grep -v -A 1 b u
+grep -H -B 1 c u k
+grep -n -C 1 '^1..$' n | tail -n 7
+grep -rl 1 d . | sort
+grep -r b d; echo $?
+grep -rc a . | sort
+grep -c '\bb\b' k u
+grep '\<a' k
+grep -o '\ba\b' <<< 'a ab ba a.a'
+grep -c -E '\b(a|b)\b' k
+grep -q b u nada; echo $?
+grep -c x nada u; echo $?
+grep -r 2 n; echo $?
+# en la GPU (2026-12-21): wc con varios ficheros
+wc -l n w
+wc n w s
+wc -c s s
+wc -l n nada; echo $?
+seq 3 | wc -l n -
+wc -w nada1 nada2; echo $?
+ls k u | xargs wc -l
+wc -lw n w t
+# en la GPU (2026-12-21): fold, paste, column -t
+fold -w 7 t | head -n 6
+fold -5 s
+fold -w 2 u
+fold -b -w 3 <<< 'añoñu'
+fold -w 3 <<< 'añoñu'
+printf 'a\tb\tc\n' | fold -w 10
+fold -s -w 10 t | tail -n 4
+fold -w 4 s s
+seq 6 | paste - -
+seq 7 | paste - - -
+seq 3 | paste -s -d+ - 
+paste -d'\t,' u k s
+paste -s u s k
+paste -s -d', ' k
+paste s s
+paste u nada; echo $?
+seq 5 | paste -d: n - | head -n 3
+column -t -s, <<< $'a,bb,c\nddd,e\n\n,,\nf,,g'
+printf 'a  b\n c d \n\n  \n' | column -t -s ' '
+printf 'a,b,\n,x\n' | column -t -s, -o:
+column -t -o ' | ' k
+column -t t | head -n 3
+cut -c 1-12 t | column -t | tail -n 2
+# split en la GPU (2026-12-21): el anfitrión solo cuenta (una ronda) y la GPU corta
+split -l 7000 n trozo_; ls trozo_* | wc -l; cat trozo_ac | head -n 2; cat trozo_* | md5sum
+split -l 2 s sp_; ls sp_*; cat sp_aa
+split -b 1000 -d w wb; ls wb* | tail -n 2; cat wb* | cmp - w && echo iguales
+split -l 3 u; cat xab; ls x?? | wc -l
+: > vacio; split vacio vv; ls vv* 2>/dev/null | wc -l
+split -l 1 nada; echo $?
+# bytes binarios por el anfitrión (2026-12-21: bash.js y utiles.js ya no los estropean)
+printf '\377\376A\200' | od -An -tx1
+echo -e '\xff\x00z' | od -An -c
+x=$(printf '\303\263'); [ "$x" = "ó" ] && echo igual
+printf '\001\377hola\n' | tee bt1 | od -An -tx1; od -An -tx1 bt1
+printf 'a\377b\n' | cat -v
+printf '\377\n' | grep -c .
+printf 'a\200\n' | sed 's/a/b/' | od -An -tx1
+printf '\377abc' | head -c 2 | od -An -tx1
+# base64 en paralelo (2026-12-21): los bordes
+printf '' | base64; echo "[$?]"
+printf a | base64
+printf ab | base64 -w 0; echo
+printf abc | base64 -w 1
+head -c 57 t | base64 | od -c | tail -2
+head -c 114 t | base64 -w 5 | tail -3
+head -c 1000 t | base64 -w 76 | md5sum
+head -c 1001 t | base64 -w 3 | md5sum
+head -c 1002 t | base64 -w 0 | md5sum
+# un fichero reescrito conserva su modo (2026-12-21)
+echo a > mo1; chmod 600 mo1; echo b > mo1; echo c >> mo1; stat -c %a mo1; cat mo1
+cat nada 2>&1; echo "[$?]"
+# un BOM (EF BB BF) es un dato más: el anfitrión no lo quita (2026-12-21)
+printf '\357\273\277hola\n' | wc -c; printf '\377\357\273\277x' | gunzip -f 2>/dev/null | od -An -tx1; printf 'a\377\357\273\277b' | sed 's/a/A/' | od -An -tx1
+printf '\377\376ab' | awk '{print length($0)}'
+# Bucles sin el intérprete en cada vuelta (bucles.js, 2026-12-22): el for con lista fija, desplegado; el while read
+# de una tubería, traducido al awk de la GPU (con el intérprete si los datos no encajan); y el for con un cuerpo de
+# solo asignaciones, compilado
+for w in a , : 2; do grep -c "$w" t; done; echo "w=$w"
+for f in n w u; do wc -l < $f; done
+for i in 1 2; do for j in x y; do echo $i$j; done; done; echo $i$j
+for w in 1 2 3; do grep -c $w n || echo no; done
+for w in "1 2" 3; do grep -c "$w" t; done
+for i in 1 2 3; do head -n $i w | tail -n 1 > l$i; done; cat l1 l2 l3 | md5sum; rm l1 l2 l3
+for p in 9 99; do grep -c ^$p n; done > fp; cat fp; rm fp
+head -n 200 t | while read a b; do echo ${#a}; done | sort -n | uniq -c | md5sum
+head -n 300 t | while read a b c; do echo "$c" $a; done | md5sum
+head -n 300 t | while read l; do echo "[$l]"; done | md5sum
+head -n 300 t | while IFS= read -r l; do echo "$l" $l; done | md5sum
+cat u | while read x; do echo "<$x>" ${#x}; done
+cat s | while read x; do echo "<$x>"; done; echo st=$?
+printf 'a\\b\nc d\\\ne\n-n\nx*\n' | while read x y; do echo $x "$y"; done
+printf 'a\\b\nc d\\\ne\n' | while read -r x y; do echo "$y" $x; done
+grep -c . t | while read k; do echo lineas: $k; done
+n=0; for x in $(head -n 500 t | cut -d ' ' -f 1); do n=$((n + ${#x})); done; echo $n $x
+s=0; c=0; for v in $(seq 3 7 400); do s=$((s + v * 2 - 1)); c=$((c + 1)); done; echo $s $c $v
+k=1; for v in $(seq 1 25); do k=$(( (k * 31 + v) % 1000003 )); done; echo $k
+p=; for v in $(head -n 3 w); do p=$p.$v; done; echo "$p"
+for v in $(seq 3); do q=$((v / (v - 2))); done; echo st=$? q=$q
+a=abc; for v in 1 2; do a=$((a + v)); done; echo $a
+# los colores de grep y ls, y tail -f (que aquí acaba: lo esperado, de tail sin -f)
+mkdir col; cd col; mkdir d; ln -s d e; ln -s nada r; printf 'uno dos\ndos tres dos\n\ncuatro\nuno, unoo uno\naaa\n' > t; printf 'tres\ndos' > u; touch x; chmod +x x; mkfifo p; mkdir w; chmod o+w w; for i in $(seq 1 400); do echo "l$i uno dos$i uno"; done > g
+cd col; grep --color=always dos t
+cd col; grep --color=always -n dos t u
+cd col; grep --color=always -o dos t; grep --color=always -on dos t u
+cd col; grep --color=always -w uno t; echo $?; grep --color=always -wo uno t
+cd col; grep --color=always a t; grep --color=always 'a*' t; grep --color=always -E 'u|no' t
+cd col; grep --color=always -x cuatro t; grep --color=always '^' u; grep --color=always -i DOS u
+cd col; grep --color=always -v dos t; grep --color=always -vn dos t; grep --color=always -v dos t u
+cd col; grep --color=always -C1 dos t; grep --color=always -n -A1 cuatro t u; grep --color=always -vA1 uno t
+cd col; grep --color=always -B1 -A0 uno t
+cd col; grep --color=always -c dos t u; grep --color=always -c dos t; grep --color=always -l dos t u; grep --color=always -L uno t u
+cd col; grep --color=always -m1 dos t u; grep --color=always -bn dos t; grep --color=always -q dos t; echo $?
+cd col; grep --color=always -r dos . | sort; grep --color=always -Hn tres t; grep --color=always nada t; echo $?
+cd col; grep --color=always -E 'l[0-9]*7 |uno$' g | md5sum; grep --color=always -n uno g | tail -n 2; cat g | grep --color=always o | md5sum
+cd col; grep --color=auto dos t; grep --color dos t; grep --colour=never dos t
+cd col; grep --color=always -e uno -e tres t; grep --color=always -F 'uno,' t; grep --color=always '\buno\b' t; grep --color=always 'uno\b' t
+cd col; ls --color=always
+cd col; ls --color=always -C; ls --color=always -F; ls --color=always -x -w 20
+cd col; ls --color=always t u; ls --color=always -d d t; ls --color=always -pm
+cd col; ls --color; ls --color=auto; ls --color=never d t; ls --color=always -Q x t; ls --color=raro 2>/dev/null; echo $?
+cd col; ls --color=always -l e r p | cut -d' ' -f1 ; ls --color=always -l e r | grep -o '[^ ]* -> .*'
+cd col; dir --color=always; ls --color=always -s1 d
+cd col; ls -F --color=always -l e r | grep -o '[^ ]* -> .*'; ls -x -w 20; ls -x -w 19; ls -C -w 10
+cd col; tail -f t; tail -n2 -f t; tail -fn 1 t; tail --follow=name --retry -n +5 t; tail -F -c 3 t u

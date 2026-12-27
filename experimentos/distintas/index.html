@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>EXPERIMENTO: 2048 sesiones con órdenes distintas</title></head>
+<body><pre id="out">Midiendo…</pre>
+<script type="module">
+// EXPERIMENTO: no forma parte de nativo/. Ver LEEME.md. lineas.json en la GPU, como nativo/medir.html (modo captura), y las salidas
+// contra las del PC (pc.json).   index.html[?solo=T2048,G][&reps=3] → window.R
+const { Nativo } = await import('/nativo/shell.js');
+const { texto } = await import('/nativo/datos.js');
+const { rafaga } = await import('./rafaga.js');
+const q = new URLSearchParams(location.search), solo = (q.get('solo') ?? '').split(',').filter(Boolean), reps = Number(q.get('reps') ?? 3);
+const R = (window.R = { listo: false, res: [], error: null }), out = document.getElementById('out');
+try {
+  const D = await (await fetch('lineas.json?' + Date.now())).json(), PC = await (await fetch('pc.json?' + Date.now())).json().catch(() => null), n = D.n;
+  const nat = window.nat = await Nativo.crear({ n, memBytes: 1.2 * 2 ** 30 });
+  nat.m.device.lost.then((i) => { R.perdida = i.message; });
+  for (const s of nat.sesiones) s.tty = false;
+  await nat.subir('t', (id) => texto(id, D.bytes)); await nat.m.listos; await nat.m.lentos; await nat.m.nat;
+  const calor = await rafaga(nat.m.device), dec = (s) => new Blob([...s.captura.out, s.captura.err]).arrayBuffer();
+  for (const c of D.casos) {
+    if (solo.length && !solo.some((x) => c.nombre.startsWith(x))) continue;
+    const r = { nombre: c.nombre, tipo: c.tipo, cuantas: c.cuantas, ms: [], gpu: [], rondas: 0, malas: null };
+    for (let i = 0; i < (c.tipo.startsWith('igual') ? reps : 1); i++) {   // las distintas, una vez: cada vuelta trae órdenes nuevas
+      for (const s of nat.sesiones) s.captura = { out: [], err: '' };
+      await calor();
+      const t = performance.now();
+      const u = await nat.ejecutar(c.l.length === 1 ? c.l[0] : (id) => c.l[id]);
+      r.ms.push(+(performance.now() - t).toFixed(1)); r.gpu.push(+u.gpuMs.toFixed(1)); r.rondas = u.rondas;
+    }
+    const p = PC?.casos.find((x) => x.nombre === c.nombre);
+    if (p) {
+      r.pc = p.ms; r.malas = 0;
+      await Promise.all(nat.sesiones.map(async (s) => {
+        const b = await dec(s), h = [...new Uint8Array(await crypto.subtle.digest('SHA-256', b))].map((x) => x.toString(16).padStart(2, '0')).join('').slice(0, 12);
+        if (h !== p.sha[s.id]) { r.malas++; r.ejemplo ??= { id: s.id, l: c.l[s.id % c.l.length], sale: new TextDecoder().decode(b).slice(0, 200) }; }
+      }));
+    }
+    R.res.push(r); out.textContent = R.res.map((x) => `${x.ms.join(' ')} ms · gpu ${x.gpu.join(' ')} · rondas ${x.rondas} · malas ${x.malas} · ${x.nombre}`).join('\n');
+  }
+} catch (e) { R.error = String(e.stack ?? e); out.textContent += '\n' + R.error; }
+R.listo = true;
+</script></body></html>

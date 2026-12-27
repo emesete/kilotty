@@ -1,0 +1,227 @@
+# Líneas de uso real para medir la cobertura: lo que escribe la gente en una terminal.
+# Cada línea va en su propia sesión, con los ficheros de cobertura.py recién puestos (access.log, error.log,
+# syslog, ventas.csv, passwd, libro.txt, numeros.txt, medidas.tsv). «## nombre» empieza un grupo.
+# Las salidas esperadas son las de bash de verdad (GNU, LC_ALL=C): python3 cobertura.py → cobertura.json.
+
+## logs web
+wc -l access.log
+grep -c ' 404 ' access.log
+awk '{print $1}' access.log | sort | uniq -c | sort -rn | head
+awk '{print $9}' access.log | sort | uniq -c
+cut -d' ' -f1 access.log | sort -u | wc -l
+grep -E ' (404|500) ' access.log | wc -l
+awk '$9 >= 500' access.log | head -n 3
+awk '{s += $10} END {print s}' access.log
+awk '{print $7}' access.log | sort | uniq -c | sort -rn | head -n 10
+grep POST access.log | awk '{print $7}' | sort -u
+awk -F'"' '{print $6}' access.log | sort | uniq -c | sort -rn | head -n 5
+grep -o '"GET [^ ]*' access.log | sort | uniq -c | sort -rn | head -n 3
+awk '{print substr($4, 2, 11)}' access.log | uniq -c
+tail -n 5 access.log
+grep -v bot access.log | wc -l
+grep -i mozilla access.log | wc -l
+awk '{a[$1] += $10} END {for (i in a) print a[i], i}' access.log | sort -rn | head -n 5
+sort -t' ' -k10 -n access.log | tail -n 3
+awk '$9 == 404 {print $7}' access.log | sort | uniq -c | sort -rn | head -n 5
+awk 'NR % 100 == 0' access.log | wc -l
+sed -n '10,20p' access.log
+awk '{print $4}' access.log | cut -c 14-15 | sort | uniq -c
+grep -w GET access.log | wc -l
+grep -l 404 access.log error.log
+awk '{print $1}' access.log | sort -u > ips.txt; wc -l ips.txt
+grep -E '^10\.' access.log | wc -l
+awk 'length($0) > 200' access.log | wc -l
+head -n 1000 access.log | tail -n 1
+awk '{print $1}' access.log | sort -u | head -n 50 > ips.txt; awk 'NR == FNR {a[$1]; next} $1 in a' ips.txt access.log | wc -l
+grep -m 5 GET access.log | wc -l
+cut -c 1-15 access.log | head -n 2
+grep 'HTTP/1.0' access.log | head -n 2
+awk '{print $6}' access.log | tr -d '"' | sort | uniq -c
+grep -c . error.log
+grep 'File does not exist' error.log | awk '{print $NF}' | sort | uniq -c | sort -rn | head -n 3
+
+## syslog
+grep -i error syslog | wc -l
+grep -c sshd syslog
+awk '{print $5}' syslog | sed 's/\[.*//' | sort | uniq -c | sort -rn | head
+grep 'Failed password' syslog | awk '{print $(NF-3)}' | sort | uniq -c | sort -rn | head -n 5
+cut -d' ' -f1-3 syslog | cut -c 1-12 | uniq -c | head
+grep -E 'error|fail' syslog | wc -l
+sed 's/[0-9]\{1,3\}\.[0-9]\{1,3\}\.[0-9]\{1,3\}\.[0-9]\{1,3\}/IP/g' syslog | head -n 3
+grep -A2 panic syslog
+tail -n 20 syslog | grep -v CRON | wc -l
+awk '/sshd/ && /Accepted/ {print $9}' syslog | sort -u
+awk '{print $NF}' syslog | sort | uniq -c | sort -rn | head -n 3
+grep -h error syslog error.log | wc -l
+grep -c 'kernel:' syslog
+awk '$3 >= "12:00:00" && $3 < "13:00:00"' syslog | wc -l
+sed -n '/panic/,+3p' syslog
+grep -oE 'from [0-9.]+' syslog | sort | uniq -c | sort -rn | head -n 3
+
+## csv
+head -n 1 ventas.csv
+tail -n +2 ventas.csv | wc -l
+cut -d, -f2 ventas.csv | sort | uniq -c
+awk -F, 'NR > 1 {s += $4 * $5} END {printf "%.2f\n", s}' ventas.csv
+awk -F, 'NR > 1 {t[$2] += $4} END {for (r in t) print r, t[r]}' ventas.csv | sort
+sort -t, -k4 -n ventas.csv | tail -n 3
+awk -F, '$4 > 40' ventas.csv | wc -l
+cut -d, -f3 ventas.csv | sort -u | wc -l
+grep -c ',norte,' ventas.csv
+awk -F, -v OFS=';' '{print $1, $3}' ventas.csv | head -n 3
+tr ',' '\t' < ventas.csv | head -n 3
+awk -F, 'NR > 1 {print $1}' ventas.csv | cut -d- -f1,2 | sort | uniq -c
+sed 1d ventas.csv | sort -t, -k5 -rn | head -n 5
+awk -F, 'NR == 1 || $2 == "sur"' ventas.csv | wc -l
+cut -d, -f2,3 ventas.csv | sort | uniq | wc -l
+awk -F, '{print NF}' ventas.csv | sort -u
+awk -F, 'NR > 1 && $5 > m {m = $5; l = $0} END {print l}' ventas.csv
+sort -t, -k2,2 -k4,4n ventas.csv | head -n 3
+column -t -s, ventas.csv | head -n 3
+awk -F, 'NR > 1 {n[$3]++} END {for (p in n) print n[p], p}' ventas.csv | sort -rn | head -n 3
+sort -t, -k3,3 -u ventas.csv | wc -l
+awk -F, 'NR > 1 {printf "%s %.1f\n", $3, $4 * $5}' ventas.csv | sort -k2 -rn | head -n 3
+grep -v '^fecha' ventas.csv | cut -d, -f4 | sort -n | uniq | tail -n 1
+awk -F, 'NR > 1 {print $2 "-" $3}' ventas.csv | sort | uniq -c | sort -rn | head -n 3
+sed 's/,/ | /g' ventas.csv | head -n 2
+awk -F, 'NR > 1 {d[$1] += $4} END {for (k in d) print k, d[k]}' ventas.csv | sort | tail -n 3
+
+## passwd
+cut -d: -f1 passwd | sort
+awk -F: '$3 >= 1000 {print $1}' passwd
+grep -c '/bin/bash$' passwd
+cut -d: -f7 passwd | sort | uniq -c | sort -rn
+awk -F: '{print $1 ":" $6}' passwd | head -n 5
+sort -t: -k3 -n passwd | tail -n 1
+grep -v '^#' passwd | wc -l
+awk -F: 'length($1) > 6' passwd | cut -d: -f1
+grep '^r' passwd
+sed 's/:.*//' passwd | tr a-z A-Z | head -n 3
+awk -F: '{split($5, p, ","); print p[1]}' passwd | head -n 3
+awk '{gsub(/[0-9]/, "#"); print}' passwd | head -n 2
+tail -n +3 passwd | head -n 2
+grep -E 'nologin|false' passwd | wc -l
+awk -F: '{print $7}' passwd | sort | uniq -c
+
+## texto
+wc libro.txt
+wc -w libro.txt
+tr -s ' ' '\n' < libro.txt | sort | uniq -c | sort -rn | head
+tr A-Z a-z < libro.txt | tr -cs a-z '\n' | sort | uniq -c | sort -rn | head -n 10
+grep -c que libro.txt
+grep -o -i que libro.txt | wc -l
+grep -w de libro.txt | wc -l
+awk '{n += NF} END {print n}' libro.txt
+awk 'length > 70' libro.txt | wc -l
+sed 's/  */ /g' libro.txt | head -n 3
+grep -n 'Capítulo' libro.txt | head
+awk '{print length}' libro.txt | sort -n | tail -n 1
+sort libro.txt | uniq | wc -l
+grep -v '^$' libro.txt | wc -l
+head -n 20 libro.txt | tail -n 5
+sed -n '/^Capítulo/p' libro.txt
+rev passwd | head -n 2
+tac libro.txt | head -n 2
+nl libro.txt | tail -n 2
+fold -w 40 libro.txt | head -n 4
+awk '{for (i = 1; i <= NF; i++) c[tolower($i)]++} END {for (w in c) if (c[w] > 100) print c[w], w}' libro.txt | sort -rn | head
+grep -E '^[A-Z]' libro.txt | wc -l
+tr -d '[:punct:]' < libro.txt | head -n 2
+sed 's/\(.*\)/[\1]/' libro.txt | head -n 2
+cat -n libro.txt | head -n 3
+grep -c '\.$' libro.txt
+awk 'NR == 5, NR == 8' libro.txt
+sed -n '$p' libro.txt
+tr -cd '[:alpha:]' < libro.txt | wc -c
+grep -oE '[[:alpha:]]+' libro.txt | wc -l
+awk '{print toupper(substr($0, 1, 1)) substr($0, 2)}' libro.txt | head -n 2
+sort -f libro.txt | head -n 2
+grep -c -E '\b(el|la)\b' libro.txt
+sed 's/^/> /' libro.txt | head -n 2
+awk 'NF {print $1}' libro.txt | sort | uniq -c | sort -rn | head -n 3
+uniq -c libro.txt | sort -rn | head -n 2
+
+## números
+sort -n numeros.txt | head -n 1
+sort -n numeros.txt | tail -n 1
+awk '{s += $1} END {print s / NR}' numeros.txt
+sort -n numeros.txt | uniq -c | sort -rn | head -n 3
+awk '$1 > 900' numeros.txt | wc -l
+sort -nu numeros.txt | wc -l
+awk '{s += $1} END {print s}' numeros.txt
+seq 1 100 | awk '{s += $1} END {print s}'
+seq 10 | paste -sd,
+seq -w 1 10
+seq 1 2 20 | tail -n 3
+awk 'NR % 2 == 0' numeros.txt | wc -l
+sort -rn numeros.txt | head -n 5
+awk '{print $1 * 2}' numeros.txt | tail -n 2
+cut -f2 medidas.tsv | sort -n | tail -n 1
+awk -F'\t' '{s[$1] += $2; n[$1]++} END {for (k in s) printf "%s %.2f\n", k, s[k] / n[k]}' medidas.tsv | sort
+sort -k2 -n medidas.tsv | head -n 2
+awk '{print $1}' medidas.tsv | sort | uniq | wc -l
+awk 'BEGIN {printf "%.3f\n", 3.14159}'
+awk 'NR == 1 || $1 < m {m = $1} END {print m}' numeros.txt
+paste numeros.txt numeros.txt | head -n 2
+awk '{c[int($1 / 100)]++} END {for (k in c) print k * 100, c[k]}' numeros.txt | sort -n
+seq 5 | xargs -n 2 echo
+
+## ficheros
+ls | wc -l
+ls *.log
+find . -name '*.log' | sort
+wc -l *.log
+cat *.csv | wc -l
+md5sum ventas.csv
+sha256sum passwd
+cp ventas.csv copia.csv && cmp ventas.csv copia.csv && echo iguales
+mkdir -p tmp/a && ls tmp
+grep -rl error . | sort
+ls *.txt | xargs wc -l
+head -n 3 ventas.csv | tee copia.txt | wc -l
+diff ventas.csv ventas.csv && echo igual
+sort passwd > p1; sort -r passwd | sort > p2; comm -12 p1 p2 | wc -l
+base64 passwd | head -n 2
+od -c passwd | head -n 2
+split -l 1000 access.log parte_; ls parte_* | wc -l
+gzip -c ventas.csv | gunzip | md5sum
+tar cf a.tar ventas.csv && tar tf a.tar
+sed -i 's/norte/NORTE/' ventas.csv && grep -c NORTE ventas.csv
+cksum passwd
+stat -c %s ventas.csv
+basename /a/b/c.txt .txt
+dirname /a/b/c.txt
+touch nuevo && ls nuevo
+mv passwd usuarios && ls usuarios
+rm -f numeros.txt && ls numeros.txt; echo $?
+cut -d: -f1 passwd > a; cut -d: -f6 passwd > b; paste -d' ' a b | head -n 2
+sort -t: -k1,1 passwd > a; awk -F: '{print $1 ":" $3}' passwd | sort -t: -k1,1 > b; join -t: a b | head -n 1
+
+## shell
+x=$(wc -l < ventas.csv); echo $x
+echo $((3 + 4))
+if [ -f ventas.csv ]; then echo si; fi
+for i in 1 2 3; do echo $i; done
+n=0; while [ $n -lt 3 ]; do n=$((n + 1)); done; echo $n
+test -d tmp || echo no
+printf '%s=%d\n' a 1 b 2
+printf '%05.1f\n' 3.14159
+echo 'hola mundo' | tr a-z A-Z
+echo 'a,b,c' | cut -d, -f2
+echo 'uno dos' | awk '{print $2}'
+echo x | sed 's/x/y/'
+wc -w <<< 'uno dos tres'
+for f in *.log; do echo $f $(wc -l < $f); done
+total=0; for n in 1 2 3; do total=$((total + n)); done; echo $total
+f=ventas.csv; echo ${f%.csv}
+echo {1..5}
+case ventas.csv in *.csv) echo csv;; esac
+a=3; [ $a -gt 2 ] && echo grande
+echo hola > s.txt; cat s.txt
+grep -q norte ventas.csv && echo hay || echo no
+ls nada 2> /dev/null || echo falta
+echo "$HOME"
+export V=1; echo $V
+wc -l < access.log
+cat access.log | head -n 2 | wc -c
+(cd /tmp && pwd)

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Guardar y retomar: pruebas</title>
+<style>body { margin: 16px; background: #0d1117; color: #c9d1d9; font: 13px/1.5 ui-monospace, Consolas, monospace; }</style></head>
+<body><pre id="out">Probando…</pre>
+<script type="module">
+// Guardar (guardar.js) y retomar en un motor nuevo: los mismos ficheros, carpetas, enlaces, variables e historial.
+// Usa una carpeta propia del navegador (n3 u otro n que no salga en la terminal). guardar-prueba.html?n=3 → window.prueba
+import { Nativo } from './shell.js';
+import { Guardado } from './guardar.js';
+import { ejemplos } from './ejemplos.js';
+const n = Number(new URLSearchParams(location.search).get('n') ?? 3);
+const R = (window.prueba = { listo: false, bien: 0, mal: [], ms: {} });
+const ver = (que, a, b) => { if (JSON.stringify(a) === JSON.stringify(b)) R.bien++; else R.mal.push({ que, a: String(JSON.stringify(a)).slice(0, 400), b: String(JSON.stringify(b)).slice(0, 400) }); };
+const nuevo = async () => { const N = await Nativo.crear({ n, memBytes: n > 64 ? 2 ** 31 : 2 ** 29 }); for (const s of N.sesiones) s.tty = false; return N; };
+async function salida(N, l) {
+  for (const s of N.sesiones) s.captura = { out: [], err: '' };
+  await N.ejecutar(l);
+  return N.sesiones.map((s) => s.captura.out.map((b) => new TextDecoder().decode(b)).join('') + s.captura.err + s.status);
+}
+const TODO = 'ls -laR --time-style=+%s . | md5sum; md5sum *.* sub/* 2>/dev/null; readlink e; cat e; echo "$V|${T[1]}|${M[k]}|$HOSTNAME|$PWD"; alias; export -p | md5sum; history | head -n 3';
+try {
+  let A = await nuevo(), G = await Guardado.abrir(A);
+  if (!G.puede) throw new Error(G.motivo);
+  await G.borrar(); G.puede = true;
+  ver('vacío', await G.retomar(), null);
+  const E = ejemplos(n, A.m.monton.total * 0.25);
+  await A.subir('access.log', E.log); await A.subir('sales.csv', E.sales);
+  await salida(A, `mkdir -p sub/dir; head -c $((RANDOM * ${n > 64 ? 4 : 30})) /dev/urandom > sub/azar; : > sub/vacio; ln -s sales.csv e; ln sales.csv duro.csv; chmod 600 access.log; seq $((RANDOM)) > n.txt; rm -f sub/nada`);
+  await salida(A, "V='uno  dos'; export X=1; T=(a 'b c'); declare -A M; M[k]='v v'; alias ll='ls -l'; cd sub; cd ..; mkfifo sub/dir/t");
+  const a = await salida(A, TODO);
+  let t = performance.now();
+  ver('guardar', await G.guardar(), true); R.ms.guardar = performance.now() - t; R.MB = G.bytes / 2 ** 20;
+  // otra vez sin cambios: ni un trozo nuevo
+  const v0 = G.ver; ver('sin cambios', await G.guardar(), true); ver('sin cambios: trozos escritos', G.ver, v0);
+  // a medias: lo de antes sigue valiendo
+  await salida(A, 'cat sales.csv sales.csv > otro.csv');
+  let k = 0; ver('a medias', await G.guardar(() => ++k > 1), false);
+  await salida(A, 'rm otro.csv');
+  const B = await nuevo(), H = Object.assign(new Guardado(), { nat: B, n, puede: true, motivo: '', escritos: new Map(), ver: 0, cuando: 0, dir: G.dir });
+  t = performance.now();
+  const r = await H.retomar(); R.ms.retomar = performance.now() - t; R.ficheros = r.ficheros;
+  ver('igual al retomar', await salida(B, TODO), a);
+  const v1 = H.ver; await H.guardar(); ver('recién retomado: trozos escritos', H.ver, v1);
+  // seguir trabajando sobre lo retomado, guardar y retomar otra vez
+  await salida(B, 'sort sales.csv > o.csv; rm access.log; echo mas >> n.txt; echo x > sub/x; cp o.csv sub/o2; truncate -s 100 o.csv; history -c; V=dos');
+  const b = await salida(B, TODO);
+  ver('guardar otra vez', await H.guardar(), true);
+  B.m.device.destroy(); A.m.device.destroy();
+  const C = await nuevo(), I = Object.assign(new Guardado(), { nat: C, n, puede: true, motivo: '', escritos: new Map(), ver: 0, cuando: 0, dir: G.dir });
+  await I.retomar();
+  ver('igual la segunda vez', await salida(C, TODO), b);
+  ver('sales.csv y su enlace duro', (await salida(C, 'echo fin >> duro.csv; tail -n 1 sales.csv')), C.sesiones.map(() => 'fin\n0'));
+  // sin lo que falta de un trozo no se retoma, ni se guarda encima
+  let hay = []; for await (const x of I.dir.keys()) if (x[0] === 't') hay.push(x);
+  await I.dir.removeEntry(hay[0]);
+  const D = await nuevo(), J = Object.assign(new Guardado(), { nat: D, n, puede: true, motivo: '', escritos: new Map(), ver: 0, cuando: 0, dir: G.dir });
+  let e = ''; try { await J.retomar(); } catch (x) { e = x.message; }
+  ver('roto', [/a part of what was saved is missing/.test(e), J.puede, D.m.monton.ocupado], [true, false, 0]);
+  await J.borrar(); hay = []; for await (const x of I.dir.keys()) hay.push(x);
+  ver('borrar', hay, []);
+} catch (e) { R.error = String(e.stack ?? e); }
+R.listo = true;
+document.getElementById('out').textContent = JSON.stringify(R, null, 1);
+</script></body></html>

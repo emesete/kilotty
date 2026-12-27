@@ -1,0 +1,412 @@
+{
+ "cpu": {
+  "2048x20000": {
+   "n": 2048,
+   "bytes": 20000,
+   "hilos": 32,
+   "fecha": "2026-12-22",
+   "res": [
+    {
+     "l": "wc -l t",
+     "bloque_ms": 1.014,
+     "bloque_mediana30_ms": 1.023,
+     "bloque_1hilo_ms": 6.937,
+     "gnu_ms": 853.8,
+     "gnu_reps": 3,
+     "distintas_bloque": 0,
+     "distintas_gnu_aqui": 0
+    },
+    {
+     "l": "grep -c ab t",
+     "bloque_ms": 1.45,
+     "bloque_mediana30_ms": 1.551,
+     "bloque_1hilo_ms": 17.558,
+     "gnu_ms": 733.0,
+     "gnu_reps": 3,
+     "distintas_bloque": 0,
+     "distintas_gnu_aqui": 0
+    },
+    {
+     "l": "md5sum t",
+     "bloque_ms": 2.632,
+     "bloque_mediana30_ms": 2.684,
+     "bloque_1hilo_ms": 49.587,
+     "gnu_ms": 839.5,
+     "gnu_reps": 3,
+     "distintas_bloque": 0,
+     "distintas_gnu_aqui": 0
+    },
+    {
+     "l": "sort t | md5sum",
+     "bloque_ms": 4.511,
+     "bloque_mediana30_ms": 4.654,
+     "bloque_1hilo_ms": 91.144,
+     "gnu_ms": 1736.6,
+     "gnu_reps": 3,
+     "distintas_bloque": 0,
+     "distintas_gnu_aqui": 0
+    },
+    {
+     "l": "awk '{c[$1]++} END {for (k in c) print c[k], k}' t | sort -rn | head -n 5",
+     "bloque_ms": 6.027,
+     "bloque_mediana30_ms": 6.288,
+     "bloque_1hilo_ms": 103.911,
+     "gnu_ms": 1908.8,
+     "gnu_reps": 3,
+     "distintas_bloque": 0,
+     "distintas_gnu_aqui": 0
+    }
+   ]
+  },
+  "256x1000000": {
+   "n": 256,
+   "bytes": 1000000,
+   "hilos": 32,
+   "fecha": "2026-12-22",
+   "res": [
+    {
+     "l": "wc -l t",
+     "bloque_ms": 5.736,
+     "bloque_mediana30_ms": 5.792,
+     "bloque_1hilo_ms": 42.307,
+     "gnu_ms": 111.7,
+     "gnu_reps": 3,
+     "distintas_bloque": 0,
+     "distintas_gnu_aqui": 0
+    },
+    {
+     "l": "grep -c ab t",
+     "bloque_ms": 6.239,
+     "bloque_mediana30_ms": 6.58,
+     "bloque_1hilo_ms": 108.228,
+     "gnu_ms": 105.4,
+     "gnu_reps": 3,
+     "distintas_bloque": 0,
+     "distintas_gnu_aqui": 0
+    },
+    {
+     "l": "md5sum t",
+     "bloque_ms": 13.313,
+     "bloque_mediana30_ms": 14.052,
+     "bloque_1hilo_ms": 307.907,
+     "gnu_ms": 119.8,
+     "gnu_reps": 3,
+     "distintas_bloque": 0,
+     "distintas_gnu_aqui": 0
+    },
+    {
+     "l": "sort t | md5sum",
+     "bloque_ms": 39.109,
+     "bloque_mediana30_ms": 39.869,
+     "bloque_1hilo_ms": 716.148,
+     "gnu_ms": 366.1,
+     "gnu_reps": 3,
+     "distintas_bloque": 0,
+     "distintas_gnu_aqui": 0
+    },
+    {
+     "l": "awk '{c[$1]++} END {for (k in c) print c[k], k}' t | sort -rn | head -n 5",
+     "bloque_ms": 17.564,
+     "bloque_mediana30_ms": 18.052,
+     "bloque_1hilo_ms": 299.918,
+     "gnu_ms": 371.0,
+     "gnu_reps": 3,
+     "distintas_bloque": 0,
+     "distintas_gnu_aqui": 0
+    }
+   ]
+  },
+  "8192x5000": {
+   "n": 8192,
+   "bytes": 5000,
+   "hilos": 32,
+   "fecha": "2026-12-22",
+   "res": [
+    {
+     "l": "wc -l t",
+     "bloque_ms": 0.989,
+     "bloque_mediana30_ms": 1.06,
+     "bloque_1hilo_ms": 7.001,
+     "gnu_ms": 3393.0,
+     "gnu_reps": 1,
+     "distintas_bloque": 0,
+     "distintas_gnu_aqui": 0
+    },
+    {
+     "l": "grep -c ab t",
+     "bloque_ms": 1.47,
+     "bloque_mediana30_ms": 1.566,
+     "bloque_1hilo_ms": 17.756,
+     "gnu_ms": 2953.0,
+     "gnu_reps": 1,
+     "distintas_bloque": 0,
+     "distintas_gnu_aqui": 0
+    },
+    {
+     "l": "md5sum t",
+     "bloque_ms": 2.654,
+     "bloque_mediana30_ms": 2.75,
+     "bloque_1hilo_ms": 50.968,
+     "gnu_ms": 3353.3,
+     "gnu_reps": 1,
+     "distintas_bloque": 0,
+     "distintas_gnu_aqui": 0
+    },
+    {
+     "l": "sort t | md5sum",
+     "bloque_ms": 4.282,
+     "bloque_mediana30_ms": 4.475,
+     "bloque_1hilo_ms": 87.201,
+     "gnu_ms": 6919.1,
+     "gnu_reps": 1,
+     "distintas_bloque": 0,
+     "distintas_gnu_aqui": 0
+    },
+    {
+     "l": "awk '{c[$1]++} END {for (k in c) print c[k], k}' t | sort -rn | head -n 5",
+     "bloque_ms": 5.374,
+     "bloque_mediana30_ms": 5.582,
+     "bloque_1hilo_ms": 92.518,
+     "gnu_ms": 7521.0,
+     "gnu_reps": 1,
+     "distintas_bloque": 0,
+     "distintas_gnu_aqui": 0
+    }
+   ]
+  },
+  "32768x2000": {
+   "n": 32768,
+   "bytes": 2000,
+   "hilos": 32,
+   "fecha": "2026-12-22",
+   "res": [
+    {
+     "l": "wc -l t",
+     "bloque_ms": 1.58,
+     "bloque_mediana30_ms": 1.65,
+     "bloque_1hilo_ms": 11.431,
+     "gnu_ms": 13923.8,
+     "gnu_reps": 1,
+     "distintas_bloque": 0,
+     "distintas_gnu_aqui": 0
+    },
+    {
+     "l": "grep -c ab t",
+     "bloque_ms": 2.059,
+     "bloque_mediana30_ms": 2.162,
+     "bloque_1hilo_ms": 28.644,
+     "gnu_ms": null,
+     "gnu_reps": 0,
+     "distintas_bloque": 0,
+     "distintas_gnu_aqui": null
+    },
+    {
+     "l": "md5sum t",
+     "bloque_ms": 4.12,
+     "bloque_mediana30_ms": 4.245,
+     "bloque_1hilo_ms": 84.532,
+     "gnu_ms": null,
+     "gnu_reps": 0,
+     "distintas_bloque": 0,
+     "distintas_gnu_aqui": null
+    },
+    {
+     "l": "sort t | md5sum",
+     "bloque_ms": 6.412,
+     "bloque_mediana30_ms": 6.728,
+     "bloque_1hilo_ms": 136.837,
+     "gnu_ms": null,
+     "gnu_reps": 0,
+     "distintas_bloque": 0,
+     "distintas_gnu_aqui": null
+    },
+    {
+     "l": "awk '{c[$1]++} END {for (k in c) print c[k], k}' t | sort -rn | head -n 5",
+     "bloque_ms": 7.706,
+     "bloque_mediana30_ms": 7.758,
+     "bloque_1hilo_ms": 133.616,
+     "gnu_ms": null,
+     "gnu_reps": 0,
+     "distintas_bloque": 0,
+     "distintas_gnu_aqui": null
+    }
+   ]
+  }
+ },
+ "gpu": {
+  "equipo": "RTX 3070, navegador de la app de Claude (Chromium 156, Windows, D3D12)",
+  "reps": 10,
+  "fecha": "2026-12-22",
+  "nota": "captura: medir.html (total, y lo que no es esperar a la GPU); salidas comparadas, 0 distintas. terminal: perfil.html?pantalla=gpu (total, y la espera a la GPU); no compara salidas.",
+  "res": {
+   "256x1000000": [
+    {
+     "l": "wc -l t",
+     "captura_ms": 2.1,
+     "captura_anfitrion_ms": 0.4,
+     "distintas": 0,
+     "terminal_ms": 2.4,
+     "terminal_espera_gpu_ms": 1.7
+    },
+    {
+     "l": "grep -c ab t",
+     "captura_ms": 19.4,
+     "captura_anfitrion_ms": 0.3,
+     "distintas": 0,
+     "terminal_ms": 19.8,
+     "terminal_espera_gpu_ms": 19
+    },
+    {
+     "l": "md5sum t",
+     "captura_ms": 15.6,
+     "captura_anfitrion_ms": 0.4,
+     "distintas": 0,
+     "terminal_ms": 16.3,
+     "terminal_espera_gpu_ms": 15.6
+    },
+    {
+     "l": "sort t | md5sum",
+     "captura_ms": 48.5,
+     "captura_anfitrion_ms": 0.5,
+     "distintas": 0,
+     "terminal_ms": 48.7,
+     "terminal_espera_gpu_ms": 47.6
+    },
+    {
+     "l": "awk '{c[$1]++} END {for (k in c) print c[k], k}' t | sort -rn | head -n 5",
+     "captura_ms": 77.4,
+     "captura_anfitrion_ms": 1.5,
+     "distintas": 0,
+     "terminal_ms": 77.2,
+     "terminal_espera_gpu_ms": 76.4
+    }
+   ],
+   "2048x20000": [
+    {
+     "l": "wc -l t",
+     "captura_ms": 1.8,
+     "captura_anfitrion_ms": 1.0,
+     "distintas": 0,
+     "terminal_ms": 2.2,
+     "terminal_espera_gpu_ms": 0.8
+    },
+    {
+     "l": "grep -c ab t",
+     "captura_ms": 5,
+     "captura_anfitrion_ms": 0.9,
+     "distintas": 0,
+     "terminal_ms": 5.3,
+     "terminal_espera_gpu_ms": 4.1
+    },
+    {
+     "l": "md5sum t",
+     "captura_ms": 1.8,
+     "captura_anfitrion_ms": 1.0,
+     "distintas": 0,
+     "terminal_ms": 1.9,
+     "terminal_espera_gpu_ms": 0.9
+    },
+    {
+     "l": "sort t | md5sum",
+     "captura_ms": 4.2,
+     "captura_anfitrion_ms": 1.4,
+     "distintas": 0,
+     "terminal_ms": 4.9,
+     "terminal_espera_gpu_ms": 3.2
+    },
+    {
+     "l": "awk '{c[$1]++} END {for (k in c) print c[k], k}' t | sort -rn | head -n 5",
+     "captura_ms": 16.3,
+     "captura_anfitrion_ms": 2.1,
+     "distintas": 0,
+     "terminal_ms": 16,
+     "terminal_espera_gpu_ms": 14.4
+    }
+   ],
+   "8192x5000": [
+    {
+     "l": "wc -l t",
+     "captura_ms": 5.7,
+     "captura_anfitrion_ms": 4.2,
+     "distintas": 0,
+     "terminal_ms": 5.5,
+     "terminal_espera_gpu_ms": 2
+    },
+    {
+     "l": "grep -c ab t",
+     "captura_ms": 12,
+     "captura_anfitrion_ms": 4.7,
+     "distintas": 0,
+     "terminal_ms": 11.3,
+     "terminal_espera_gpu_ms": 8
+    },
+    {
+     "l": "md5sum t",
+     "captura_ms": 4.7,
+     "captura_anfitrion_ms": 3.6,
+     "distintas": 0,
+     "terminal_ms": 5.7,
+     "terminal_espera_gpu_ms": 1.4
+    },
+    {
+     "l": "sort t | md5sum",
+     "captura_ms": 11.1,
+     "captura_anfitrion_ms": 7.3,
+     "distintas": 0,
+     "terminal_ms": 8.4,
+     "terminal_espera_gpu_ms": 4.6
+    },
+    {
+     "l": "awk '{c[$1]++} END {for (k in c) print c[k], k}' t | sort -rn | head -n 5",
+     "captura_ms": 30,
+     "captura_anfitrion_ms": 7.7,
+     "distintas": 0,
+     "terminal_ms": 31.3,
+     "terminal_espera_gpu_ms": 24.1
+    }
+   ],
+   "32768x2000": [
+    {
+     "l": "wc -l t",
+     "captura_ms": 22.3,
+     "captura_anfitrion_ms": 17.6,
+     "distintas": 0,
+     "terminal_ms": 17.8,
+     "terminal_espera_gpu_ms": 5.8
+    },
+    {
+     "l": "grep -c ab t",
+     "captura_ms": 40.4,
+     "captura_anfitrion_ms": 15.8,
+     "distintas": 0,
+     "terminal_ms": 39.3,
+     "terminal_espera_gpu_ms": 25.5
+    },
+    {
+     "l": "md5sum t",
+     "captura_ms": 16.6,
+     "captura_anfitrion_ms": 14.3,
+     "distintas": 0,
+     "terminal_ms": 17,
+     "terminal_espera_gpu_ms": 3.8
+    },
+    {
+     "l": "sort t | md5sum",
+     "captura_ms": 29.5,
+     "captura_anfitrion_ms": 19.7,
+     "distintas": 0,
+     "terminal_ms": 30,
+     "terminal_espera_gpu_ms": 12.6
+    },
+    {
+     "l": "awk '{c[$1]++} END {for (k in c) print c[k], k}' t | sort -rn | head -n 5",
+     "captura_ms": 95.5,
+     "captura_anfitrion_ms": 30.2,
+     "distintas": 0,
+     "terminal_ms": 93.9,
+     "terminal_espera_gpu_ms": 69.9
+    }
+   ]
+  }
+ }
+}

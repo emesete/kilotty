@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Órdenes nativas: GPU contra PC</title>
+<style>
+  body { margin: 16px; background: #0d1117; color: #c9d1d9; font: 13px/1.5 ui-monospace, Consolas, monospace; }
+  table { border-collapse: collapse; } td, th { padding: 2px 12px; text-align: right; } td:last-child, th:last-child { text-align: left; }
+  th { color: #7d8590; font-weight: normal; } .mal { color: #ff7b72; } .bien { color: #3fb950; } b { color: #f0c674; }
+</style>
+</head>
+<body>
+<div id="out">Preparando…</div>
+<script type="module">
+// Cada línea de medir.txt en n sesiones a la vez, cada una con su fichero t (datos.js); la mejor de 3.
+// Compara la salida de cada sesión con la del PC (medidas-pc.json, de medir.py: una entrada por n y bytes)
+// y su tiempo. cpuMs: el tiempo de la línea menos la espera a la GPU (lo que trabaja la CPU).
+//   medir.html?n=256&bytes=1000000[&solo=sed,awk][&reps=3]     resultado en window.medida
+// Todo de una vez (PC, GPU y medidas.json): python3 nativo/medir_todo.py
+import { Nativo } from './shell.js';
+import { texto } from './datos.js';
+const q = new URLSearchParams(location.search);
+const n = Number(q.get('n') ?? 256), bytes = Number(q.get('bytes') ?? 1e6), reps = Number(q.get('reps') ?? 3);
+const out = document.getElementById('out');
+const R = (window.medida = { listo: false, n, bytes, res: [] });
+const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+async function main() {
+  const solo = (q.get('solo') ?? '').split(',').filter(Boolean);   // solo las líneas que empiezan así
+  const lineas = (await (await fetch('medir.txt?' + Date.now())).text()).split('\n').filter((l) => l.trim() && !l.startsWith('#'))
+    .filter((l) => !solo.length || solo.some((x) => l.startsWith(x)));
+  let pc = null;
+  try { const P = await (await fetch('medidas-pc.json?' + Date.now())).json(); pc = P.configs?.[`${n}x${bytes}`] ?? null; } catch {}
+  const nat = await Nativo.crear({ n });
+  for (const s of nat.sesiones) s.tty = false;
+  await nat.subir('t', (id) => texto(id, bytes));
+  if (lineas.some((l) => l.includes('t.gz'))) {   // t.gz: t comprimido (con CompressionStream; el PC, con gzip de Python)
+    const gz = new Map();
+    for (const ses of nat.sesiones) gz.set(ses.id, new Uint8Array(await new Response(new Blob([texto(ses.id, bytes)]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer()));
+    await nat.subir('t.gz', (id) => gz.get(id));
+  }
+  await nat.m.lentos;   // los núcleos de awk acaban de compilarse (una vez al cargar la página, en segundo plano)
+  out.textContent = `${n} sesiones con ${bytes} bytes cada una en la GPU; midiendo…`;
+  for (const l of lineas) {
+    let mejor = Infinity, cpu = null, salidas = null;
+    for (let rep = 0; rep < reps; rep++) {
+      for (const s of nat.sesiones) { s.captura = { out: [], err: '' }; }
+      const t0 = performance.now();
+      await nat.ejecutar(l);
+      const ms = performance.now() - t0;
+      if (ms < mejor) { mejor = ms; cpu = Math.max(0, ms - nat.ultima.gpuMs); }
+      salidas = nat.sesiones.map((s) => String.fromCharCode(...s.captura.out.flatMap((b) => [...b])) + s.captura.err);
+    }
+    const p = pc?.res.find((r) => r.l === l);
+    const malas = p ? salidas.filter((x, i) => x.slice(0, 4000) !== p.out[i]).length : null;
+    const malaUna = p ? salidas.findIndex((x, i) => x.slice(0, 4000) !== p.out[i]) : -1;
+    R.res.push({ l, ms: mejor, cpuMs: cpu, pcMs: p?.ms ?? null, malas, ejemplo: malaUna >= 0 ? { s: malaUna, gpu: salidas[malaUna].slice(0, 300), pc: p.out[malaUna].slice(0, 300) } : null });
+    pintar();
+  }
+  R.listo = true;
+  pintar();
+}
+function pintar() {
+  let h = `<p>${n} sesiones a la vez, cada una con su fichero de ${(bytes / 1e6).toFixed(3)} MB; la mejor de ${reps}. PC: todos los núcleos (xargs -P).</p>`
+    + '<table><tr><th>GPU</th><th>CPU</th><th>PC</th><th>veces</th><th>salidas</th><th>línea</th></tr>';
+  for (const r of R.res) {
+    h += `<tr><td>${r.ms.toFixed(1)} ms</td><td>${r.cpuMs.toFixed(1)} ms</td><td>${r.pcMs ? r.pcMs.toFixed(1) + ' ms' : '-'}</td><td><b>${r.pcMs ? '×' + (r.pcMs / r.ms).toFixed(1) : ''}</b></td>`
+      + `<td class="${r.malas ? 'mal' : 'bien'}">${r.malas === null ? '?' : r.malas ? r.malas + ' distintas' : 'iguales'}</td><td>${esc(r.l)}</td></tr>`;
+  }
+  out.innerHTML = h + '</table>' + (R.listo ? '<p>Hecho.</p>' : '');
+}
+main().catch((e) => { out.textContent = 'Error: ' + e.message; R.error = e.message; console.error(e); });
+</script>
+</body>
+</html>

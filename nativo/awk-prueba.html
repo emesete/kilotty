@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>awk con variables entre líneas</title></head>
+<body><pre id="out">Preparando…</pre>
+<script type="module">
+// awk con variables que pasan de una línea a otra: la GPU contra el intérprete del anfitrión, en todas las
+// sesiones, y cuánto tarda. awk-prueba.html?n=256&bytes=70000[&reps=2][&solo=3][&sinref] → window.awk
+// La referencia es el awk del anfitrión (awk --sandbox no va a la GPU), en `ref` sesiones
+import { Nativo } from './shell.js';
+import { texto } from './datos.js';
+const q = new URLSearchParams(location.search), num = (k, d) => Number(q.get(k) ?? d), out = document.getElementById('out');
+const n = num('n', 256), bytes = num('bytes', 70000), reps = num('reps', 2), ref = Math.min(n, num('ref', 24));
+const R = (window.awk = { listo: false, n, bytes, res: [] });
+const P = [
+  '{n += 1; s = s $1} END {print n, length(s)}',
+  '{s = s $1} END {print s}',
+  '{s = s substr($0, 1, 3) "-"; t = $2 t} END {print length(s), length(t), substr(s, 100, 60), substr(t, 1, 50)}',
+  '{p = p + length($0) % 7; print p}',
+  '{print NR, a; a = $1} END {print a}',
+  'length($0) > m {m = length($0); l = $0} END {print m, l}',
+  '{if ($1 == a) c++; else {if (a > "m") print a, c; a = $1; c = 1}} END {print a, c}',
+  '{x = x * 3 + NF; x = x % 1009; y = y toupper($NF); if (length(y) > 90) {print y; y = ""}} END {print x, y}',
+  '{l = $0; s = s l "\\n"} END {printf "%s", s}',
+  '{a = s; s = s $1; if (NR % 7 == 0) {b = a "<" $2 ">"; a = a "x"; s = s a} if (length(s) > 300) {print s, a, b; s = substr(s, 5, 40)}} END {print s, a, b}',
+  '{t = $NF " " t; u = u $1; v = v "," NF; w = NR w} END {print t; print u; print v; print w}',
+  '{q = $1 $2; r = $2 $3; z = q "-" r; s = s z; if (NR % 50 == 0) {printf "%s|%d\\n", s, NR; s = ""}} END {print z}',
+  '{s = "(" s ")"; if (length(s) > 60) {print s; s = $1}} END {print s}',
+];
+const solo = q.has('solo') ? [num('solo')] : P.map((_, i) => i);
+try {
+  const N = window.N = await Nativo.crear({ n });
+  for (const s of N.sesiones) s.tty = false;
+  await N.subir('t', (id) => texto(id, bytes));
+  await N.m.listos; await N.m.lentos;
+  const D = new TextDecoder('latin1'), t0 = performance.now();
+  for (const k of solo) {
+    if (performance.now() - t0 > num('segundos', 45) * 1000) { R.sinTiempo = true; break; }
+    const l = `awk '${P[k]}' t`;
+    let ms = Infinity, u;
+    N.prof = {};
+    for (let i = 0; i < reps; i++) {
+      for (const s of N.sesiones) s.captura = { out: [], err: '' };
+      u = await N.ejecutar(l);
+      ms = Math.min(ms, u.ms);
+    }
+    const viajes = (N.prof.viajes ?? 0) / reps; N.prof = null;
+    const errs = N.sesiones.filter((s) => s.captura.err);
+    let mal = 0, ej = null;
+    if (!q.has('sinref')) {
+      const S = Array.from({ length: ref }, (_, j) => N.sesiones[Math.floor(j * n / ref)]), sal = S.map((s) => s.captura.out.map((b) => D.decode(b)).join(''));
+      for (const s of S) s.captura = { out: [], err: '' };
+      await N.ejecutar(l.replace('awk', 'awk --sandbox'), { sesiones: S });   // con esa opción, siempre el anfitrión
+      S.forEach((s, j) => { const e = s.captura.out.map((b) => D.decode(b)).join('') + s.captura.err; if (e !== sal[j]) { mal++; ej ??= [s.id, sal[j].slice(0, 80), e.slice(0, 80), sal[j].length, e.length]; } });
+    }
+    R.res.push({ l, ms, rondas: u.rondas, viajes, mal, ej, errs: errs.length, err: errs[0]?.captura.err });
+    out.textContent = R.res.map((r) => `${r.ms.toFixed(0).padStart(6)} ms  ${r.rondas} rondas  ${r.viajes} viajes  ${r.mal} mal  ${r.errs} con error  ${r.l}  ${r.ej ? JSON.stringify(r.ej) : ''}${r.err ?? ''}`).join('\n');
+  }
+} catch (e) { R.error = String(e?.stack ?? e); }
+R.listo = true;
+out.textContent += '\nHecho. ' + (R.error ?? '');
+</script></body></html>

@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>El reparto de la memoria</title></head>
+<body><pre id="out">Preparando…</pre>
+<script type="module">
+// Las líneas de medir.txt con otro reparto de la memoria: tiempo (la mejor de reps), rondas y la huella de las
+// salidas (para comparar repartos entre sí). reparto-prueba.html?n=8192&bytes=40000&monton=0.3&tubo=0.45 → window.reparto
+// Sin monton ni tubo, el reparto de siempre (motor.js). &solo=, &sin=a,b: por cómo empieza la línea; &segundos=: tope
+import { Nativo } from './shell.js';
+import { texto } from './datos.js';
+const q = new URLSearchParams(location.search), num = (k, d) => (q.has(k) ? Number(q.get(k)) : d);
+const n = num('n', 8192), bytes = num('bytes', 5000), reps = num('reps', 3), tope = num('segundos', 40);
+const R = (window.reparto = { listo: false, n, bytes, res: [] });
+const huella = async (xs) => { const h = new Uint8Array(await crypto.subtle.digest('SHA-1', new TextEncoder().encode(xs.join('\x00')))); return [...h.subarray(0, 6)].map((x) => x.toString(16).padStart(2, '0')).join(''); };
+try {
+  const L = (await (await fetch('medir.txt')).text()).split('\n').filter((l) => l.trim() && !l.startsWith('#') && !l.includes('t.gz') && !(q.get('sin') ?? '').split(',').some((x) => x && l.startsWith(x)) && (!q.get('solo') || l.startsWith(q.get('solo'))));
+  const N = window.N = await Nativo.crear({ n, montonFrac: num('monton', undefined), tuboFrac: num('tubo', undefined) });
+  R.monton = N.m.monton.total >> 20;
+  for (const s of N.sesiones) s.tty = false;
+  await N.subir('t', (id) => texto(id, bytes));
+  await N.m.lentos; await N.m.nat;
+  const t0 = performance.now();
+  for (const l of L) {
+    if (performance.now() - t0 > tope * 1000) { R.sinTiempo = L.length - R.res.length; break; }
+    let ms = Infinity, rondas = 0;
+    for (let k = 0; k < reps; k++) {
+      for (const s of N.sesiones) s.captura = { out: [], err: '' };
+      const u = await N.ejecutar(l);
+      if (u.ms < ms) { ms = u.ms; rondas = u.rondas; }
+    }
+    const errs = N.sesiones.filter((s) => s.captura.err);
+    R.res.push({ l, ms, rondas, h: await huella(N.sesiones.map((s) => s.captura.out.map((b) => new TextDecoder('latin1').decode(b)).join('') + s.captura.err)), errs: errs.length, err: errs[0]?.captura.err });
+    document.getElementById('out').textContent = R.res.map((r) => `${r.ms.toFixed(1).padStart(8)} ms ${String(r.rondas).padStart(3)} ${r.h} ${r.errs} ${r.l}`).join('\n');
+  }
+} catch (e) { R.error = String(e?.stack ?? e); }
+R.listo = true;
+try { localStorage.setItem('rep_' + location.search, JSON.stringify(R)); } catch {}
+document.getElementById('out').textContent += '\nHecho. ' + (R.error ?? '');
+</script></body></html>

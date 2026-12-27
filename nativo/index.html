@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Kilotty</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #000; color: #c9d1d9; overflow: hidden; }
+  body { display: flex; font: 13px/1.4 system-ui, "Segoe UI", sans-serif; }
+  button, select, input { font: inherit; color: #c9d1d9; background: #21262d; border: 1px solid #30363d; border-radius: 6px; padding: 4px 10px; }
+  button, select { cursor: pointer; }
+  button:hover:not(:disabled), select:hover { background: #30363d; }
+  button:disabled { opacity: .5; cursor: default; }
+  button:focus-visible, select:focus-visible, a:focus-visible, summary:focus-visible, #asa:focus-visible, #panel input:focus-visible { outline: 2px solid #58a6ff; outline-offset: 1px; }
+  a { color: #58a6ff; }
+  [hidden] { display: none !important; }
+
+  /* el panel: el sistema, a quién se escribe, la orden, qué está pasando y los ficheros. Plegado, una tira */
+  #panel { flex: none; width: clamp(280px, 11vw, 420px); box-sizing: border-box; overflow: hidden auto; padding: 12px 14px; background: #0d1117; color: #8b949e; scrollbar-width: thin; scrollbar-color: #30363d transparent; }
+  /* arriba, el sistema: lo que hay (sesiones y memoria) manda sobre lo demás. Plegado, en una línea */
+  #plegar { float: right; margin: -4px -4px 0 6px; }
+  #gpu { margin-top: 10px; color: #e6edf3; min-height: 1.3em; overflow-wrap: anywhere; }
+  #cuantas { display: block; width: 100%; margin: 10px 0 12px; }
+  #sistema[open] #sisres { visibility: hidden; }
+  .icono { display: grid; place-items: center; width: 30px; height: 30px; padding: 0; background: none; border-color: transparent; color: #8b949e; }
+  .icono svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  #asa { flex: none; width: 5px; margin: 0; background: #21262d; cursor: ew-resize; touch-action: none; border: 0; }
+  #asa:hover { background: #58a6ff; }
+  #tira { flex: none; width: 46px; box-sizing: border-box; padding: 10px 0; display: flex; flex-direction: column; align-items: center; gap: 12px; background: #0d1117; border-right: 1px solid #21262d; color: #8b949e; font-size: 12px; }
+  #tquien { color: #e6edf3; font-weight: 600; font-variant-numeric: tabular-nums; }
+  #tfallos { padding: 3px 7px; font-size: 12px; }
+  #tfallos, .ficha.mal { color: #ffb4ab; background: #3d1d1d; border-color: #6e2b28; }
+  #tfallos:hover, .ficha.mal:hover { background: #552322; }
+
+  #panel details, #marcha, #orden, #busca { border-top: 1px solid #21262d; padding: 10px 0 12px; }
+  .titulo { display: flex; justify-content: space-between; align-items: center; color: #e6edf3; font-weight: 600; }
+  /* la línea del prompt, también aquí. Con el borde azul, lo que se teclea va a ella */
+  #caja { margin-top: 8px; padding: 7px 10px; min-height: 58px; max-height: 40vh; box-sizing: border-box; overflow: hidden auto; scrollbar-width: thin; scrollbar-color: #30363d transparent; background: #010409; color: #e6edf3; border: 1px solid #30363d; border-radius: 6px; font: 13px/1.5 ui-monospace, Consolas, monospace; cursor: text; }
+  body:has(#teclado:focus) #caja { border-color: #58a6ff; }
+  #linea { white-space: pre-wrap; overflow-wrap: anywhere; }
+  #opciones { margin-top: 6px; color: #8b949e; font-size: 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  #opciones:empty { display: none; }
+  #panel #sistema { border-top: 0; padding-top: 0; }
+  #panel summary { display: flex; gap: 8px; justify-content: space-between; align-items: baseline; list-style: none; cursor: pointer; color: #e6edf3; font-weight: 600; border-radius: 4px; }
+  #panel summary::-webkit-details-marker { display: none; }
+  #panel summary span:last-child { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #8b949e; font-weight: 400; font-size: 12px; }
+  #panel summary span:first-child { flex: none; }
+  #sitiomapa { margin-top: 10px; }
+  #mapa { position: relative; overflow: hidden; }
+  #mapa canvas { display: block; width: 100%; height: 100%; cursor: crosshair; touch-action: none; }
+  #mapa .vista { position: absolute; left: 0; top: 0; box-sizing: border-box; border: 1.5px solid #e6edf3; border-radius: 2px; pointer-events: none; }
+  .fichas { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .ficha { padding: 3px 9px; font-size: 12px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ficha.on { background: #132a4a; border-color: #58a6ff; color: #cfe3ff; }
+  .ficha.mal.on { background: #6e2b28; border-color: #ff7b72; color: #fff; }
+  #acciones { margin-top: 4px; min-height: 25px; gap: 2px 10px; }
+  .ficha.accion { background: none; border-color: transparent; color: #58a6ff; padding: 3px 4px; }
+  .ficha.accion { text-decoration: none; }
+  .ficha.accion:hover { text-decoration: underline; }
+  #panel input { box-sizing: border-box; background: #010409; color: #e6edf3; }
+  #panel input::placeholder { color: #7d8590; }
+  #cual, #buscar { width: 100%; margin-top: 10px; }
+  #hallado { margin-top: 6px; color: #f0b429; font-variant-numeric: tabular-nums; }
+  #hallado:empty, #baccion:empty { display: none; }
+  #baccion { margin-top: 2px; gap: 2px 10px; }
+  .nombre { width: 150px; padding: 2px 8px; font-size: 12px; }
+  #cualmal { color: #ffb4ab; font-size: 12px; margin-top: 4px; }
+  #cualmal:empty { display: none; }
+
+  #marcha { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; min-height: 44px; box-sizing: border-box; }
+  #estado { font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+  #estado:empty::before { content: 'Nothing running'; }
+  #parar { visibility: hidden; padding: 2px 9px; font-size: 12px; }
+  body.corriendo #parar { visibility: visible; }
+  .medidor { height: 4px; border-radius: 2px; background: #21262d; overflow: hidden; }
+  .medidor div { height: 100%; width: 0; background: #58a6ff; }
+  .medidor.lleno div { background: #f0883e; }
+  #marcha .medidor { grid-column: 1 / -1; visibility: hidden; }
+  body.corriendo #marcha .medidor { visibility: visible; }
+  .fila { display: flex; justify-content: space-between; gap: 8px; margin: 8px 0 5px; font-variant-numeric: tabular-nums; }
+  #guardado { margin: 8px 0 0; }
+
+  main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  /* con el panel plegado, lo que se escribe, en grande sobre el muro: de lejos el prompt no se lee */
+  #lineat { position: absolute; z-index: 3; left: 50%; top: 14px; transform: translateX(-50%); max-width: calc(100% - 28px); box-sizing: border-box; padding: 8px 14px; background: #010409f2; color: #e6edf3; border: 1px solid #30363d; border-radius: 8px; box-shadow: 0 6px 20px #000a; font: clamp(15px, 0.65vw, 24px)/1.4 ui-monospace, Consolas, monospace; cursor: text; }
+  #aquien { font: 12px/1.4 system-ui, "Segoe UI", sans-serif; color: #58a6ff; }
+  #aquien:empty { display: none; }
+  #eco { white-space: pre; overflow: hidden; }
+  #eco.vacio, #linea.vacio { color: #9aa4af; text-overflow: ellipsis; }
+  #eco i, #linea i { font-style: normal; background: #8c99a6; color: #010409; }
+  #debajot { margin-top: 6px; color: #8b949e; font-size: 13px; white-space: pre; overflow: hidden; }
+  #debajot:empty { display: none; }
+  #centro { flex: 1; min-height: 0; position: relative; }
+  #wallgpu { position: absolute; inset: 0; width: 100%; height: 100%; cursor: pointer; touch-action: none; }
+  body.dentro #wallgpu { cursor: text; }
+  /* el teclado: un cuadro que no se ve; lo que se escribe sale en el prompt (linea.js) */
+  #teclado { position: absolute; left: 0; bottom: 0; width: 1px; height: 1px; opacity: 0; border: 0; padding: 0; resize: none; pointer-events: none; }
+  #globo { position: absolute; z-index: 4; pointer-events: none; padding: 3px 8px; background: #161b22f0; border: 1px solid #30363d; border-radius: 6px; font-size: 12px; color: #e6edf3; white-space: nowrap; }
+  #tarjeta { position: absolute; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 3; width: min(620px, calc(100% - 32px)); box-sizing: border-box; padding: 14px 16px; background: #161b22f5; border: 1px solid #30363d; border-radius: 10px; box-shadow: 0 8px 30px #000c; }
+  #tarjeta h2 { margin: 0 28px 2px 0; font-size: 15px; color: #e6edf3; }
+  #tarjeta p { margin: 0 0 10px; color: #8b949e; }
+  #tarjeta .x { position: absolute; right: 8px; top: 8px; background: none; border: 0; color: #8b949e; font-size: 16px; padding: 2px 8px; }
+  #pruebas { display: grid; gap: 6px; }
+  #pruebas button { display: flex; gap: 12px; justify-content: space-between; align-items: baseline; text-align: left; }
+  #pruebas code { font: 12px ui-monospace, Consolas, monospace; color: #7ee787; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #pruebas span { flex: none; }
+  #aviso { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; padding: 8px 12px; background: #3d1d1d; color: #ffb4ab; white-space: pre-wrap; }
+  #aviso button { background: none; border: 0; color: inherit; padding: 0 6px; }
+
+  dialog { background: #161b22; color: #c9d1d9; border: 1px solid #30363d; border-radius: 10px; font: inherit; max-width: 560px; padding: 18px 20px; }
+  dialog::backdrop { background: #0009; }
+  dialog h2 { margin: 0 0 8px; font-size: 16px; color: #e6edf3; }
+  dialog p { margin: 0 0 12px; }
+  dialog .principal { background: #238636; border-color: #2ea043; color: #fff; }
+  dialog .principal:hover { background: #2ea043; }
+  #dlgayuda dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; margin: 0 0 14px; }
+  #dlgayuda dt { color: #e6edf3; } #dlgayuda dd { margin: 0; color: #8b949e; }
+  #dlgayuda h3 { margin: 0 0 4px; font-size: 13px; color: #e6edf3; }
+  #soltar { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; background: #0d1117cc; color: #e6edf3; font-size: 20px; border: 3px dashed #58a6ff; pointer-events: none; z-index: 20; }
+  body.soltando #soltar { display: flex; }
+</style>
+</head>
+<body>
+<aside id="panel" aria-label="Control panel">
+  <button id="plegar" class="icono" title="Hide the panel (F9)" aria-label="Hide the panel"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M16 9l-3 3 3 3"/></svg></button>
+  <details id="sistema" open>
+    <summary><span>System</span><span id="sisres"></span></summary>
+    <div id="gpu"></div>
+    <div class="fila pc" hidden title="Used by all programs"><span>GPU memory</span><span id="gmem"></span></div>
+    <div class="medidor pc" hidden><div id="gmembar"></div></div>
+    <div class="fila" title="What this page reserves. If it does not all fit on the card, the operating system keeps a part in the PC memory"><span>Reserved by this page</span><span id="gmemsis"></span></div>
+    <div class="fila pc" hidden><span>GPU usage</span><span id="guso" title="By all programs"></span></div>
+    <select id="cuantas" title="How many sessions there are. Each number keeps its own files" aria-label="Number of sessions"></select>
+    <div class="fila"><span>File memory</span><span id="memoria"></span></div>
+    <div class="medidor" id="memmed"><div id="membar"></div></div>
+    <p id="guardado"></p>
+    <div class="fichas">
+      <button class="ficha" id="bayuda">Help</button>
+      <button class="ficha nec" id="decero" disabled>Start over</button>
+    </div>
+  </details>
+  <details id="elegidas" open>
+    <summary><span id="quien">Sessions</span><span id="bajo"></span></summary>
+    <div id="sitiomapa"><div id="mapa" title="Click to enter a session; drag to choose a group; hold Ctrl to add or remove"></div></div>
+    <div id="grupos" class="fichas"></div>
+    <div id="acciones" class="fichas"></div>
+    <input id="cual" placeholder="Choose: 7 · 0-15, 40 · a group" autocomplete="off" spellcheck="false" aria-label="Choose sessions by number or by group" aria-describedby="cualmal">
+    <div id="cualmal" role="alert"></div>
+  </details>
+  <div id="busca">
+    <div class="titulo"><label for="buscar">Search the screens</label></div>
+    <input id="buscar" class="nec" type="text" placeholder="Some text" autocomplete="off" spellcheck="false" disabled title="In what the commands have written in every session, history included (Ctrl + Shift + F)">
+    <div id="hallado" role="status"></div>
+    <div id="baccion" class="fichas"></div>
+  </div>
+  <div id="orden">
+    <div class="titulo"><span>Command</span><button class="ficha" id="lanzar" title="Enter" disabled>Run</button></div>
+    <div id="caja" aria-hidden="true"><div id="linea" class="vacio">Preparing the GPU…</div><div id="opciones"></div></div>
+  </div>
+  <div id="marcha"><span id="estado" role="status"></span><button id="parar" title="Ctrl + C">Stop</button><div class="medidor"><div id="avance"></div></div></div>
+  <details id="ficheros" open>
+    <summary><span>Files</span><span id="dequien"></span></summary>
+    <div class="fichas">
+      <button class="ficha nec" id="subir" title="You can also drop them on the window, folders included" disabled>Upload</button>
+      <button class="ficha nec" id="subirdir" disabled>Upload a folder</button>
+      <button class="ficha nec" id="bajar" title="The home folder of the chosen sessions, in a .tar.gz" disabled>Download</button>
+      <button class="ficha nec" id="ejemplo" title="A different access.log and sales.csv in each session, and commands to try" disabled>Sample data</button>
+    </div>
+  </details>
+  <input type="file" id="fsubir" multiple hidden><input type="file" id="fsubirdir" webkitdirectory hidden>
+</aside>
+<div id="asa" role="separator" aria-orientation="vertical" aria-label="Panel width" title="Drag to change the panel width. Double-click to reset it" tabindex="0"></div>
+<div id="tira" hidden>
+  <button id="abrir" class="icono" title="Show the panel (F9)" aria-label="Show the panel"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M13 9l3 3-3 3"/></svg></button>
+  <span id="tquien"></span>
+  <button id="tfallos" hidden title="Go to the next session with an error (F8)"></button>
+  <span id="tmarcha"></span>
+</div>
+<main>
+<div id="aviso" hidden role="alert"><span id="avisot"></span><button id="avisox" aria-label="Close the notice">✕</button></div>
+<div id="centro">
+  <canvas id="wallgpu"></canvas>
+  <textarea id="teclado" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Terminal"></textarea>
+  <div id="lineat" hidden><div id="aquien"></div><div id="eco" class="vacio">Preparing the GPU…</div><div id="debajot"></div></div>
+  <div id="globo" hidden></div>
+  <div id="tarjeta" hidden>
+    <button class="x" id="tarjetax" aria-label="Close">✕</button>
+    <h2 id="tarjetat"></h2>
+    <p id="tarjetap"></p>
+    <div id="pruebas"></div>
+  </div>
+</div>
+</main>
+<div id="soltar">Drop files or folders here</div>
+
+<dialog id="dlg">
+  <p id="dlgtxt"></p>
+  <p><label>Name in each session: <input id="dlgnom" size="20"></label></p>
+  <button id="dlgtodas">The same in all</button> <button id="dlgreparto">One per session</button> <button id="dlgno">Cancel</button>
+</dialog>
+<dialog id="dlgcero">
+  <h2>Start over?</h2>
+  <p>This deletes the saved files, variables and history of these <b id="ceron"></b>. It cannot be undone.</p>
+  <button id="cerosi">Delete and start over</button> <button id="cerono" autofocus>Cancel</button>
+</dialog>
+<dialog id="dlggpu">
+  <h2 id="gput"></h2>
+  <p id="gpup"></p>
+  <button id="gpub" class="principal" autofocus>Restart</button>
+</dialog>
+<dialog id="dlgayuda">
+  <h2>How to use it</h2>
+  <p>Type a command and press Enter (no need to click anywhere first). It goes to the chosen sessions: at the start, all of them. Drag on the map to choose a group, or click a session to enter it; commands there are only for that one. The rest of the panel (files, download) also applies to the chosen sessions. <b>help</b> lists the commands; <b>man grep</b> shows the page of one.</p>
+  <h3>Keys</h3>
+  <dl>
+    <dt>Tab</dt><dd>completes commands and files</dd>
+    <dt>↑ ↓ · Ctrl + R</dt><dd>what you typed before · search it</dd>
+    <dt>Ctrl + C</dt><dd>stops what is running, or copies the selection</dd>
+    <dt>Ctrl + L</dt><dd>clears the screen</dd>
+    <dt>Ctrl + Shift + F</dt><dd>searches every screen for a text; F3 goes to the next session that has it</dd>
+    <dt>F8 · Shift + F8</dt><dd>next or previous session with an error</dd>
+    <dt>Esc</dt><dd>goes back to the wall and, there, to typing to all</dd>
+    <dt>F9</dt><dd>hides or shows the panel</dd>
+    <dt>Map</dt><dd>click to enter a session, drag to choose a group; hold Ctrl to add or remove</dd>
+    <dt>Wheel</dt><dd>zooms in and out; zooming out until you see them all leaves the session</dd>
+    <dt>Shift + wheel</dt><dd>inside a session, scrolls back (or Shift + PgUp and PgDn, or the bar on the right, which appears when there is more above)</dd>
+    <dt>Drag</dt><dd>moves the wall; inside a session, selects</dd>
+    <dt>Right click</dt><dd>copies the selection, or pastes</dd>
+  </dl>
+  <button id="ayudax" autofocus>Close</button>
+</dialog>
+<script type="module" src="pagina.js"></script>
+</body>
+</html>
