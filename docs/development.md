@@ -60,7 +60,7 @@ status. Error messages are only compared in `errores-prueba.html`.
 
 | Page (in `nativo/`) | What it checks | Result |
 |---|---|---|
-| `pruebas.html?n=2`, `?n=256` | Commands and scripts against GNU | 772 of 772 |
+| `pruebas.html?n=2`, `?n=256` | Commands and scripts against GNU | 817 of 817 |
 | `cobertura.html` | Everyday command lines against GNU | 207 of 207 |
 | `marcador.html?n=2` | The catalogue: 138 commands against GNU | 1515 of 1517 lines |
 | `errores-prueba.html?n=2`, `?n=64` | Redirected errors (`2>`, `2>&1`, `&>`) against GNU | 170 of 170 |

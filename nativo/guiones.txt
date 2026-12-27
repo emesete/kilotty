@@ -260,3 +260,96 @@ x=  echo "[$x]"
 t=$(printf 'a\n\n\n'); echo "[$t]"
 %%
 printf '#!/bin/bash\necho "soy $0 con $#: $*"\n' > g7.sh; ./g7.sh 2>/dev/null; echo $?; chmod +x g7.sh; ./g7.sh a b
+%%
+# listas y valores con espacios en declare, local, readonly y export (2026-12-27)
+declare -A c=(); echo ok
+%%
+declare -a c=(); echo ${#c[@]}
+%%
+declare c=(1 2 3); echo ${c[1]} ${#c[@]}
+%%
+declare -A c=([a]=1 [b]=2); echo ${c[b]} ${#c[@]}
+%%
+declare -A c=( ); c[x]=3; echo ${c[x]}
+%%
+declare -a c=(uno "dos tres" 'cuatro  cinco'); printf '<%s>\n' "${c[@]}"
+%%
+typeset -A c=([k]="a b"); echo "${c[k]}"
+%%
+f() { local c=(); c+=(x); echo ${#c[@]}; }; f
+%%
+f() { local c=(1 2); echo ${#c[@]}; }; c=(9 9 9); f; echo ${#c[@]}
+%%
+f() { local -a c=(1 2) d=(3); echo ${c[1]} ${d[0]}; }; f
+%%
+f() { local -A c=([a]=1); echo ${c[a]}; }; f; echo "[${c[a]}]"
+%%
+f() { local c=("$@"); printf '<%s>\n' "${c[@]}"; }; f "a b" c
+%%
+f() { local c=("${c[@]}" nuevo); echo ${c[@]}; }; c=(viejo); f; echo ${c[@]}
+%%
+readonly c=(1 2); echo ${c[1]}
+%%
+readonly c=(1 2); c=(3); echo no
+%%
+export c=(1 2); echo ${c[0]}
+%%
+declare c=(1 2); declare c+=(3); echo ${c[@]}
+%%
+declare -a c=([2]=x [5]=y z); echo ${!c[@]} ${c[@]}
+%%
+declare c=($(echo 1 2 3)); echo ${#c[@]}
+%%
+x="a b"; declare c=($x); declare d=("$x"); echo ${#c[@]} ${#d[@]}
+%%
+declare -i n=3+4; echo $n
+%%
+declare -ai c=(1+1 2*3); echo ${c[@]}
+%%
+declare -a c="(1 2 3)"; echo ${#c[@]}
+%%
+declare a=1 c=(2 3) b=4; echo $a ${c[1]} $b
+%%
+declare -A c=([x]=1) && (( c[x]++ )); echo ${c[x]}
+%%
+k=z; declare -A c=([$k]=1 ["con espacio"]=2); echo ${c[z]} "${c[con espacio]}"
+%%
+k=z; declare -A c; c=([$k]=1); echo ${c[z]}
+%%
+f() { local x=$1; echo "$x"; }; f "a b"
+%%
+x="a b"; declare y=$x; echo "$y"
+%%
+x="a b"; export y=$x; echo "$y"
+%%
+echo a=(1)
+%%
+declare -A c=(); for w in a b a; do c[$w]=$(( ${c[$w]:-0} + 1 )); done; echo ${c[a]} ${c[b]}
+%%
+f() { local x="$1" y=$2; echo "$x|$y"; }; f "a  b" "c  d"
+%%
+f() { local n=$#; local todo=$*; echo "$n $todo"; }; f 1 2 "3 4"
+%%
+export y=$(echo a b); echo "$y"
+%%
+readonly z=$(echo a b); echo "$z"
+%%
+x="a=1 b=2"; declare $x; echo $a $b
+%%
+declare v="(no lista"; echo "$v"
+%%
+i=3; declare -a c=([$i]=x [$((i+2))]=y); echo ${!c[@]}
+%%
+m=([1]=a [0]=b); echo ${m[0]}${m[1]}
+%%
+declare -A c=(["a b"]="c d" ['e']=f); for k in "${!c[@]}"; do echo "$k=${c[$k]}"; done | sort
+%%
+local x=1; echo $?
+%%
+declare -r c=(1 2); echo ${#c[@]}
+%%
+export A=1 B="2 3"; echo $A "$B"
+%%
+declare c=(1
+2 # nota
+3); echo ${#c[@]}

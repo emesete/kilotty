@@ -21,6 +21,7 @@ const RESERVADAS = new Set(['if', 'then', 'elif', 'else', 'fi', 'for', 'in', 'do
   'function', '{', '}', '!', '[[', ']]', 'select', 'time']);
 const META = ' \t\n;&|()<>';
 const NOMBRE = /^[A-Za-z_][A-Za-z0-9_]*$/;
+const DECLARAN = new Set(['declare', 'typeset', 'local', 'readonly', 'export']);   // admiten a=(…) como argumento
 
 class Analizador {
   constructor(src) { this.s = src; this.i = 0; this.docs = []; }
@@ -455,19 +456,16 @@ class Analizador {
         if (m) {
           this.i += m[0].length;
           const a = { n: m[1], idx: m[2] ? palabraDeTexto(m[2].slice(1, -1)) : null, mas: m[3] === '+' };
-          if (this.c() === '(' && !m[2]) {   // a=(x y z)
-            this.i++;
-            a.lista = [];
-            for (;;) {
-              this.saltos();
-              if (this.fin()) throw this.incompleto();
-              if (this.c() === ')') { this.i++; break; }
-              const p = this.palabra();
-              if (!p) throw this.sintaxis(this.c());
-              a.lista.push(p);
-            }
-          } else a.v = this.palabra() ?? [];
+          if (this.c() === '(' && !m[2]) a.lista = this.valores();   // a=(x y z)
+          else a.v = this.palabra() ?? [];
           n.asig.push(a);
+          continue;
+        }
+      } else if (n.pals[0].length === 1 && n.pals[0][0].t === 'lit' && DECLARAN.has(n.pals[0][0].v)) {   // local a=(x y z)
+        const m = /^([A-Za-z_][A-Za-z0-9_]*)(\+?)=(?=\()/.exec(this.s.slice(this.i, this.i + 300));
+        if (m) {
+          this.i += m[0].length;
+          n.pals.push([{ t: 'decl', n: m[1], mas: m[2] === '+', lista: this.valores() }]);
           continue;
         }
       }
@@ -480,6 +478,20 @@ class Analizador {
       throw this.sintaxis(this.c() === '\n' ? 'newline' : this.c());
     }
     return n;
+  }
+
+  // (x y z) de una asignación → sus palabras
+  valores() {
+    this.i++;
+    const l = [];
+    for (;;) {
+      this.saltos();
+      if (this.fin()) throw this.incompleto();
+      if (this.c() === ')') { this.i++; return l; }
+      const p = this.palabra();
+      if (!p) throw this.sintaxis(this.c());
+      l.push(p);
+    }
   }
 
   redireccion() {
@@ -1357,6 +1369,7 @@ export class Shell {
     if (v.ro) throw new Fatal(`${n}: readonly variable`);
     if (asoc) v.asoc = true;
     if (!mas || !v.arr) { const viejo = v.v; v.arr = new Map(); delete v.v; if (mas && viejo !== undefined) v.arr.set('0', viejo); }
+    if (v.ent) valores = valores.map((x) => ({ ...x, v: String(aritmetica(this, x.v)) }));
     let k = v.arr.size ? Math.max(...[...v.arr.keys()].map(Number).filter((x) => !Number.isNaN(x))) + 1 : 0;
     for (const x of valores) {
       if (x.k !== undefined) { const kk = v.asoc ? x.k : String(aritmetica(this, x.k)); v.arr.set(kk, x.v); if (!v.asoc) k = Number(kk) + 1; }
@@ -2230,25 +2243,33 @@ function* leerFichero(sh, nombre) {
 }
 
 // ---------- órdenes simples
+// las palabras de a=(…) → [{v} | {k, v}]
+function* valoresLista(sh, lista) {
+  const vals = [];
+  for (const w of lista) {
+    // [k]=v dentro de ( ): la k puede llevar variables y comillas
+    const fin = w[0]?.t === 'lit' && w[0].v[0] === '[' ? w.findIndex((x) => x.t === 'lit' && x.v.includes(']=')) : -1;
+    if (fin >= 0) {
+      const lit = (v) => (v === '' ? [] : [{ t: 'lit', v }]), z = w[fin].v.indexOf(']=');
+      const k = fin === 0 ? lit(w[0].v.slice(1, z)) : [...lit(w[0].v.slice(1)), ...w.slice(1, fin), ...lit(w[fin].v.slice(0, z))];
+      vals.push({ k: yield* texto(sh, k), v: yield* texto(sh, [...lit(w[fin].v.slice(z + 2)), ...w.slice(fin + 1)]) });
+      continue;
+    }
+    for (const v of yield* expandir(sh, w)) vals.push({ v });
+  }
+  return vals;
+}
+// a=(…) detrás de declare, local…: va en el argv con sus valores ya sacados (pasarlo a texto perdería las comillas)
+class ListaDecl {
+  constructor(n, mas, vals) { this.n = n; this.mas = mas; this.vals = vals; }
+  toString() { return `${this.n}${this.mas ? '+' : ''}=(…)`; }
+}
 function* prepararSimple(sh, c) {
   sh.ultimaSub = null;
   const asig = [];
   for (const a of c.asig) {
-    if (a.lista) {
-      const vals = [];
-      for (const w of a.lista) {
-        // [k]=v dentro de ( )
-        const l0 = w[0];
-        if (l0?.t === 'lit' && /^\[[^\]]*\]=/.test(l0.v)) {
-          const m = /^\[([^\]]*)\]=/.exec(l0.v);
-          const resto = [{ t: 'lit', v: l0.v.slice(m[0].length) }, ...w.slice(1)].filter((x) => x.t !== 'lit' || x.v !== '');
-          vals.push({ k: m[1], v: yield* texto(sh, resto) });
-          continue;
-        }
-        for (const v of yield* expandir(sh, w)) vals.push({ v });
-      }
-      asig.push({ n: a.n, lista: vals, mas: a.mas });
-    } else {
+    if (a.lista) asig.push({ n: a.n, lista: yield* valoresLista(sh, a.lista), mas: a.mas });
+    else {
       asig.push({ n: a.n, idx: a.idx ? yield* texto(sh, a.idx) : null, v: yield* texto(sh, a.v), mas: a.mas });
     }
   }
@@ -2260,7 +2281,15 @@ function* prepararSimple(sh, c) {
     const s0 = otra.items[0]?.ao[0]?.tub.cmds[0];
     if (s0?.t === 'simple') pals = [...s0.pals, ...pals.slice(1)];
   }
-  for (const w of pals) argv.push(...(yield* expandir(sh, w)));
+  const declara = pals[0]?.length === 1 && pals[0][0].t === 'lit' && DECLARAN.has(pals[0][0].v);
+  for (const w of pals) {
+    const m = declara && w[0]?.t === 'lit' ? /^[A-Za-z_][A-Za-z0-9_]*(?:\[[^\]]*\])?\+?=/.exec(w[0].v) : null;
+    if (w[0]?.t === 'decl') argv.push(new ListaDecl(w[0].n, w[0].mas, yield* valoresLista(sh, w[0].lista)));
+    else if (m) {   // local x=$1: como x=$1, sin dividir ni comodines
+      const v = w[0].v.slice(m[0].length);
+      argv.push(m[0] + (yield* texto(sh, v === '' ? w.slice(1) : [{ t: 'lit', v }, ...w.slice(1)])));
+    } else argv.push(...(yield* expandir(sh, w)));
+  }
   return { asig, argv, redir: c.redir, subSt: sh.ultimaSub };
 }
 
@@ -2723,7 +2752,8 @@ function* interna(sh, argv, ctx) {
       }
       let est = 0;
       for (const x of resto) {
-        const m = /^([A-Za-z_][A-Za-z0-9_]*)(?:\[([^\]]*)\])?(\+?=)?([\s\S]*)$/.exec(x);
+        const m = x instanceof ListaDecl ? [x, x.n, undefined, x.mas ? '+=' : '=', '']
+          : /^([A-Za-z_][A-Za-z0-9_]*)(?:\[([^\]]*)\])?(\+?=)?([\s\S]*)$/.exec(x);
         if (!m) { err(`bash: ${n}: \`${x}': not a valid identifier\n`); est = 1; continue; }
         const [, nom, idx, igual, val] = m;
         if (fl.has('f')) { if (!sh.funcs.has(nom)) est = 1; continue; }
@@ -2742,14 +2772,8 @@ function* interna(sh, argv, ctx) {
         if (fl.has('i')) v0.ent = true;
         if (quita.has('i')) v0.ent = false;
         if (igual) {
-          if (val.startsWith('(') && val.endsWith(')') && !idx) {
-            const pals = analizarScript('x=' + val).items[0].ao[0].tub.cmds[0].asig[0].lista;
-            const vals = [];
-            for (const w of pals) {
-              const l0 = w[0];
-              if (l0?.t === 'lit' && /^\[[^\]]*\]=/.test(l0.v)) { const mm = /^\[([^\]]*)\]=/.exec(l0.v); vals.push({ k: mm[1], v: yield* texto(sh, [{ t: 'lit', v: l0.v.slice(mm[0].length) }, ...w.slice(1)]) }); continue; }
-              for (const v of yield* expandir(sh, w)) vals.push({ v });
-            }
+          if (x instanceof ListaDecl || val.startsWith('(') && val.endsWith(')') && !idx) {
+            const vals = x.vals ?? (yield* valoresLista(sh, analizarScript('x=' + val).items[0].ao[0].tub.cmds[0].asig[0].lista));
             if (v0.ro) { err(`bash: ${nom}: readonly variable\n`); est = 1; continue; }
             sh.ponerLista(nom, vals, { mas: igual === '+=', local, asoc: v0.asoc });
           } else {

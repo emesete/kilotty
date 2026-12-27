@@ -3858,5 +3858,230 @@
   "l": "printf '#!/bin/bash\\necho \"soy $0 con $#: $*\"\\n' > g7.sh; ./g7.sh 2>/dev/null; echo $?; chmod +x g7.sh; ./g7.sh a b",
   "out": "126\nsoy ./g7.sh con 2: a b\n",
   "st": 0
+ },
+ {
+  "l": "declare -A c=(); echo ok",
+  "out": "ok\n",
+  "st": 0
+ },
+ {
+  "l": "declare -a c=(); echo ${#c[@]}",
+  "out": "0\n",
+  "st": 0
+ },
+ {
+  "l": "declare c=(1 2 3); echo ${c[1]} ${#c[@]}",
+  "out": "2 3\n",
+  "st": 0
+ },
+ {
+  "l": "declare -A c=([a]=1 [b]=2); echo ${c[b]} ${#c[@]}",
+  "out": "2 2\n",
+  "st": 0
+ },
+ {
+  "l": "declare -A c=( ); c[x]=3; echo ${c[x]}",
+  "out": "3\n",
+  "st": 0
+ },
+ {
+  "l": "declare -a c=(uno \"dos tres\" 'cuatro  cinco'); printf '<%s>\\n' \"${c[@]}\"",
+  "out": "<uno>\n<dos tres>\n<cuatro  cinco>\n",
+  "st": 0
+ },
+ {
+  "l": "typeset -A c=([k]=\"a b\"); echo \"${c[k]}\"",
+  "out": "a b\n",
+  "st": 0
+ },
+ {
+  "l": "f() { local c=(); c+=(x); echo ${#c[@]}; }; f",
+  "out": "1\n",
+  "st": 0
+ },
+ {
+  "l": "f() { local c=(1 2); echo ${#c[@]}; }; c=(9 9 9); f; echo ${#c[@]}",
+  "out": "2\n3\n",
+  "st": 0
+ },
+ {
+  "l": "f() { local -a c=(1 2) d=(3); echo ${c[1]} ${d[0]}; }; f",
+  "out": "2 3\n",
+  "st": 0
+ },
+ {
+  "l": "f() { local -A c=([a]=1); echo ${c[a]}; }; f; echo \"[${c[a]}]\"",
+  "out": "1\n[]\n",
+  "st": 0
+ },
+ {
+  "l": "f() { local c=(\"$@\"); printf '<%s>\\n' \"${c[@]}\"; }; f \"a b\" c",
+  "out": "<a b>\n<c>\n",
+  "st": 0
+ },
+ {
+  "l": "f() { local c=(\"${c[@]}\" nuevo); echo ${c[@]}; }; c=(viejo); f; echo ${c[@]}",
+  "out": "viejo nuevo\nviejo\n",
+  "st": 0
+ },
+ {
+  "l": "readonly c=(1 2); echo ${c[1]}",
+  "out": "2\n",
+  "st": 0
+ },
+ {
+  "l": "readonly c=(1 2); c=(3); echo no",
+  "out": "",
+  "st": 1
+ },
+ {
+  "l": "export c=(1 2); echo ${c[0]}",
+  "out": "1\n",
+  "st": 0
+ },
+ {
+  "l": "declare c=(1 2); declare c+=(3); echo ${c[@]}",
+  "out": "1 2 3\n",
+  "st": 0
+ },
+ {
+  "l": "declare -a c=([2]=x [5]=y z); echo ${!c[@]} ${c[@]}",
+  "out": "2 5 6 x y z\n",
+  "st": 0
+ },
+ {
+  "l": "declare c=($(echo 1 2 3)); echo ${#c[@]}",
+  "out": "3\n",
+  "st": 0
+ },
+ {
+  "l": "x=\"a b\"; declare c=($x); declare d=(\"$x\"); echo ${#c[@]} ${#d[@]}",
+  "out": "2 1\n",
+  "st": 0
+ },
+ {
+  "l": "declare -i n=3+4; echo $n",
+  "out": "7\n",
+  "st": 0
+ },
+ {
+  "l": "declare -ai c=(1+1 2*3); echo ${c[@]}",
+  "out": "2 6\n",
+  "st": 0
+ },
+ {
+  "l": "declare -a c=\"(1 2 3)\"; echo ${#c[@]}",
+  "out": "3\n",
+  "st": 0
+ },
+ {
+  "l": "declare a=1 c=(2 3) b=4; echo $a ${c[1]} $b",
+  "out": "1 3 4\n",
+  "st": 0
+ },
+ {
+  "l": "declare -A c=([x]=1) && (( c[x]++ )); echo ${c[x]}",
+  "out": "2\n",
+  "st": 0
+ },
+ {
+  "l": "k=z; declare -A c=([$k]=1 [\"con espacio\"]=2); echo ${c[z]} \"${c[con espacio]}\"",
+  "out": "1 2\n",
+  "st": 0
+ },
+ {
+  "l": "k=z; declare -A c; c=([$k]=1); echo ${c[z]}",
+  "out": "1\n",
+  "st": 0
+ },
+ {
+  "l": "f() { local x=$1; echo \"$x\"; }; f \"a b\"",
+  "out": "a b\n",
+  "st": 0
+ },
+ {
+  "l": "x=\"a b\"; declare y=$x; echo \"$y\"",
+  "out": "a b\n",
+  "st": 0
+ },
+ {
+  "l": "x=\"a b\"; export y=$x; echo \"$y\"",
+  "out": "a b\n",
+  "st": 0
+ },
+ {
+  "l": "echo a=(1)",
+  "out": "",
+  "st": 2
+ },
+ {
+  "l": "declare -A c=(); for w in a b a; do c[$w]=$(( ${c[$w]:-0} + 1 )); done; echo ${c[a]} ${c[b]}",
+  "out": "2 1\n",
+  "st": 0
+ },
+ {
+  "l": "f() { local x=\"$1\" y=$2; echo \"$x|$y\"; }; f \"a  b\" \"c  d\"",
+  "out": "a  b|c  d\n",
+  "st": 0
+ },
+ {
+  "l": "f() { local n=$#; local todo=$*; echo \"$n $todo\"; }; f 1 2 \"3 4\"",
+  "out": "3 1 2 3 4\n",
+  "st": 0
+ },
+ {
+  "l": "export y=$(echo a b); echo \"$y\"",
+  "out": "a b\n",
+  "st": 0
+ },
+ {
+  "l": "readonly z=$(echo a b); echo \"$z\"",
+  "out": "a b\n",
+  "st": 0
+ },
+ {
+  "l": "x=\"a=1 b=2\"; declare $x; echo $a $b",
+  "out": "1 2\n",
+  "st": 0
+ },
+ {
+  "l": "declare v=\"(no lista\"; echo \"$v\"",
+  "out": "(no lista\n",
+  "st": 0
+ },
+ {
+  "l": "i=3; declare -a c=([$i]=x [$((i+2))]=y); echo ${!c[@]}",
+  "out": "3 5\n",
+  "st": 0
+ },
+ {
+  "l": "m=([1]=a [0]=b); echo ${m[0]}${m[1]}",
+  "out": "ba\n",
+  "st": 0
+ },
+ {
+  "l": "declare -A c=([\"a b\"]=\"c d\" ['e']=f); for k in \"${!c[@]}\"; do echo \"$k=${c[$k]}\"; done | sort",
+  "out": "a b=c d\ne=f\n",
+  "st": 0
+ },
+ {
+  "l": "local x=1; echo $?",
+  "out": "1\n",
+  "st": 0
+ },
+ {
+  "l": "declare -r c=(1 2); echo ${#c[@]}",
+  "out": "2\n",
+  "st": 0
+ },
+ {
+  "l": "export A=1 B=\"2 3\"; echo $A \"$B\"",
+  "out": "1 2 3\n",
+  "st": 0
+ },
+ {
+  "l": "declare c=(1\n2 # nota\n3); echo ${#c[@]}",
+  "out": "3\n",
+  "st": 0
  }
 ]
