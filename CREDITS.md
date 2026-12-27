@@ -28,6 +28,10 @@ These parts were rewritten in JavaScript in 2026, following the original C sourc
 | `nativo/ord-texto.js`: `col`, `colrm`, `look` | util-linux, from BSD (notice below) | BSD-3-Clause |
 | `nativo/ord-bytes.js`: small parts of `cksum -c` and `od` | GNU coreutils and gnulib. Copyright (C) 1995-2026 Free Software Foundation, Inc. | GPL-3.0-or-later |
 
+## Logo
+
+The cat ([`docs/logo.svg`](docs/logo.svg), [`nativo/icon.svg`](nativo/icon.svg)) was made for this project with ChatGPT (OpenAI), and then redrawn as SVG.
+
 ## Standards
 
 The checksums follow their published standards, and `gzip` on the GPU follows RFC 1951 and RFC 1952.

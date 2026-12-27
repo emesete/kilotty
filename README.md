@@ -1,4 +1,6 @@
-# Kilotty: thousands of Linux terminals at once, on your GPU
+<p align="center"><img src="docs/logo.svg" width="170" alt="Kilotty, a chubby cat with nine terminals on its belly"></p>
+
+<h1 align="center">Kilotty: thousands of Linux terminals at once, on your GPU</h1>
 
 ![The word KILOTTY drawn on a wall of 2048 small terminals](docs/kilotty.png)
 
