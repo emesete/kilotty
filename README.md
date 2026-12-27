@@ -65,7 +65,7 @@ a recent Chrome or Edge, with WebGPU. How to use it, which commands there are an
 | `docs/` | The [documentation](docs/README.md). | |
 | `experimentos/` | The one-off measurements and tests mentioned above. | |
 | `serve.py` | The local web server: no caching, and it reports the state of the graphics card to the panel. | |
-| `index.html` | Goes straight to the terminal. | |
+| `index.html` | The front page of [kilotty.com](https://kilotty.com). The terminal is `nativo/index.html`. | |
 
 ## How work is done in `nativo/`
 

@@ -1,5 +1,115 @@
 <!DOCTYPE html>
+<html lang="en">
+<head>
 <meta charset="utf-8">
-<meta http-equiv="refresh" content="0; url=nativo/index.html">
-<title>Kilotty</title>
-<a href="nativo/index.html">Open the terminal</a>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kilotty: thousands of Linux shells on your GPU</title>
+<meta name="description" content="Type a command once and thousands of shell sessions run it at the same time on your graphics card. Try it in the browser, nothing to install.">
+<link rel="icon" type="image/svg+xml" href="nativo/icon.svg">
+<link rel="canonical" href="https://kilotty.com/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://kilotty.com/">
+<meta property="og:title" content="Kilotty">
+<meta property="og:description" content="Thousands of Linux shells on your GPU. Try it in the browser, nothing to install.">
+<meta property="og:image" content="https://kilotty.com/docs/share.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="A chubby cat sitting on the word KILOTTY, written by 2048 small terminals">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+  :root { --night: #010523; --cream: #fdf6eb; --mint: #35f1a2; }
+  /* on very large screens everything grows with the window */
+  html { font-size: clamp(16px, 11px + .38vw, 30px); }
+  body { margin: 0; min-height: 100vh; min-height: 100svh; box-sizing: border-box; padding: 2rem clamp(1.25rem, 4vw, 5rem); display: grid; grid-template-rows: 1fr auto; gap: 2rem;
+    background: var(--mint); color: var(--night); font: 1.0625rem/1.5 system-ui, "Segoe UI", sans-serif; }
+  main { display: grid; grid-template-columns: minmax(20rem, 27rem) minmax(0, 1fr); gap: clamp(2rem, 4vw, 5rem); align-items: center; }
+  h1 { margin: 0; font-size: 5.25rem; line-height: .95; font-weight: 900; letter-spacing: -.045em; }
+  .lema { margin: .9rem 0 0; font-size: 1.75rem; line-height: 1.15; font-weight: 700; letter-spacing: -.015em; text-wrap: balance; }
+  p { margin: 1.25rem 0 0; text-wrap: pretty; }
+  code { font: .92em ui-monospace, "Cascadia Mono", Consolas, monospace; }
+  a { color: inherit; text-underline-offset: .18em; }
+  :focus-visible { outline: 3px solid var(--night); outline-offset: 4px; }
+
+  .botones { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.75rem; }
+  .boton { display: inline-flex; align-items: center; gap: .7rem; min-height: 3.25rem; box-sizing: border-box; padding: 0 1.4rem; border: 3px solid var(--night); border-radius: .9rem; font-weight: 700; text-decoration: none; }
+  .boton:hover { background: #ffffff59; }
+  .fuerte, .solo .otro { background: var(--night); color: var(--cream); }
+  .fuerte:hover, .solo .otro:hover { background: #121a4a; }
+  .fuerte svg { width: 1.7rem; height: 1.1rem; }   /* the prompt on the cat's belly */
+  .prueba { margin-top: 1.5rem; font-size: .9rem; }
+  #copiar { display: flex; justify-content: space-between; align-items: center; gap: 1rem; width: 100%; box-sizing: border-box; min-height: 2.9rem; margin-top: .4rem; padding: 0 1rem; border: 0; border-radius: .7rem; background: #0105231f; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+  #copiar:hover { background: #01052333; }
+  #copiar code { font-size: 1rem; }
+  #copiado { font-weight: 700; }
+  .solo .fuerte, .solo .prueba { display: none; }
+  .nota { margin-top: 1rem; font-size: .9rem; line-height: 1.45; }
+
+  figure { position: relative; margin: 0; justify-self: center; width: min(100%, (100vh - 19rem) * 1.78); min-width: min(100%, 24rem); padding-top: 9.6rem; }
+  .gato { position: absolute; top: 0; right: 9%; width: 10.5rem; height: 10.5rem; pointer-events: none; }
+  video { display: block; width: 100%; aspect-ratio: 1920 / 1078; box-sizing: border-box; border: .55rem solid var(--night); border-radius: 1.4rem; background: var(--night); }
+
+  footer { display: flex; flex-wrap: wrap; gap: .4rem 1.5rem; font-size: .9rem; }
+
+  @media (max-width: 62rem) {
+    main { grid-template-columns: minmax(0, 1fr); gap: 2.5rem; align-content: center; }
+    figure { width: 100%; padding-top: 6.4rem; }
+    .gato { width: 7rem; height: 7rem; }
+  }
+  @media (max-width: 30rem) {
+    h1 { font-size: 4rem; }
+    .lema { font-size: 1.45rem; }
+    .boton { flex: 1 1 100%; justify-content: center; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <div id="texto">
+    <h1>Kilotty</h1>
+    <p class="lema">Thousands of Linux shells on your GPU</p>
+    <p>Type a command once and every session runs it at the same time, each with its own files: <code>grep</code>, <code>sort</code>, <code>sed</code>, <code>awk</code>, pipes and scripts, rewritten for the graphics card.</p>
+    <div class="botones">
+      <a class="boton fuerte" href="nativo/index.html?n=64"><svg viewBox="0 0 34 22" fill="none" stroke="#35f1a2" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l11 8-11 8M19 19h12"/></svg>Try 64 shells now</a>
+      <a class="boton otro" href="https://github.com/emesete/kilotty">Code on GitHub</a>
+    </div>
+    <div class="prueba">
+      <span id="primera">First command to try:</span>
+      <button type="button" id="copiar" aria-describedby="primera"><code>seq 1000 | sort -r | md5sum</code><span id="copiado" aria-live="polite">Copy</span></button>
+    </div>
+    <p class="nota" id="nota">Nothing to install. It uses about 3 GB of graphics memory. So far it has only been tested on NVIDIA cards.</p>
+  </div>
+  <figure>
+    <img class="gato" src="docs/logo.svg" width="168" height="168" alt="">
+    <video id="video" src="docs/kilotty.mp4" poster="docs/poster.webp" muted loop playsinline controls preload="none" aria-label="One terminal runs a command; the camera pulls back to show 2048 of them, which then write the word KILOTTY together"></video>
+  </figure>
+</main>
+<footer>
+  <a href="https://github.com/emesete/kilotty/blob/main/docs/README.md">Documentation</a>
+  <a href="https://github.com/emesete/kilotty/blob/main/docs/limitations.md">What it does not do</a>
+  <a href="https://github.com/emesete/kilotty/blob/main/CREDITS.md">GPL v3 and credits</a>
+</footer>
+<script type="module">
+  // Only offer the terminal where it can work: a phone, or a browser without WebGPU, would just see an error.
+  const texto = document.getElementById('texto'), nota = document.getElementById('nota');
+  const sin = (t) => { texto.classList.add('solo'); nota.textContent = t; };
+  if (matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches) {
+    sin('To try it, open this page on a computer: it needs a keyboard and a graphics card.');
+  } else {
+    let a = null;
+    try { a = await navigator.gpu?.requestAdapter(); } catch { /* no GPU */ }
+    if (!navigator.gpu) sin('To try it, open this page in a recent Chrome, Edge or Brave: this browser does not have WebGPU.');
+    else if (!a || a.info?.isFallbackAdapter) sin('To try it, you need a graphics card: this browser is not offering one. Check that hardware acceleration is turned on.');
+  }
+  const copiado = document.getElementById('copiado');
+  document.getElementById('copiar').addEventListener('click', async (e) => {
+    const orden = e.currentTarget.querySelector('code');
+    try { await navigator.clipboard.writeText(orden.textContent); copiado.textContent = 'Copied'; }
+    catch { getSelection().selectAllChildren(orden); copiado.textContent = 'Press Ctrl+C'; }
+    setTimeout(() => { copiado.textContent = 'Copy'; }, 2500);
+  });
+  // The video plays by itself unless the visitor prefers less motion or less data
+  const v = document.getElementById('video');
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches && !navigator.connection?.saveData) v.play().catch(() => {});
+</script>
+</body>
+</html>
