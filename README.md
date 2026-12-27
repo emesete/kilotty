@@ -4,6 +4,8 @@
 
 <h3 align="center">Thousands of Linux terminals at once, on your GPU</h3>
 
+<br>
+
 ![The word KILOTTY drawn on a wall of 2048 small terminals](docs/kilotty.png)
 
 *2048 terminals writing the name together: every block is a shell session printing its own file.*
