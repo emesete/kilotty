@@ -268,7 +268,8 @@ function mudar(f) {
   $('teclado').focus();
 }
 function drenar() { while (teclas.length && !corre) teclas.shift()(); }
-const hacer = (f) => { if (corre) teclas.push(f); else f(); };
+// también lo tecleado o pegado mientras arranca (sin muro aún) espera: main() lo saca al acabar
+const hacer = (f) => { if (corre || !muroG) teclas.push(f); else f(); };
 
 function intro() {
   const l = L.txt;
@@ -320,7 +321,11 @@ $('parar').onclick = parar;
 
 function alTeclear(e) {
   const k = nombreTecla(e);
-  if (!k || !muroG || muerta) return;
+  if (!k || muerta) return;
+  if (!muroG) {   // arrancando: solo lo que es de la línea
+    if (k === 'C-c') { e.preventDefault(); teclas.length = 0; return; }
+    if (['F3', 'F8', 'F9', 'Escape'].includes(k) || /^(S|C-S)-/.test(k)) return;
+  }
   const sel = !!muroG?.haySeleccion();
   if (k === 'F8' || k === 'S-F8') { e.preventDefault(); siguienteFallo(k === 'F8' ? 1 : -1); return; }
   if (k === 'F9') { e.preventDefault(); panel.plegar(); return; }
@@ -344,10 +349,11 @@ function alTeclear(e) {
 function prepararTeclado() {
   const T = $('teclado');
   T.addEventListener('keydown', alTeclear);
-  const llega = () => { const t = T.value; T.value = ''; if (t && muroG && !muerta) { muroG?.deseleccionar(); hacer(() => { L.poner(t); pintar(); }); } };
+  const llega = () => { const t = T.value; T.value = ''; if (t && !muerta) { muroG?.deseleccionar(); hacer(() => { L.poner(t); pintar(); }); } };
   T.addEventListener('input', (e) => { if (!e.isComposing) llega(); });
   T.addEventListener('compositionend', llega);   // acentos con tecla muerta
-  T.addEventListener('paste', (e) => { e.preventDefault(); if (muroG) pegar(e.clipboardData.getData('text/plain')); });
+  T.addEventListener('paste', (e) => { e.preventDefault(); if (!muerta) pegar(e.clipboardData.getData('text/plain')); });
+  const antes = T.value; T.value = ''; pegar(antes);   // lo que entró en el cuadro (autofocus) antes de cargar esto
   // el teclado es siempre de la terminal: pulsar en la página no se lo quita
   for (const id of ['panel', 'tira', 'tarjeta', 'wallgpu', 'lineat']) $(id).addEventListener('mousedown', (e) => { if (e.target.closest('select, input')) return; e.preventDefault(); T.focus(); });
   // con el tabulador se llega también a los botones: ahí, Intro y el espacio son suyos

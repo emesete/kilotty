@@ -35,7 +35,8 @@ Try this:
 seq 1000 | sort -r | md5sum
 ```
 
-Then load the sample data (*Sample data*, in the panel), which puts a different `access.log` and `sales.csv` in every session:
+Then open the sample data (*Sample data*, in the panel) and click one of its examples. The first click also puts a different `access.log` and
+`sales.csv` in every session. After that, you can type your own:
 
 ```bash
 cut -d' ' -f1 access.log | sort | uniq -c | sort -rn | head -n 5
