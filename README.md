@@ -1,11 +1,19 @@
 # Kilotty: thousands of Linux terminals at once, on your GPU
 
+![The word KILOTTY drawn on a wall of 2048 small terminals](docs/kilotty.png)
+
+*2048 terminals writing the name together: every block is a shell session printing its own file.*
+
 A shell with the usual commands (`grep`, `sort`, `sed`, `awk`, pipes, scripts…) in thousands of sessions at once, each with its own
 files, inside the browser. The commands are rewritten for the GPU and give the same result as the GNU ones on 1515 of the 1517 lines in the
 test catalogue.
 
 **It is not a faster Linux: it is a bus.** To travel alone, take the car: your PC does everything, and with one session you will not notice
 the difference. But to carry two thousand people, nobody sends two thousand cars.
+
+In 31 seconds, recorded in one take at real speed (RTX 3070, two files of about 64 KB in each session):
+
+https://github.com/user-attachments/assets/3c2c5f9a-4f76-400f-94d3-84d8dc5a11c7
 
 | Where it wins | Where it loses |
 |---|---|
