@@ -18,7 +18,7 @@ Everything the terminal needs is in `nativo/`.
 | `pantalla.js`, `muro.js`, `buscar.js` and their `.wgsl` | Screens, the wall and search |
 | `guardar.js`, `traer.js` | Saving, uploading and downloading |
 
-Other folders: `experimentos/` (one-off experiments, in Spanish).
+Other folders: `experimentos/` (one-off experiments).
 
 ## Hosting it
 

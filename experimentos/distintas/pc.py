@@ -1,4 +1,4 @@
-# EXPERIMENTO (ver LEEME.md). lineas.json en el PC, como nativo/medir.py: una carpeta por sesión en /dev/shm y xargs -P → pc.json
+# EXPERIMENTO (ver README.md). lineas.json en el PC, como nativo/medir.py: una carpeta por sesión en /dev/shm y xargs -P → pc.json
 #   python3 pc.py [T2048 G2048 …]: solo los casos que empiezan así; los demás de pc.json se quedan
 import hashlib, json, os, shutil, subprocess, sys, time
 aqui = os.path.dirname(os.path.abspath(__file__)); D = json.load(open(aqui + '/lineas.json')); N = D['n']

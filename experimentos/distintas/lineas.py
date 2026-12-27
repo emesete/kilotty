@@ -1,4 +1,4 @@
-# EXPERIMENTO (ver LEEME.md). Las órdenes de la prueba → lineas.json, lo mismo para la GPU (index.html) y el PC (pc.py).
+# EXPERIMENTO (ver README.md). Las órdenes de la prueba → lineas.json, lo mismo para la GPU (index.html) y el PC (pc.py).
 #   T: 24 plantillas de texto; G: 6 guiones (if, for, $(…), ficheros). p: de dónde salen los números y las palabras
 import json, os, random
 N = 2048

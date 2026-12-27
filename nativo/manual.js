@@ -145,6 +145,7 @@ hostname | the name of the session (kilotty-0, kilotty-1…) | | | hostname
 hostid | the number of the machine | | | hostid
 uname | which system this is | [OPTION]... | -a everything | uname -a
 uptime | how long it has been running | | | uptime
+neofetch | the session at a glance, with the cat | | | neofetch
 nproc | how many processors there are | | | nproc
 tty | which terminal this is | | | tty
 env | the environment variables, or a command with different ones | [NAME=VALUE]... [COMMAND] | -i with none | env | sort
@@ -248,6 +249,12 @@ for (const [ns, t] of [
   ['tmux screen', 'not needed: every box on the wall is already a session'],
   ['bc dc', 'for sums: echo $((3 * 4)) or awk "BEGIN {print 10 / 4}"'],
   ['watch', 'commands do not repeat by themselves (sleep does not really wait). To run the last one again: up arrow and Enter'],
+  ['free', 'df -h shows the memory for files, which all the sessions share'],
+  ['lscpu lspci lshw nvidia-smi glxinfo', 'neofetch shows which card this is'],
+  ['lsb_release hostnamectl screenfetch fastfetch', 'neofetch or cat /etc/os-release shows what system this is'],
+  ['tree', 'to see inside the folders: find . or ls -R'],
+  ['reset tput stty', 'to clear the screen: clear or Ctrl+L. It is always 80 × 24'],
+  ['cowsay cowthink sl cmatrix fortune figlet toilet lolcat', 'not here, but there is a cat: neofetch'],
   ['info apropos whatis', 'man shows the page of a command'],
 ]) for (const n of ns.split(' ')) AUSENTES.set(n, t);
 

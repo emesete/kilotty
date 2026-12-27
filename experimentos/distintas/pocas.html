@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><title>EXPERIMENTO: con pocas sesiones</title></head><body><pre id="out">Midiendo…</pre>
 <script type="module">
-// EXPERIMENTO (ver LEEME.md). Las 24 líneas de texto en 1, 16, 64 y 256 sesiones, en la GPU; el PC, pocas-pc.py. La mejor de 3 → window.R
+// EXPERIMENTO (ver README.md). Las 24 líneas de texto en 1, 16, 64 y 256 sesiones, en la GPU; el PC, pocas-pc.py. La mejor de 3 → window.R
 const { Nativo } = await import('/nativo/shell.js'), { texto } = await import('/nativo/datos.js'), { rafaga } = await import('./rafaga.js');
 const R = (window.R = { listo: false, res: [], error: null });
 try {

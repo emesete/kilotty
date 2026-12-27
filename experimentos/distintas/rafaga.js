@@ -1,4 +1,4 @@
-// EXPERIMENTO (ver LEEME.md). Con trabajos cortos la tarjeta baja los relojes y la misma orden tarda hasta el doble. Antes de cada
+// EXPERIMENTO (ver README.md). Con trabajos cortos la tarjeta baja los relojes y la misma orden tarda hasta el doble. Antes de cada
 // medida, ~10 ms de trabajo fijo; al volver, la GPU ha acabado y sigue con los relojes altos.
 import { esperarGPU } from '/nativo/esperar.js';
 export async function rafaga(dev, pasada = GPUCommandEncoder.prototype.beginComputePass) {   // pasada: la de verdad, sin marcas de tiempo

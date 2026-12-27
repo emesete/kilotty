@@ -10,6 +10,7 @@
 // timeout… mandan y esperan a los trabajos con él.
 import { texto, posixRe } from './utiles.js';
 import { falla, ZONA } from './comun.js';
+import { nombreGPU } from './tarjeta.js';
 
 export const SISTEMA = {};
 
@@ -572,6 +573,38 @@ SISTEMA.date = function* (u, args) {
 };
 
 // ---------------------------------------------------------------- el equipo y el usuario
+// Los ficheros que mucha gente mira para saber dónde está. Cada sesión los tiene desde que una línea los nombra
+// (Nativo.ponerSistema, shell.js): así no ocupan nada si nadie los pide
+const NOMBRE = 'Kilotty';
+const deTarjeta = (m) => (m.nombre ??= nombreGPU(m.info));
+export function ficherosSistema(s) {
+  return [
+    ['/etc/os-release', `PRETTY_NAME="${NOMBRE}"\nNAME="${NOMBRE}"\nID=kilotty\nVERSION_ID="${NUCLEO.r.split('-')[0]}"\n`],
+    ['/etc/hostname', `kilotty-${s.id}\n`],
+    ['/etc/passwd', 'root:x:0:0:root:/root:/bin/bash\nuser:x:1000:1000::/home/user:/bin/bash\n'],
+    ['/proc/version', `Linux version ${NUCLEO.r} ${NUCLEO.v}\n`],
+    ['/proc/cpuinfo', `processor\t: 0\nmodel name\t: ${deTarjeta(s.m)}\ncpu cores\t: 1\nflags\t\t: webgpu\n`],
+  ];
+}
+
+// La tarjeta de presentación, con el gato. Con la salida en la terminal, en colores
+const GATO = ['    /\\________/\\', '   (  o      o  )', '   (  =  ww  =  )', '  /  >_  >_  >_  \\', ' |   >_  >_  >_   |', ' |   >_  >_  >_   |', '  \\______________/', '     U        U'];
+const fmtMem = (b) => (b >= 1000 * 2 ** 20 ? `${(b / 2 ** 30).toFixed(1)} GB` : `${Math.round(b / 2 ** 20)} MB`);
+SISTEMA.neofetch = function* (u, args) {
+  const { o, op } = getopt(u, args, { help: true, version: true }, { help: 'help', version: 'version' });
+  if (ayudaVersion(u, o, 'neofetch')) return;
+  if (op.length) extra('neofetch', op[0]);
+  const c = (k, t) => (u.tty ? `\x1b[${k}m${t}\x1b[00m` : t), m = u.ses.m, seg = Math.max(0, (u.proc.reloj() - u.proc.arranque()) / 1000);
+  const quien = `user@kilotty-${u.proc.id}`, n = m.nses ?? 1;
+  const datos = [c('01;32', quien), '-'.repeat(quien.length),
+    ...[['OS', NOMBRE], ['Kernel', NUCLEO.r], ['Uptime', `${Math.floor(seg / 60)} min`], ['Shell', 'bash'], ['GPU', deTarjeta(m)],
+      ['Shells', n === 1 ? '1' : `${n} on this GPU`], ['Files', `${fmtMem(m.monton.ocupado)} / ${fmtMem(m.monton.total)}`]].map(([k, v]) => `${c('01;34', k)}: ${v}`)];
+  let t = '';
+  for (let i = 0; i < Math.max(GATO.length, datos.length); i++) t += (`${(GATO[i] ?? '').padEnd(23).replace(/>_/g, () => c('32', '>_'))}${datos[i] ?? ''}`).trimEnd() + '\n';
+  u.out(t);
+  u.st(0);
+};
+
 SISTEMA.uname = function* (u, args) {
   const { o, op } = getopt(u, args, { a: true, s: true, n: true, r: true, v: true, m: true, p: true, i: true, o: true, help: true, version: true },
     { all: 'a', 'kernel-name': 's', sysname: 's', nodename: 'n', 'kernel-release': 'r', release: 'r', 'kernel-version': 'v', machine: 'm',

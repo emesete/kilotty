@@ -14,6 +14,7 @@ import { Shell, analizarScript, correr, correrTrozo, Incompleto, printfShell, di
 import { ceder } from './esperar.js';
 import { UTILES, SOLO_ANFITRION, sinSeguir, colorGrep } from './utiles.js';
 import { resolverRuta, quitarNodos, moverNodos, columnasLs, pintorLs } from './ord-ficheros.js';
+import { ficherosSistema } from './ord-sistema.js';
 
 const HOME = '/home/user';
 const cacheAst = new Map();   // la misma línea en muchas sesiones: se analiza una vez (el árbol no cambia al ejecutarlo)
@@ -1325,7 +1326,7 @@ class Sesion {
     this.pendiente = '';         // una línea sin acabar (if sin fi, comillas…): sigue en la siguiente
     this.enlaces = false;        // hay enlaces (ln, ord-ficheros.js): ruta los sigue
     const D = () => ({ t: 'd', mtime: Date.now() });
-    this.fs = new FS([['/', D()], ['/home', D()], [HOME, D()], ['/tmp', D()], ['/dev', D()],
+    this.fs = new FS([['/', D()], ['/home', D()], [HOME, D()], ['/tmp', D()], ['/dev', D()], ['/etc', D()], ['/proc', D()],
       ['/dev/null', { t: 'c', dev: 'null' }], ['/dev/zero', { t: 'c', dev: 'zero' }], ['/dev/urandom', { t: 'c', dev: 'urandom' }]]);
   }
   prompt() {
@@ -1771,6 +1772,7 @@ export class Nativo {
     const N = new Nativo();
     N.m = m;
     N.sesiones = Array.from({ length: n }, (_, i) => new Sesion(i));
+    m.nses = n;
     N.P = pantalla === 'gpu' ? await PantallaGPU.crear(m, n, { filas, cols, vis }) : null;
     if (N.P) for (const s of N.sesiones) { s.pg = N.P; s.cols = N.P.cols; s.filas = N.P.vis; }
     N.estados = new Uint32Array(n); N.verEstados = 0;   // cómo le fue a cada sesión en su última línea (EST), para el muro
@@ -1824,23 +1826,43 @@ export class Nativo {
     await this.cola;
     const m = this.m;
     for (const ses of sesiones ?? this.sesiones) {
-      const b = bytesDe(ses.id);
       const r = ses.ruta(ruta);
       const viejo = ses.fs.get(r);
       if (viejo?.t === 'f') m.soltar(viejo.d);
-      const d = m.flujo(b.length);
+      const d = this.contenido(bytesDe(ses.id));
       if (d === null) throw new Error('no memory left on the GPU');
-      m.dsc[d * 4 + 1] = b.length;
-      const pad = new Uint8Array(Math.ceil(b.length / 4) * 4); pad.set(b);
-      if (b.length) m.device.queue.writeBuffer(m.mem, m.dsc[d * 4], pad);
       ses.fs.set(r, { t: 'f', d, mtime: Date.now() });
     }
     await m.device.queue.onSubmittedWorkDone();
   }
+  // un descriptor con esos bytes ya escritos, o null si no caben
+  contenido(b) {
+    const m = this.m, d = m.flujo(b.length);
+    if (d === null) return null;
+    m.dsc[d * 4 + 1] = b.length;
+    const pad = new Uint8Array(Math.ceil(b.length / 4) * 4); pad.set(b);
+    if (b.length) m.device.queue.writeBuffer(m.mem, m.dsc[d * 4], pad);
+    return d;
+  }
+  // /etc/os-release, /proc/cpuinfo…: la primera vez que una línea nombra esas carpetas o la raíz (ficherosSistema,
+  // ord-sistema.js). No se guardan (sis, guardar.js). Si no caben, no están
+  ponerSistema(linea, sesiones) {
+    if (typeof linea !== 'string' || !/\b(etc|proc)\b|\s\/(\s|$)/.test(linea)) return;
+    for (const s of sesiones) {
+      if (s.conSistema) continue;
+      s.conSistema = true;
+      for (const [r, t] of ficherosSistema(s)) {
+        if (s.fs.has(r)) continue;
+        const d = this.contenido(enc.encode(t));
+        if (d === null) return;
+        s.fs.set(r, { t: 'f', d, mtime: Date.now(), uid: 0, gid: 0, modo: 0o644, sis: true });
+      }
+    }
+  }
 
   // Ejecuta una línea (o una función id → línea) en las sesiones dadas (todas por defecto)
   ejecutar(linea, { sesiones } = {}) {
-    const p = this.cola.then(() => this.ejecutarYa(linea, sesiones ?? this.sesiones));
+    const p = this.cola.then(() => { this.ponerSistema(linea, sesiones ?? this.sesiones); return this.ejecutarYa(linea, sesiones ?? this.sesiones); });
     this.cola = p.catch(() => {});
     return p;
   }

@@ -4,7 +4,7 @@
 
 <h3 align="center">Thousands of Linux shells on your GPU</h3>
 
-<p align="center"><a href="https://kilotty.com"><b>Try it in your browser: kilotty.com</b></a><br>Nothing to install. You need a computer with a graphics card, and a recent Chrome, Edge or Brave.</p>
+<p align="center"><a href="https://kilotty.com"><b>Try it in your browser: kilotty.com</b></a><br>Nothing to install, and your files stay on your computer. You need a graphics card and a recent Chrome, Edge or Brave.</p>
 
 <br>
 
@@ -79,9 +79,9 @@ With fewer sessions, the same text command in all of them: ×11 with 16, ×31 wi
 - The PC spends nearly all its time starting processes, and most of the gain comes from there. A single command over all the files
   (`md5sum *`) does not pay for that: that comparison has not been made.
 - The CPU can be a bus too. A purpose-built program, handling all the sessions in one go, beat the GPU in 17 of 20 cases; it only knows five
-  command lines ([the experiment](experimentos/cpu-en-bloque/LEEME.md), in Spanish).
+  command lines ([the experiment](experimentos/cpu-en-bloque/README.md)).
 - Measured on 26 December 2026 with an RTX 3070 against a Ryzen 9 5950X running WSL, with identical output on both sides (with fewer than 2048 sessions,
-  outputs were not compared) ([different commands](experimentos/distintas/LEEME.md), [the fractal](experimentos/mural/LEEME.md), both in Spanish). Against
+  outputs were not compared) ([different commands](experimentos/distintas/README.md), [the fractal](experimentos/mural/README.md)). Against
   native Linux, which starts processes faster, the gain would be smaller. The figures for 1 MB files and for compression come from another computer, with an
   RTX 3090 ([`nativo/medidas.json`](nativo/medidas.json)).
 - Not measured: each session going at its own pace, instead of all starting together.

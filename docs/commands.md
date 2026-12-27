@@ -42,7 +42,7 @@ Written in JavaScript, inside the page:
   truncate shred dd`
 - **Text:** `diff diff3 sdiff cmp comm join split csplit expand unexpand fmt pr shuf tsort look col colrm numfmt ptx strings tee xargs`
 - **Archives and bytes:** `tar bzip2 bunzip2 bzcat xz unxz xzcat lzma zgrep zdiff zcmp od hexdump xxd base32 basenc b2sum sum`
-- **Session and system:** `date id groups whoami logname hostname uname nproc uptime users who tty hostid env printenv ps kill pgrep pkill timeout nohup nice
+- **Session and system:** `date id groups whoami logname hostname uname neofetch nproc uptime users who tty hostid env printenv ps kill pgrep pkill timeout nohup nice
   sleep less more`
 - **Other:** `echo printf yes expr factor getopt pathchk`
 

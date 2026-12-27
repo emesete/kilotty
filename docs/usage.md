@@ -49,6 +49,9 @@ In the *Files* section of the panel, or by dropping files and folders on the win
 All sessions share about 1 GB for files. There is no fixed quota for each one: with 2048 sessions, that is about half a megabyte each if they use
 the same. Identical files are not shared between sessions; each copy takes up its own space.
 
+Nothing you type or bring in leaves your computer: the page downloads its own files and sends no commands, no files and no usage data. *Report a problem* opens a
+form on GitHub with your card and browser written in it; you read it before posting it.
+
 ## Saving
 
 Files, variables, aliases and history are saved in the browser a moment after each command, and come back when you reopen the page. Shell
@@ -63,4 +66,4 @@ functions are not saved.
 | Option | Effect |
 |---|---|
 | `?n=2048` | Number of sessions, from 1 to 32768 (default 64). The panel offers up to 8192 |
-| `?guardar=no` | Neither restore nor save |
+| `?save=no` | Neither restore nor save |

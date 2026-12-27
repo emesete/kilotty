@@ -78,7 +78,7 @@ export class Guardado {
     const sesiones = nat.sesiones.map((s) => {
       const nodos = new Map(), l = [], rutas = [];
       for (const [ruta, nd] of s.fs) {
-        if (nd.t === 'c') continue;
+        if (nd.t === 'c' || nd.sis) continue;   // los dispositivos y lo de /etc y /proc, que la shell vuelve a poner
         let i = nodos.get(nd);
         if (i === undefined) {
           i = l.length; nodos.set(nd, i);

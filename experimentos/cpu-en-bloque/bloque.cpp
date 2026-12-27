@@ -1,4 +1,4 @@
-// EXPERIMENTO: no forma parte de nativo/. Ver LEEME.md.
+// EXPERIMENTO: no forma parte de nativo/. Ver README.md.
 //
 // La misma idea que la GPU (un solo programa hace la orden para todas las sesiones a la vez, con los
 // ficheros ya en memoria), pero en la CPU. Sin crear procesos: 32 hilos que ya están en marcha.

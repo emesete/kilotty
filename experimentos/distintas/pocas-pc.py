@@ -1,4 +1,4 @@
-# EXPERIMENTO (ver LEEME.md). Con pocas sesiones: las 24 líneas de texto en 1, 16, 64 y 256, en el PC. La mejor de 3 de cada una → media
+# EXPERIMENTO (ver README.md). Con pocas sesiones: las 24 líneas de texto en 1, 16, 64 y 256, en el PC. La mejor de 3 de cada una → media
 import json, os, shutil, subprocess, time
 aqui = os.path.dirname(os.path.abspath(__file__)); D = json.load(open(aqui + '/lineas.json'))
 src = open(aqui + '/../../nativo/medir.py', encoding='utf-8').read(); ns = {}

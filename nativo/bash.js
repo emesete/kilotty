@@ -1802,7 +1802,11 @@ function* correrLinea(sh, ast) {
   try {
     yield* lista(sh, ast, { out: PANTALLA, err: ERRORES, entrada: null });
   } catch (e) {
-    if (e instanceof Salir) { sh.s.status = e.st; return; }
+    if (e instanceof Salir) {
+      sh.s.status = e.st;
+      if (e.pedida && sh.s.tty && !sh.s.captura) sh.s.nota('\x1b[00;90mexit: sessions stay open here. To finish, close the tab\x1b[00m\n');
+      return;
+    }
     if (e instanceof Fatal) { sh.s.error(`bash: ${e.msg}\n`); sh.s.status = e.st; return; }
     if (e instanceof Volver) { sh.s.status = e.st; return; }
     if (e instanceof Romper || e instanceof Seguir) return;
@@ -2839,7 +2843,9 @@ function* interna(sh, argv, ctx) {
     case 'exit': case 'logout': {
       let c = sh.s.status;
       if (args.length) { if (!/^[-+]?\d+$/.test(args[0])) { err(`bash: exit: ${args[0]}: numeric argument required\n`); c = 2; } else c = Number(args[0]) & 255; }
-      throw new Salir(c);
+      const e = new Salir(c);
+      e.pedida = true;   // con exit, no por set -e ni por una señal
+      throw e;
     }
     case 'test': case '[': {
       let a = args;

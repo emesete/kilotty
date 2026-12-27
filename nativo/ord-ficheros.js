@@ -191,7 +191,7 @@ const vacio = (u, r) => { const pre = r === '/' ? '/' : r + '/'; for (const k of
 function sistema(u) {
   const fs = u.fs;
   if (fs.get('/')?.uid !== undefined) return;   // ya está
-  for (const r of ['/', '/home', '/tmp', '/dev']) { const nd = fs.get(r); if (nd && nd.uid === undefined) { nd.uid = 0; nd.gid = 0; if (r === '/tmp') nd.modo = 0o1777; } }
+  for (const r of ['/', '/home', '/tmp', '/dev', '/etc', '/proc']) { const nd = fs.get(r); if (nd && nd.uid === undefined) { nd.uid = 0; nd.gid = 0; if (r === '/tmp') nd.modo = 0o1777; } }
   for (const k of Object.keys(RDEV)) { const nd = fs.get('/dev/' + k); if (nd?.t === 'c' && nd.uid === undefined) { nd.uid = 0; nd.gid = 0; } }
 }
 // test -r, -w, -x, -L, -p, -u, -O… de la shell (bash.js) con los modos y los dueños de aquí

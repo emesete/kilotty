@@ -45,8 +45,8 @@ The same 24 text commands, the same one in every session:
 
 On 26 December 2026: RTX 3070 against a Ryzen 9 5950X running WSL (`xargs -P 32`, files in memory). With 2048 sessions, the output of every session was compared with the
 PC's and none differed; in the runs with fewer sessions, outputs were not compared. Command lines, scripts and raw data are in
-[`experimentos/distintas`](../experimentos/distintas/LEEME.md) (in Spanish).
+[`experimentos/distintas`](../experimentos/distintas/README.md).
 
-The fractal is in [`experimentos/mural`](../experimentos/mural/LEEME.md) and the CPU program in
-[`experimentos/cpu-en-bloque`](../experimentos/cpu-en-bloque/LEEME.md). The figures for 1 MB files and compression come from another computer, with an
+The fractal is in [`experimentos/mural`](../experimentos/mural/README.md) and the CPU program in
+[`experimentos/cpu-en-bloque`](../experimentos/cpu-en-bloque/README.md). The figures for 1 MB files and compression come from another computer, with an
 RTX 3090 and native Linux: [`nativo/medidas.json`](../nativo/medidas.json).

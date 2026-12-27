@@ -1,7 +1,7 @@
 // La página de la terminal: un muro con todas las sesiones y, a la izquierda, el panel (panel.js, mapa.js). Se eligen
 // sesiones (todas, un grupo o una) y lo que se escribe, y todo lo del panel, va a las elegidas.
 //   index.html?n=256       sesiones (64 por defecto)
-//   index.html?guardar=no  sin guardar ni retomar (para probar)
+//   index.html?guardar=no  sin guardar ni retomar (para probar); también ?save=no
 import { Nativo, EST } from './shell.js';
 import { leerSoltado, leerElegidos, ponerFicheros, descargarTar } from './traer.js';
 import { Muro } from './muro.js';
@@ -144,7 +144,8 @@ function compilando() {
   if (ordenEn) { const t = avance(); if (performance.now() - ordenEn > 400) decir(`${t} · ${fmtMs(performance.now() - ordenEn)}`); return; }
   if (nat.ultima || retomado) return;
   const { hechos, total } = m.progreso();
-  decir(hechos < total ? `preparing the GPU: ${Math.floor(100 * hechos / total)}%` : '');
+  // sin nada que hacer aún: por dónde empezar, si no lo está diciendo ya la bienvenida
+  decir(hechos < total ? `preparing the GPU: ${Math.floor(100 * hechos / total)}%` : m.monton.ocupado || !$('tarjeta').hidden ? '' : 'No files yet: “Sample data”, below, adds some');
 }
 let retomado = false;
 
@@ -201,7 +202,7 @@ function guardarHist() { try { localStorage.setItem(HIST, JSON.stringify(L.hist.
 // ---- escribir en el propio prompt (con la pantalla en la GPU): linea.js guarda la línea y la GPU la dibuja
 // detrás del prompt de cada sesión a la que va: las elegidas
 const destino = () => (elegidas ? elegidas.map((i) => nat.sesiones[i]) : nat.sesiones);
-const L = new Linea({ completar: (antes) => completar(destino()[0], antes) });
+const L = new Linea({ completar: (antes) => { nat.ponerSistema(antes, [destino()[0]]); return completar(destino()[0], antes); } });
 let corre = 0;         // líneas en marcha: mientras, lo que se teclea espera en teclas
 const teclas = [];
 window.linea = L;
@@ -276,6 +277,7 @@ function intro() {
   if (l.trim()) $('tarjeta').hidden = true;
   L.guardar(l); guardarHist(); L.vaciar();   // ejecutar quita la línea del prompt, y la orden sale con su eco
   ejecutar(l, destino());
+  if (/^\s*(exit|logout)\s*$/.test(l) && foco) hacer(cerrar);   // como Ctrl+D
 }
 // Ctrl+C sin nada en marcha: la línea se queda escrita con ^C, y un prompt nuevo
 function dejarLinea() {
@@ -486,7 +488,7 @@ async function probar(l) {
   $('teclado').focus();
   ejecutar(l, destino());
 }
-$('tarjetax').onclick = () => { $('tarjeta').hidden = true; eco(); };
+$('tarjetax').onclick = () => { $('tarjeta').hidden = true; compilando(); eco(); };
 $('ejemplo').onclick = () => tarjeta(false);
 
 // ---- la ayuda y empezar de cero
@@ -534,8 +536,24 @@ async function hayGPU() {
   return false;
 }
 
+// En un móvil o una tableta, sin ratón ni teclado: se avisa antes de reservar nada
+async function enMovil() {
+  if (!matchMedia('(pointer: coarse)').matches || matchMedia('(any-pointer: fine)').matches) return;
+  const d = $('dlggpu'), enlaces = [...d.querySelectorAll('a')];
+  $('gput').textContent = 'Better on a computer';
+  $('gpup').textContent = 'This page needs a keyboard and a graphics card, and it reserves about 3 GB of memory. On a phone it will most likely not work.';
+  $('gpub').textContent = 'Open it anyway';
+  for (const a of enlaces) a.style.display = 'none';
+  const v = document.createElement('meta'); v.name = 'viewport'; v.content = 'width=device-width'; document.head.append(v);   // el aviso, a tamaño de leerse
+  await new Promise((ok) => { $('gpub').onclick = ok; d.oncancel = (e) => e.preventDefault(); d.showModal(); });
+  for (const a of enlaces) a.style.display = '';
+  v.content = 'width=980';   // y la terminal, entera
+  d.close();
+}
+
 async function main() {
   eco();
+  await enMovil();
   performance.mark('empieza');
   if (!await hayGPU()) { decir(''); return; }
   performance.mark('adaptador');
@@ -551,7 +569,7 @@ async function main() {
   nat.m.device.lost.then(perdida);
   L.cols = nat.P.cols;
   let r = null;
-  if (q.get('guardar') !== 'no') {
+  if (q.get('guardar') !== 'no' && q.get('save') !== 'no') {
     decir('restoring what was saved…');
     G = window.guardado = await Guardado.abrir(nat);
     try { r = await G.retomar((a, b) => decir(`restoring what was saved: ${Math.min(100, Math.floor(100 * a / b))}%`)); }
@@ -576,6 +594,7 @@ async function main() {
   // la bienvenida, una sola vez, sea cual sea el número de sesiones; luego, en el panel, Ficheros → Datos de ejemplo
   let vista = true; try { vista = localStorage.getItem('kilotty.bienvenida') === 'no'; localStorage.setItem('kilotty.bienvenida', 'no'); } catch { /* sin sitio donde apuntarlo: no sale */ }
   if (!vista) tarjeta(true);
+  compilando();
   pintar(); $('teclado').focus(); drenar();
   performance.mark('lista');
 }

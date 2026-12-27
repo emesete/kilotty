@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# EXPERIMENTO: no forma parte de nativo/. Ver LEEME.md. Se ejecuta en WSL:
+# EXPERIMENTO: no forma parte de nativo/. Ver README.md. Se ejecuta en WSL:
 #   python3 medir_cpu.py [NxBYTES…] [--solo-bloque]     (--solo-bloque: no repite GNU, deja lo que había)
 # Compila bloque.cpp, lo mide, compara cada salida con las de GNU guardadas en ../../nativo/medidas-pc.json
 # (solo se lee) y mide también las GNU de este PC con xargs -P, como hace nativo/medir.py.
