@@ -34,7 +34,7 @@ Then open <http://localhost:8080/nativo/index.html>. Both steps in one: `start.b
 Try this:
 
 ```bash
-seq 1000 | sort -r | md5sum
+echo hello from $HOSTNAME
 ```
 
 Then open the sample data (*Sample data*, in the panel) and click one of its examples. The first click also puts a different `access.log` and

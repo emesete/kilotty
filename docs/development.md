@@ -70,6 +70,7 @@ status. Error messages are only compared in `errores-prueba.html`.
 | `buscar-prueba.html?n=12` | Search | 222 of 222 |
 | `linea-prueba.html?n=2` | Typing, `Tab`, `Ctrl+C` | 62 of 62 |
 | `panel-prueba.html` | The panel | 59 of 59 |
+| `legible-prueba.html` | The first visit in several window sizes, and the mouse wheel | 102 of 102 |
 | `guardar-prueba.html?n=3` | Saving and restoring | 12 of 12 |
 | `grandes-prueba.html?n=2` | More than 16 MB per session | 14 of 14 |
 | `awk-prueba.html?n=64&bytes=70000` | awk with variables between lines | 13 of 13 |

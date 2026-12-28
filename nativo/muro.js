@@ -1,9 +1,10 @@
 // El muro de terminales, dibujado por la GPU desde las pantallas de pantalla.js (muro.wgsl). Como un
-// videojuego: la rueda acerca y aleja, arrastrar mueve, un clic vuela hasta una sesión; dentro de una,
-// Mayús + rueda recorre su historia (la rueda sola, siempre el zoom), arrastrar selecciona texto (doble clic, una palabra;
+// videojuego: la rueda acerca y aleja, arrastrar mueve, un clic vuela hasta una sesión; dentro de una, la rueda
+// recorre su historia, como en cualquier terminal (la cámara, con Ctrl + rueda), arrastrar selecciona texto (doble clic, una palabra;
 // triple, la fila) y Esc vuelve al muro. Si hay algo por encima de lo que se ve, a la derecha sale una barra de
 // desplazamiento que se arrastra. Todas las ventanas miden siempre lo mismo, 80 × 24, en cualquier
-// monitor: la rueda es la cámara, y con más resolución se leen desde más lejos. Solo se dibuja cuando algo cambia.
+// monitor: con más resolución se leen desde más lejos. Donde no se leen, la primera vez se empieza con una de cerca
+// (presentar) y se aleja tras la primera orden (alejar). Solo se dibuja cuando algo cambia.
 //
 //   const M = await Muro.crear(canvas, nat.P, { alEnfocar(s) {…} });   M.enfocar(7); M.alMuro();
 
@@ -62,7 +63,7 @@ export class Muro {
     M.nada = dev.createBuffer({ size: 16, usage: GPUBufferUsage.STORAGE }); M.hallado = null; M.buscando = false;
     M.samp = dev.createSampler({ magFilter: 'linear', minFilter: 'linear', mipmapFilter: 'linear' });
     await M.pantallas();
-    M.foco = null; M.atras = 0; M.marca = -1; M.sel = null; M.arriba = null; M.asida = false; M.abajo = 0;   // abajo: píxeles (CSS) que tapa la barra
+    M.foco = null; M.atras = 0; M.marca = -1; M.sel = null; M.arriba = null; M.asida = false; M.porMover = 0; M.presenta = null; M.abajo = 0;   // abajo: píxeles (CSS) que tapa la barra
     M.cam = { x: 0, y: 0, z: 1 }; M.anim = null; M.sucio = true; M.visto = -1;
     M.medir();
     M.cam = M.camMuro();
@@ -100,6 +101,7 @@ export class Muro {
     const { x, y, z } = this.anim?.a ?? this.cam, cerca = this.foco === null && z > this.camMuro().z * 1.05;
     const cx = x + this.w / z / 2, cy = y + this.h / (z * ALTO) / 2, tc = Math.floor(cx / this.TW), tr = Math.floor(cy / this.TH), s = tr * this.tpr + tc;
     this.medir(); this.anim = null; this.sucio = true;
+    if (this.presenta !== null) { this.presentar(); return; }
     if (cerca && tc >= 0 && tr >= 0 && s < this.P.n) {
       const nx = (s % this.tpr) * this.TW + cx - tc * this.TW, ny = Math.floor(s / this.tpr) * this.TH + cy - tr * this.TH;
       this.cam = { x: nx - this.w / z / 2, y: ny - this.h / (z * ALTO) / 2, z };
@@ -133,8 +135,20 @@ export class Muro {
   }
   volar(dest, ms = 350) { this.anim = { de: { ...this.cam }, a: dest, t0: performance.now(), ms }; this.sucio = true; }
 
+  // ¿se lee algo con todo el muro a la vista?
+  leible(z = this.camMuro().z) { return z >= LETRA; }
+  // Al empezar: la cámara sobre la del centro, sin entrar en ella (lo que se escribe sigue yendo a todas)
+  presentar() {
+    const filas = Math.ceil(this.P.n / this.tpr);
+    this.presenta = Math.min(this.P.n - 1, (filas >> 1) * this.tpr + (this.tpr >> 1));
+    this.anim = null; this.cam = this.camDe(this.presenta); this.sucio = true;
+  }
+  // y después, el muro entero, si nadie ha tocado la cámara
+  alejar() { if (this.presenta === null) return; this.presenta = null; this.volar(this.camMuro(), 1400); }
+
   enfocar(s) {
     if (s < 0 || s >= this.P.n) return;
+    this.presenta = null; this.porMover = 0;
     this.foco = s; this.atras = 0; this.sel = null; this.arriba = null; this.asir(false);
     this.alEnfocarF(s);   // antes de volar: la página pone su barra (abajo)
     this.volar(this.camDe(s));
@@ -152,9 +166,16 @@ export class Muro {
 
   // ---- la historia de la sesión en primer plano, y seleccionar en ella
   historia(filas) {   // hacia atrás (positivo) o hacia delante
-    this.atras = Math.max(0, Math.min(this.P.filas - this.P.vis, this.atras + filas));   // si se pasa, mirar() lo corrige
-    this.sucio = true;
-    this.mirar();
+    this.porMover += filas;
+    if (this.atras > 0) this.mover();   // si no, primero se mira cuánto hay por encima: no enseñar filas que no existen
+    if (this.mirando) return;
+    this.mirando = this.mirar().then((p) => { this.mirando = null; if (p) this.mover(); else if (this.foco !== null && this.porMover) this.historia(0); });
+  }
+  mover() {
+    if (this.arriba === null) return;
+    const a = Math.max(0, Math.min(this.arriba, this.atras + this.porMover));
+    this.porMover = 0;
+    if (a !== this.atras) { this.atras = a; this.sucio = true; }
   }
   // que la fila absoluta f de la de primer plano quede a la vista: a media altura, si no está en lo de abajo
   async verFila(f) {
@@ -178,7 +199,7 @@ export class Muro {
     return { x: this.cam.x + px * this.dpr / z - (s % this.tpr) * this.TW - 1, y: Math.floor(this.cam.y + py * this.dpr / (z * ALTO) - Math.floor(s / this.tpr) * this.TH - 1) };
   }
   // ---- la barra de desplazamiento (la dibuja muro.wgsl, desplaza(), con las mismas cuentas)
-  seLee() { return this.cam.z >= Math.min(LETRA * this.dpr, 0.9 * this.camDe(this.foco).z); }
+  seLee(z = this.cam.z) { return z >= Math.min(LETRA * this.dpr, 0.9 * this.camDe(this.foco).z); }
   enBarra(px, py) {   // ¿el punto está en el margen de la derecha de la de primer plano?
     if (this.foco === null || this.sesionEn(px, py) !== this.foco || !this.seLee()) return false;
     const { x, y } = this.celdaEn(px, py);
@@ -252,14 +273,21 @@ export class Muro {
 
   eventos() {
     const c = this.c;
-    let arr = null, clic = { t: 0, x: 0, y: 0, n: 0 };
+    let arr = null, clic = { t: 0, x: 0, y: 0, n: 0 }, resto = 0;
     c.addEventListener('wheel', (e) => {
       e.preventDefault();
-      if (e.shiftKey) {   // la historia de la sesión (con Mayús, el navegador da el giro en deltaX)
-        if (this.foco !== null) this.historia(Math.sign(e.deltaY || e.deltaX) * -3);
+      // Dentro de una sesión que se lee, la historia: 3 filas por paso de rueda, y un panel táctil, según lo que se mueva.
+      // Con Ctrl (y al pellizcar en un panel táctil, que llega igual), la cámara. Con Mayús, siempre la historia (el giro viene en deltaX)
+      if (this.foco !== null && !e.ctrlKey && (e.shiftKey || this.seLee(this.anim?.a.z))) {
+        const d = e.deltaY || e.deltaX;
+        resto = Math.sign(d) === Math.sign(resto) ? resto : 0;
+        resto += e.deltaMode ? 100 * d : 3 * d;   // en centésimas de fila
+        const filas = Math.trunc(resto / 100);
+        if (filas) { resto -= 100 * filas; this.historia(-filas); }
         return;
       }
-      this.anim = null;
+      if (e.shiftKey) return;
+      this.anim = null; this.presenta = null;
       const r = c.getBoundingClientRect(), px = (e.clientX - r.left) * this.dpr, py = (e.clientY - r.top) * this.dpr;
       const z = this.cam.z, wx = this.cam.x + px / z, wy = this.cam.y + py / (z * ALTO);
       const z2 = Math.max(0.02, Math.min(64, z * Math.exp(-e.deltaY * 0.0025)));
@@ -298,7 +326,7 @@ export class Muro {
       if (Math.abs(dx) + Math.abs(dy) > 4) arr.movido = true;
       if (!arr.movido) return;
       if (arr.sel) { this.moverSel(arr, e.clientX - r.left, e.clientY - r.top); return; }
-      this.anim = null;
+      this.anim = null; this.presenta = null;
       this.cam = { x: arr.cam.x - dx * this.dpr / arr.cam.z, y: arr.cam.y - dy * this.dpr / (arr.cam.z * ALTO), z: arr.cam.z };
       this.sucio = true;
     });

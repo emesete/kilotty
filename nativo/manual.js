@@ -11,7 +11,7 @@ cat | show files, one after another | [OPTION]... [FILE]... | -n number the line
 tac | show a file from the last line to the first | [FILE]... | | tac access.log
 head | the start of a file | [OPTION]... [FILE]... | -n N the first N lines (10 by default); -c N the first N bytes; -n -N all but the last N lines | head -n 5 access.log ;; head -c 1M /dev/urandom > data
 tail | the end of a file | [OPTION]... [FILE]... | -n N the last N lines; -n +N from line N on; -c N the last N bytes; -f is accepted, but it ends: nobody else writes to the files of a session | tail -n 20 access.log ;; tail -n +2 sales.csv
-less | show a file (here, all of it: scroll with Shift + wheel) | [FILE]... | | less access.log
+less | show a file (here, all of it: scroll with the wheel) | [FILE]... | | less access.log
 more | like less | [FILE]... | | more notes.txt
 nl | number the lines | [OPTION]... [FILE]... | -b a the empty ones too; -w N width of the number; -s TEXT what goes after the number | nl -b a notes.txt
 wc | count lines, words and bytes | [OPTION]... [FILE]... | -l lines; -w words; -c bytes; -m characters; -L the longest line | wc -l access.log ;; ls | wc -l

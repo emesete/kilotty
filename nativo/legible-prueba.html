@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Que se lea: pruebas</title>
+<style>body { margin: 16px; background: #0d1117; color: #c9d1d9; font: 13px/1.5 ui-monospace, Consolas, monospace; } iframe { border: 1px solid #30363d; }</style></head>
+<body><pre id="out">Probando…</pre>
+<script type="module">
+// Lo que ve quien llega por primera vez, en varios tamaños de ventana: si el muro no se lee, empieza con una terminal de
+// cerca y se aleja tras la primera orden, con una pista; la caja de la orden, a la vista; y la rueda, dentro de una sesión,
+// recorre lo escrito. legible-prueba.html → window.prueba
+const R = (window.prueba = { listo: false, bien: 0, mal: [], tamanos: [] });
+const pausa = (ms) => new Promise((f) => setTimeout(f, ms));
+const hasta = async (f, que, ms = 60000) => { const t = performance.now(); while (!f()) { if (performance.now() - t > ms) throw new Error('no llega: ' + que); await pausa(30); } };
+// lo del usuario (historial, cómo dejó el panel), como estaba al acabar
+const mias = () => Object.keys(localStorage).filter((k) => k.startsWith('kilotty.')), copia = mias().map((k) => [k, localStorage.getItem(k)]);
+let marco = null;
+async function abrir(ancho, alto, n) {
+  marco?.remove(); marco = document.createElement('iframe'); marco.style.width = `${ancho}px`; marco.style.height = `${alto}px`;
+  marco.src = `index.html?n=${n}&guardar=no`; document.body.append(marco);
+  await hasta(() => marco.contentWindow?.muro && !marco.contentDocument.getElementById('subir').disabled, 'la página');
+  await marco.contentWindow.nat.m.listos; await pausa(300);
+}
+try {
+  for (const [ancho, alto, n] of [[1366, 650, 64], [1280, 590, 64], [1920, 950, 64], [3840, 2000, 64], [1366, 650, 1]]) {
+    const donde = `${ancho}×${alto}, ${n}: `, ver = (que, a, b) => { if (JSON.stringify(a) === JSON.stringify(b)) R.bien++; else R.mal.push({ que: donde + que, sale: a, esperaba: b }); };
+    for (const k of mias()) localStorage.removeItem(k);
+    await abrir(ancho, alto, n);
+    const w = marco.contentWindow, d = marco.contentDocument, $ = (id) => d.getElementById(id), { nat, muro } = w, T = $('teclado');
+    const tecla = (key, x = {}) => T.dispatchEvent(new w.KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...x }));
+    const orden = async (t) => { const u = nat.ultima; T.value = t; T.dispatchEvent(new w.Event('input', { bubbles: true })); tecla('Enter'); await hasta(() => nat.ultima !== u, t); await pausa(50); };
+    const rueda = async (deltaY, x = {}) => { const c = $('wallgpu'), r = c.getBoundingClientRect(); c.dispatchEvent(new w.WheelEvent('wheel', { deltaY, clientX: r.left + r.width / 2, clientY: r.top + r.height / 2, bubbles: true, cancelable: true, ...x })); await pausa(150); };
+    const abajo = (id) => $(id).getBoundingClientRect().bottom <= alto, lejos = muro.camMuro().z, seLee = lejos >= 7;
+    R.tamanos.push({ ancho, alto, n, letra: +(lejos / w.devicePixelRatio).toFixed(1), sistema: $('sistema').open });
+
+    ver('la caja y lo que pasa, a la vista', [abajo('caja'), abajo('estado')], [true, true]);
+    ver('la bienvenida', $('tarjeta').hidden, false);
+    if (n > 1) {
+      ver('de cerca si no se lee', muro.presenta !== null, !seLee);
+      ver('sin entrar en ella', [muro.foco, $('quien').textContent, $('pista').hidden], [null, 'Typing to all', true]);
+      if (!seLee) ver('se lee', muro.cam.z >= 7, true);
+      await orden('echo hola $HOSTNAME'); ver('va a todas', $('estado').textContent.startsWith('64 done'), true);
+      if (!seLee) ver('da tiempo a leerlo', muro.cam.z > lejos * 2, true);
+      await pausa(4500);
+      ver('se ha alejado', [Math.abs(muro.cam.z / lejos - 1) < 0.01, $('pista').hidden], [true, seLee]);
+    }
+    muro.enfocar(Math.min(7, n - 1)); await pausa(500); ver('dentro, sin la pista', $('pista').hidden, true);
+
+    // la rueda: sin nada por encima no se mueve; con algo, tres filas por paso, sin pasarse; la cámara, con Ctrl
+    const z = muro.cam.z;
+    await orden('clear'); await rueda(-100); ver('sin historia', [muro.atras, muro.cam.z], [0, z]);
+    await orden('seq 60'); await rueda(-100); ver('un paso', [muro.atras, muro.cam.z], [3, z]);
+    await rueda(-100); ver('otro', muro.atras, 6); await rueda(100); ver('y vuelta', muro.atras, 3);
+    for (let k = 0; k < 10; k++) await rueda(-10); ver('panel táctil: poco a poco', muro.atras, 6);
+    await rueda(-100, { shiftKey: true }); ver('con Mayús, igual', muro.atras, 9);
+    await rueda(-1e5); ver('hasta el principio', [muro.atras > 30, muro.atras], [true, muro.arriba]); await rueda(1e5); ver('hasta el final', muro.atras, 0);
+    await rueda(-100, { ctrlKey: true }); ver('Ctrl, la cámara', [muro.atras, muro.cam.z > z], [0, true]);
+    if (n > 1) {
+      await rueda(3000, { ctrlKey: true }); await pausa(600); ver('alejarse del todo sale', muro.foco, null);
+      ver('ya sabe entrar: sin pista', $('pista').hidden, true);
+      await rueda(-100); ver('en el muro, la cámara', muro.cam.z > lejos, true);
+      // mover la cámara durante la presentación la deja donde el usuario quiere
+      muro.presentar(); await rueda(-50); const c = muro.cam.z; muro.alejar(); await pausa(200); ver('no se la quita', [muro.presenta, muro.cam.z], [null, c]);
+    }
+
+    // «Sistema»: si lo abre el usuario, se queda abierto
+    if (!$('sistema').open) {
+      $('sistema').querySelector('summary').click(); await pausa(100); ver('abierto a mano', $('sistema').open, true);
+      await abrir(ancho, alto, n); ver('y se acuerda', [marco.contentDocument.getElementById('sistema').open, JSON.parse(localStorage.getItem('kilotty.panel')).cerradas], [true, []]);
+    }
+  }
+} catch (e) { R.mal.push({ que: 'error', sale: String(e.stack ?? e) }); }
+marco?.remove();
+for (const k of mias()) localStorage.removeItem(k);
+for (const [k, v] of copia) localStorage.setItem(k, v);
+R.listo = true;
+document.getElementById('out').textContent = `${R.bien} de ${R.bien + R.mal.length}\n` + R.mal.map((x) => JSON.stringify(x, null, 1)).join('\n') + '\n' + JSON.stringify(R.tamanos);
+</script></body></html>

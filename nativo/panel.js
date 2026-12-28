@@ -17,13 +17,28 @@ export function prepararPanel({ n, elegir, entrar, muro, siguiente, pasar, estad
     panel.hidden = asa.hidden = como.plegado; $('tira').hidden = !como.plegado;
     panel.style.width = como.ancho ? `${como.ancho}px` : '';
   }
-  const plegar = (si = !como.plegado) => { como.plegado = si; poner(); apuntar(COMO, como); alPlegar(); };
+  const plegar = (si = !como.plegado) => { como.plegado = si; poner(); acomodar(); apuntar(COMO, como); alPlegar(); };
   $('plegar').onclick = () => plegar(true);
   $('abrir').onclick = () => plegar(false);
+  // Solo se apunta lo que pliega el usuario. «Sistema» lo pliega también acomodar(), mientras él no lo haya tocado
+  const sistema = $('sistema'), pulsadas = new Set();
   for (const d of panel.querySelectorAll('details')) {
     d.open = !como.cerradas.includes(d.id);
-    d.addEventListener('toggle', () => { como.cerradas = [...panel.querySelectorAll('details:not([open])')].map((x) => x.id); apuntar(COMO, como); });
+    d.querySelector('summary').addEventListener('click', () => pulsadas.add(d));
+    d.addEventListener('toggle', () => {
+      if (!pulsadas.delete(d)) return;
+      como.cerradas = [...como.cerradas.filter((x) => x !== d.id), ...(d.open ? [] : [d.id])];
+      if (d === sistema) como.sistema = true;
+      apuntar(COMO, como);
+    });
   }
+  // En una ventana baja, «Sistema» en una línea, para que se vea dónde se escribe (la caja y lo que está pasando)
+  function acomodar() {
+    if (como.plegado || como.sistema || como.cerradas.includes('sistema')) return;
+    sistema.open = true;
+    if ($('marcha').getBoundingClientRect().bottom + panel.scrollTop > panel.clientHeight) sistema.open = false;
+  }
+  addEventListener('resize', acomodar);
   const ancho = (w) => { como.ancho = Math.round(Math.max(240, Math.min(innerWidth * 0.5, w))); poner(); };
   asa.addEventListener('pointerdown', (e) => { e.preventDefault(); asa.setPointerCapture(e.pointerId); });
   asa.addEventListener('pointermove', (e) => { if (asa.hasPointerCapture(e.pointerId)) ancho(e.clientX - panel.getBoundingClientRect().left); });
@@ -106,7 +121,7 @@ export function prepararPanel({ n, elegir, entrar, muro, siguiente, pasar, estad
   });
 
   return {
-    mapa, plegar,
+    mapa, plegar, acomodar,
     pintar(x) {
       ({ ids, foco, errores } = x);
       if (n === 1) return;

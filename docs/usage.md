@@ -7,11 +7,13 @@ choose sessions, and whatever you type goes to the chosen ones. At the start, th
 
 | To | Do this |
 |---|---|
-| Zoom | Mouse wheel |
+| Zoom | Mouse wheel; inside a session, `Ctrl` + wheel |
 | Move the wall | Drag |
 | Enter a session | Click it; commands now go only to that one |
 | Go back to the wall | `Esc`, or zoom out until you see them all |
-| Scroll back inside a session | `Shift` + wheel, `Shift` + `PgUp`/`PgDn`, or the bar on the right |
+| Scroll back inside a session | Mouse wheel, `Shift` + `PgUp`/`PgDn`, or the bar on the right |
+
+On most screens the wall is too small to read. The first time, the page starts close to one terminal and moves back after your first command.
 
 Each session keeps up to 1000 lines of history. With many sessions it is less: 409 lines with 8192.
 

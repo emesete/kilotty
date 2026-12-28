@@ -110,6 +110,7 @@
   /* el teclado: un cuadro que no se ve; lo que se escribe sale en el prompt (linea.js) */
   #teclado { position: absolute; left: 0; bottom: 0; width: 1px; height: 1px; opacity: 0; border: 0; padding: 0; resize: none; pointer-events: none; }
   #globo { position: absolute; z-index: 4; pointer-events: none; padding: 3px 8px; background: #161b22f0; border: 1px solid #30363d; border-radius: 6px; font-size: 12px; color: #e6edf3; white-space: nowrap; }
+  #pista { position: absolute; left: 50%; top: 14px; transform: translateX(-50%); z-index: 3; pointer-events: none; max-width: calc(100% - 28px); box-sizing: border-box; padding: 8px 16px; background: #132a4af5; border: 1px solid #58a6ff; border-radius: 8px; box-shadow: 0 6px 20px #000a; font-size: 15px; color: #e6edf3; }
   #tarjeta { position: absolute; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 3; width: min(620px, calc(100% - 32px)); box-sizing: border-box; padding: 14px 16px; background: #161b22f5; border: 1px solid #30363d; border-radius: 10px; box-shadow: 0 8px 30px #000c; }
   #tarjeta h2 { margin: 0 28px 2px 0; font-size: 15px; color: #e6edf3; }
   #tarjeta p { margin: 0 0 10px; color: #8b949e; }
@@ -203,6 +204,7 @@
   <textarea id="teclado" autofocus autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Terminal"></textarea>
   <div id="lineat" hidden><div id="aquien"></div><div id="eco" class="vacio">Preparing the GPU…</div><div id="debajot"></div></div>
   <div id="globo" hidden></div>
+  <div id="pista" role="status" hidden>Click a terminal to read it. Esc goes back to the wall</div>
   <div id="tarjeta" hidden>
     <button class="x" id="tarjetax" aria-label="Close">✕</button>
     <h2 id="tarjetat"></h2>
@@ -243,8 +245,8 @@
     <dt>Esc</dt><dd>goes back to the wall and, there, to typing to all</dd>
     <dt>F9</dt><dd>hides or shows the panel</dd>
     <dt>Map</dt><dd>click to enter a session, drag to choose a group; hold Ctrl to add or remove</dd>
-    <dt>Wheel</dt><dd>zooms in and out; zooming out until you see them all leaves the session</dd>
-    <dt>Shift + wheel</dt><dd>inside a session, scrolls back (or Shift + PgUp and PgDn, or the bar on the right, which appears when there is more above)</dd>
+    <dt>Wheel</dt><dd>on the wall, zooms in and out; inside a session, scrolls back (also Shift + PgUp and PgDn, or the bar on the right, which appears when there is more above)</dd>
+    <dt>Ctrl + wheel</dt><dd>inside a session, zooms in and out; zooming out until you see them all leaves it</dd>
     <dt>Drag</dt><dd>moves the wall; inside a session, selects</dd>
     <dt>Right click</dt><dd>copies the selection, or pastes</dd>
   </dl>

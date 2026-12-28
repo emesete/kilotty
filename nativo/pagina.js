@@ -33,6 +33,7 @@ function decir(t, detalle = '') { const e = $('estado'); e.textContent = t; e.ti
 // ---- a quién: entrar en una sesión es elegirla, y al salir vuelve a ser como antes
 const soloFoco = () => foco !== null && elegidas?.length === 1 && elegidas[0] === foco.id;
 function abrir(s) {
+  if (N > 1 && nat.ultima) { sabeEntrar = true; try { localStorage.setItem(ENTRAR, 'no'); } catch { /* sin sitio: da igual */ } }
   mudar(() => {
     if (!foco) antes = elegidas;
     foco = s; elegidas = N === 1 ? null : [s.id];
@@ -52,6 +53,13 @@ function cerrar() {
 function elegir(ids) {   // null: todas
   if (!muroG || muerta || N === 1) return;
   mudar(() => { elegidas = ids && ids.length < N ? ids : null; });
+}
+// Donde el muro no se lee, cómo leer una: tras la primera orden y hasta que se entra en alguna, una sola vez
+const ENTRAR = 'kilotty.entrar';
+let sabeEntrar = true; try { sabeEntrar = localStorage.getItem(ENTRAR) === 'no'; } catch { /* sin sitio donde apuntarlo: no sale */ }
+function pista() {
+  const si = !sabeEntrar && !!nat?.ultima && !foco && !!muroG && !muroG.leible(muroG.cam.z) && $('lineat').hidden;
+  if ($('pista').hidden === si) $('pista').hidden = !si;
 }
 const deQuien = () => (N === 1 ? '' : !elegidas ? `all ${N} sessions` : elegidas.length === 1 ? `kilotty-${elegidas[0]}` : `${elegidas.length} sessions`);
 function pintarPanel() {
@@ -74,7 +82,7 @@ const gigas = (b) => (b / 2 ** 30).toFixed(1);
 function pintarTarjeta({ nombre, pc }) {
   $('gpu').textContent = nombre;
   $('gmemsis').textContent = `${gigas(nat.m.device.reservado)} GB`;
-  for (const e of document.querySelectorAll('#sistema .pc')) e.hidden = !pc;
+  for (const e of document.querySelectorAll('#sistema .pc')) if (e.hidden === !!pc) { e.hidden = !pc; panel.acomodar(); }
   if (!pc) return;
   const total = pc.total * 2 ** 20, usada = pc.usada * 2 ** 20;
   $('gmem').textContent = `${gigas(usada)} of ${gigas(total)} GB`;
@@ -168,6 +176,7 @@ async function ejecutar(linea, sesiones) {
   if (muerta) return;
   if (L.txt) pintar();
   eco(); drenar();
+  if (muroG?.presenta != null) setTimeout(() => { if (!muerta) muroG.alejar(); }, 2500);   // que dé tiempo a leer el resultado
 }
 
 // ---- guardar: un par de segundos después de la última orden, si nadie tiene prisa
@@ -235,14 +244,15 @@ function eco() {
   } else l.textContent = !nat ? 'Preparing the GPU…' : corre ? 'Running: Ctrl+C stops it' : 'Type a command (help lists them)';
   $('opciones').textContent = !hay ? '' : L.busca ? L.debajo() : L.debajo().split(/ {2,}|\n/).filter(Boolean).join('   ');   // las columnas son para 80 letras
 
-  const pista = !sobre || hay ? '' : !nat ? 'Preparing the GPU…' : !corre && !nat.ultima && !retomado && $('tarjeta').hidden && !foco ? `Type a command: it goes to ${deQuien()} (help lists them)` : '';
-  $('lineat').hidden = !(sobre && hay) && !pista;
+  const invita = !sobre || hay ? '' : !nat ? 'Preparing the GPU…' : !corre && !nat.ultima && !retomado && $('tarjeta').hidden && !foco ? `Type a command: it goes to ${deQuien()} (help lists them)` : '';
+  $('lineat').hidden = !(sobre && hay) && !invita;
+  pista();
   if ($('lineat').hidden) return;
   const e = $('eco');
   e.classList.toggle('vacio', !hay);
   $('aquien').textContent = hay ? `to ${deQuien()}` : '';
   $('debajot').textContent = hay ? L.debajo() : '';
-  if (!hay) { e.textContent = pista; return; }
+  if (!hay) { e.textContent = invita; return; }
   const c = dibujarEn(e);
   e.scrollLeft = Math.max(0, c.offsetLeft - e.clientWidth + 40);
 }
@@ -383,7 +393,7 @@ const panel = prepararPanel({
   alPlegar: () => eco(),
   pasar(s) { if (muroG && muroG.marca !== s) { muroG.marca = s; muroG.sucio = true; } },   // y en el muro, su ventana
 });
-pintarPanel();
+pintarPanel(); panel.acomodar();
 
 // ---- buscar un texto en todas las pantallas (buscar.js): se encienden en el mapa y en el muro donde sale
 const busqueda = prepararBusqueda({
@@ -580,7 +590,7 @@ async function main() {
   performance.mark('retomado');
   for (const s of nat.sesiones) nat.P.prompt(s.id, s.plantillaPrompt());
   nat.P.volcar();
-  muroG = window.muro = await Muro.crear($('wallgpu'), nat.P, { alEnfocar: (id) => abrir(nat.sesiones[id]), alMuro: () => { if (foco) cerrar(); }, alPasar, alDibujar: () => { if (muroG) panel.mapa.camara(muroG); } });
+  muroG = window.muro = await Muro.crear($('wallgpu'), nat.P, { alEnfocar: (id) => abrir(nat.sesiones[id]), alMuro: () => { if (foco) cerrar(); }, alPasar, alDibujar: () => { if (muroG) { panel.mapa.camara(muroG); pista(); } } });
   for (const b of document.querySelectorAll('.nec')) b.disabled = false;
   $('lanzar').disabled = false;
   panel.mapa.camara(muroG); pintarPanel(); pintarSistema();
@@ -593,7 +603,7 @@ async function main() {
   nat.m.listos.catch((e) => { if (!muerta) aviso('Could not prepare the GPU: ' + e.message); });
   // la bienvenida, una sola vez, sea cual sea el número de sesiones; luego, en el panel, Ficheros → Datos de ejemplo
   let vista = true; try { vista = localStorage.getItem('kilotty.bienvenida') === 'no'; localStorage.setItem('kilotty.bienvenida', 'no'); } catch { /* sin sitio donde apuntarlo: no sale */ }
-  if (!vista) tarjeta(true);
+  if (!vista) { tarjeta(true); if (N > 1 && !muroG.leible()) muroG.presentar(); }
   compilando();
   pintar(); $('teclado').focus(); drenar();
   performance.mark('lista');
